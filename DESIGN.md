@@ -1,0 +1,236 @@
+---
+name: CrossPilot 2.0
+description: 水平导航、中央证据画布与验证计划组成的跨境消费者研究工作台。
+colors:
+  primary: "#087f75"
+  primary-deep: "#07695f"
+  ink: "#202731"
+  muted: "#66717f"
+  secondary-text: "#6b7682"
+  canvas: "#f7f8fa"
+  paper: "#ffffff"
+  line: "#e5e8ed"
+  support: "#287252"
+  support-surface: "#edf6ef"
+  conflict: "#a36826"
+  conflict-surface: "#faf2e6"
+  insufficient: "#6a7084"
+  insufficient-surface: "#eff0f6"
+typography:
+  display:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "48px"
+    fontWeight: 650
+    lineHeight: 1.45
+    letterSpacing: "-1.8px"
+  headline:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "29px"
+    fontWeight: 600
+    lineHeight: 1.5
+  finding:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "20px"
+    fontWeight: 550
+    lineHeight: 1.65
+    letterSpacing: "-0.3px"
+  title:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.5
+  body:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.65
+  task:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.8
+  evidence:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.9
+  metadata:
+    fontFamily: "Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: 1.65
+rounded:
+  label: "4px"
+  field: "6px"
+  control: "7px"
+  evidence: "10px"
+  surface: "12px"
+spacing:
+  compact: "8px"
+  related: "12px"
+  group: "16px"
+  panel: "20px"
+  section: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+    padding: "11px 18px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-deep}"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "#465361"
+    rounded: "{rounded.control}"
+    padding: "11px 18px"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "#3f4c58"
+    rounded: "{rounded.field}"
+    padding: "9px 10px"
+  status-supported:
+    backgroundColor: "{colors.support-surface}"
+    textColor: "{colors.support}"
+    rounded: "{rounded.label}"
+    padding: "4px 7px"
+  status-conflict:
+    backgroundColor: "{colors.conflict-surface}"
+    textColor: "{colors.conflict}"
+    rounded: "{rounded.label}"
+    padding: "4px 7px"
+  status-insufficient:
+    backgroundColor: "{colors.insufficient-surface}"
+    textColor: "{colors.insufficient}"
+    rounded: "{rounded.label}"
+    padding: "4px 7px"
+  evidence-card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.evidence}"
+    padding: "16px"
+---
+
+# Design System: CrossPilot 2.0
+
+## Overview
+
+**Creative North Star: "判断与证据相邻"**
+
+CrossPilot 以中性浅灰画布、白色研究表面和深灰文字承载高密度内容。青绿色集中在主要操作、选中状态和证据关联处；色彩帮助定位，完整文字与来源承担判断依据。
+
+水平全局导航释放中央研究区域。企业假设、证据画布、验证计划形成稳定的操作关系；首页用可切换假设的交互预览展示同一机制。用户批准的参考提供研究组织、引用关联、实验计划和电商场景的方向，实际视觉保持克制与统一。
+
+**Key Characteristics:**
+- 中性灰白表面与深灰正文，青绿色只作精确强调。
+- 水平全局导航、中央证据画布、右侧验证计划。
+- 发现可以定位到引用，原文和来源信息可继续展开。
+- 支持、冲突、不足均为明确的研究状态。
+
+## Colors
+
+主强调为青绿色；阅读背景、分隔和文字采用中性灰。分析语义色使用低饱和浅底。
+
+### Primary
+- **沉静青绿**：主要按钮、关联引用、选择与交互入口；深青绿用于悬停。
+
+### Neutral
+- **深灰墨色**：主标题、发现、引文、访谈和行动正文。
+- **中性次级灰**：分析说明、来源信息、界面帮助与历史元数据。
+- **浅灰画布 / 白色纸面**：应用外部空间与研究内容区。
+- **细灰分隔**：栏位、区块、来源与列表的安静结构。
+
+### Semantic states
+- **支持绿**：有一定证据支持；不承诺已验证卖点成立。
+- **冲突琥珀**：需对照的相反观点。
+- **不足蓝灰**：资料尚不能支持判断，不作为系统错误红色呈现。
+
+**The 语义可读 Rule.** 状态同时保留图标、中文标签和语义色，不用色彩代替判断文字。
+
+## Typography
+
+**Display Font / Body Font:** Segoe UI、PingFang SC、Microsoft YaHei 与系统无衬线回退；不依赖外部字体下载。
+
+正文以中性深灰保持稳定阅读，标题靠字号和字重建立层级。首页展示标题在手机缩小（32px），业务页标题缩小（25px）；这些断点值属于对应表面，不替代全局正文。
+
+### Hierarchy
+- **Display**：首页居中的产品主张。
+- **Headline**：业务页标题，位于项目上下文下方。
+- **Finding**：当前假设的分析发现，紧邻引用入口。
+- **Title**：面板与验证计划区块标题。
+- **Body / Task**：全局正文与紧凑的分析、访谈、文案内容。手机问题、文案与行动提升到（14px）。
+- **Evidence**：中文摘录，宽松行高；紧凑桌面缩为（14px），手机恢复原层级。
+- **Metadata**：证据编号、语言、来源、日期和记录详情。局部微标签为（9–10px），不作为新正文样式使用。
+
+**The 正文优先 Rule.** 发现、引文与行动保持深灰可读，来源信息分层呈现但不省略。
+
+## Layout
+
+全局导航为水平顶部栏，桌面高度（74px），手机高度（65px）。激活项以深灰字重和底部青绿色细线标识。手机隐藏桌面导航，使用菜单展开全宽导航区域。
+
+常规工作台为左侧（250px）、中央自适应、右侧（326px）。紧凑桌面（1200px 及以下）调整为（225px / 自适应 / 285px），超宽屏（1600px 起）使用（280px / 自适应 / 352px）。证据画布始终是弹性主区。
+
+平板（761–1050px）采用左侧产品（240px）和中央证据，验证计划移至下方。手机（760px 及以下）使用“产品与假设 / 证据对照 / 验证建议”页签；冲突证据由并排改为纵向，A/B 文案仍保留并排关系。历史表格在自身容器中滚动。
+
+资料在分析后可折叠，假设选择仍可见。关联引用会返回相关证据列表、定位并聚焦证据卡，同时展开原文。卡片允许自然增高，元数据支持换行。
+
+**The 证据主区 Rule.** 重排与折叠可以压缩导航和资料，不能挤掉发现、证据与下一步计划。
+
+## Elevation & Depth
+
+工作区默认平面，靠白色内容面、细边框与中性浅灰分隔组织信息。主按钮不加抬升阴影。阴影只用于首页交互预览和小范围选择控件。
+
+### Shadow Vocabulary
+- **首页预览柔影**（`0 20px 45px -25px #2b4c2125`）：帮助真实产品预览从首页留白中分离。
+- **模式选项轻影**（`0 1px 3px #20322912`）：只承载选中项的轻微层次。
+
+**The 平面任务 Rule.** 证据卡、访谈和行动区不叠加装饰阴影。
+
+## Shapes
+
+标签、字段、按钮、证据卡和研究外壳按层级使用轻微递增圆角。证据卡用细边框，定位态改变边框与极浅背景；不使用夸张描边或悬浮变形。图标延续 Lucide 的细线条，圆形用于头像、加载与状态点。
+
+## Components
+
+### Buttons
+
+主按钮是青绿实底、白色文字；次按钮是白底灰边。标准操作使用（13px）字号，小型按钮使用（12px）。颜色过渡（150ms），禁用态降低不透明度（0.48），键盘焦点使用清晰描边（3px）及间隔（3px）。手机图标按钮为（40px）最小热区；原文开关为（44px）。
+
+### Chips
+
+三种分析状态保留图标与完整标签。判断支持/反对和证据用途 L1/L2/L3 是不同标签维度。模拟示例与真实来源记录的标识始终贴近引文；语义标签不伪装为商业成果。
+
+### Cards / Containers
+
+证据卡优先展示编号、立场与引文，再提供原文开关、来源、语言、日期、样本和可展开记录详情。定位态以克制边框强调。真实来源中的 AI 立场理由另标“AI 推断，需结合原文复核”。
+
+### Inputs / Fields
+
+中性白底、灰色细边框、清晰深灰输入。聚焦使用青绿边框和浅色外环。资料字段可收起，数据来源与模式切换保留各自上下文。
+
+### Navigation
+
+顶部导航连接概览、工作台与历史。项目面包屑与市场/渠道信息属于项目上下文，不承担全局导航。手机把全局导航和工作台页签分开，避免混淆两种层级。
+
+### Evidence links
+
+发现下方的编号引用与证据卡一一对应。点击引用会切到相关证据、滚动定位、聚焦并展开原文；过滤为“不相关”时也能回到被引证据。缺少原始链接显示“暂无原始记录”，记录详情保留数据集或评论标识。
+
+### Validation plan
+
+计划区显示待验证缺口、消费者访谈、A/B 待测试文案和行动清单。勾选计数表达当前页面执行记录，不表示实验已执行或效果已确认。复制完整计划保留“尚未验证效果”的说明。
+
+## Do's and Don'ts
+
+### Do:
+- **Do** 使用中性灰白组织内容，以青绿色精确标记交互和关联。
+- **Do** 让发现、引用、原文、来源与验证计划保持可追溯关系。
+- **Do** 保留模拟模式、来源、样本范围和适用市场边界。
+- **Do** 只在保存成功时显示已保存，失败时明确显示未保存。
+
+### Don't:
+- **Don't** 把证据不足画成系统错误，或把待测试计划画成已验证成果。
+- **Don't** 将证据用途 L1/L2/L3 当作权威性排名。
+- **Don't** 从评论语言或 US/DE 站点推断消费者国籍。
+- **Don't** 将模拟评论冒充真实记录，或制造缺失的原始来源链接。
+- **Don't** 用绿色正文或大面积绿色底替代中性阅读表面。

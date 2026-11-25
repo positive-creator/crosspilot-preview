@@ -1,0 +1,109 @@
+<script setup lang="ts">
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Quote,
+  ScanLine,
+  GitCompareArrows,
+  ListChecks,
+  CircleCheck,
+  CircleDashed,
+  Link2,
+} from 'lucide-vue-next'
+</script>
+<template>
+  <div class="home-page">
+    <section class="hero">
+      <h1>你的出海卖点，<br />真的符合<span>海外用户需求吗？</span></h1>
+      <p>
+        把企业的卖点假设，放到消费者的真实反馈中检验。<br
+          class="desktop-break"
+        />看清支持、分歧与未知，再决定下一步。
+      </p>
+      <div class="hero-actions">
+        <NuxtLink class="button primary" to="/workspace"
+          >开始验证 <ArrowRight :size="16" /></NuxtLink
+        ><NuxtLink class="button secondary" to="/workspace?demo=1"
+          >查看演示案例 <ArrowUpRight :size="16"
+        /></NuxtLink>
+      </div>
+      <div class="hero-disclosure">
+        <span class="demo-dot"></span>当前为 Mock 演示 · 无需登录 · 未配置真实数据
+      </div>
+    </section>
+    <section class="home-preview"><WorkbenchPreview /></section>
+    <section class="workflow-section">
+      <div class="section-heading">
+        <h2>从一个假设，走向有依据的下一步。</h2>
+        <p>一条清楚的证据链，连接产品主张与市场验证。</p>
+      </div>
+      <div class="workflow">
+        <div>
+          <span>01</span>
+          <h3>提出卖点假设</h3>
+          <p>写下你认为用户在意的产品优势</p>
+        </div>
+        <ArrowRight :size="18" />
+        <div>
+          <span>02</span>
+          <h3>对照消费者证据</h3>
+          <p>把相关原文与卖点放在一起</p>
+        </div>
+        <ArrowRight :size="18" />
+        <div>
+          <span>03</span>
+          <h3>看见分歧与缺口</h3>
+          <p>保留不同意见，明确判断边界</p>
+        </div>
+        <ArrowRight :size="18" />
+        <div>
+          <span>04</span>
+          <h3>开展下一轮验证</h3>
+          <p>带着问题和测试文案回到消费者</p>
+        </div>
+      </div>
+    </section>
+    <section class="home-principles">
+      <div class="principles-heading">
+        <h2>好的判断，<br />经得起回看原文。</h2>
+        <p>CrossPilot 帮你建立一条可检查的判断路径。每个结论都有来源，每个未知都有下一步。</p>
+        <NuxtLink class="text-link" to="/workspace?demo=1"
+          >看看一条完整的证据链 <ArrowUpRight :size="16"
+        /></NuxtLink>
+      </div>
+      <div class="principles-list">
+        <article>
+          <Link2 :size="21" />
+          <div>
+            <h3>原文是依据，AI 是分析助手。</h3>
+            <p>消费者反馈、从业经验与市场背景分开标注；结论可以回到具体证据复核。</p>
+          </div>
+        </article>
+        <article>
+          <GitCompareArrows :size="21" />
+          <div>
+            <h3>支持与反对，同样值得被看见。</h3>
+            <p>分歧并排呈现，避免只挑选符合预期的评论。证据不足也是正常的研究结果。</p>
+          </div>
+        </article>
+        <article>
+          <ListChecks :size="21" />
+          <div>
+            <h3>分析之后，是一个具体的验证计划。</h3>
+            <p>消费者访谈、A/B 待测试文案与行动清单，让发现落到可以执行的下一步。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="home-cta">
+      <div>
+        <h2>下一个出海卖点，先验证。</h2>
+        <p>从旅行收纳包演示开始，体验“假设 → 证据 → 行动”的完整流程。</p>
+      </div>
+      <NuxtLink class="button primary" to="/workspace?demo=1"
+        >体验卖点验证 <ArrowRight :size="17"
+      /></NuxtLink>
+    </section>
+  </div>
+</template>

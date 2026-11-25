@@ -1,0 +1,131 @@
+import type { AnalysisResult, Hypothesis } from '../types'
+import type { ApiHealth, ApiResult, ApiTask } from '../types/api'
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public taskId?: string,
+  ) {
+    super(message)
+  }
+}
+// Relative URL through Nuxt's server proxy; no API keys are exposed to the browser.
+const API = '/api'
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 20000)
+  try {
+    const response = await fetch(API + path, { ...init, signal: controller.signal })
+    const payload = await response.json().catch(() => null)
+    if (!response.ok)
+      throw new ApiError(
+        payload?.error?.message || '后端请求失败，请检查服务是否启动。',
+        payload?.error?.code || `HTTP_${response.status}`,
+      )
+    if (!payload || typeof payload !== 'object')
+      throw new ApiError('后端返回了无效数据。', 'INVALID_RESPONSE')
+    return payload as T
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    throw new ApiError(
+      '无法连接后端或请求超时。若已创建任务，请先查询任务状态，不要重复提交。',
+      'NETWORK_ERROR',
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
+export const fetchHealth = () => request<ApiHealth>('/health')
+export async function analyzeAmazon(
+  input: {
+    asin_or_url: string
+    marketplace: 'US' | 'DE'
+    target_market: string
+    hypotheses: Hypothesis[]
+    max_reviews: number
+  },
+  progress: (task: ApiTask) => void,
+): Promise<ApiTask> {
+  let task = await request<ApiTask>('/analysis', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...input,
+      hypotheses: input.hypotheses.map((h) => ({ id: h.id, text: h.text })),
+    }),
+  })
+  progress(task)
+  const deadline = Date.now() + 11 * 60 * 1000
+  while (task.status === 'queued' || task.status === 'running') {
+    if (Date.now() > deadline)
+      throw new ApiError(
+        '等待超时，远端任务可能仍在运行。请保留任务 ID 并查询，避免重复采集费用。',
+        'POLL_TIMEOUT',
+        task.id,
+      )
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    try {
+      task = await request<ApiTask>(`/analysis/${encodeURIComponent(task.id)}`)
+    } catch (error) {
+      if (error instanceof ApiError) error.taskId = task.id
+      throw error
+    }
+    progress(task)
+  }
+  if (task.status === 'failed')
+    throw new ApiError(
+      task.error?.message || '分析失败，未生成替代结果。',
+      task.error?.code || 'TASK_FAILED',
+      task.id,
+    )
+  if (!task.result) throw new ApiError('任务没有返回有效分析结果。', 'EMPTY_RESULT', task.id)
+  return task
+}
+export function adaptResults(data: ApiResult): AnalysisResult[] {
+  return data.results.map((r) => ({
+    hypothesisId: r.hypothesis_id,
+    status: (
+      { LIMITED_SUPPORT: 'supported', CONFLICT: 'conflict', INSUFFICIENT: 'insufficient' } as const
+    )[r.status],
+    mode: 'live',
+    analysisKind: r.analysis_kind || 'ai',
+    summary: r.ai_summary,
+    explanation: r.inference_label,
+    inferenceLabel: r.inference_label,
+    counts: r.counts,
+    gaps: r.gaps,
+    experiment: { questions: r.questions, a: r.copy_a, b: r.copy_b, actions: r.actions },
+    evidence: r.evidence.map(({ review: v, judgment: j }) => ({
+      id: v.evidence_id,
+      original: v.text,
+      quote: j.quote,
+      translation: j.translation_zh || undefined,
+      source: 'Amazon 消费者评论 · Bright Data',
+      link: { recordId: v.review_id || undefined, url: v.source_url || undefined },
+      date:
+        v.published_at ||
+        (v.original_date ? `${v.original_date}（日期未标准化）` : '发布日期未提供'),
+      language: v.language || '语言未提供',
+      level: 'L1',
+      sample: `本批次 ${data.collection.usable} 条有效评论；单商品非随机样本`,
+      judgment: (
+        {
+          SUPPORT: 'support',
+          OPPOSE: 'oppose',
+          NEUTRAL: 'neutral',
+          IRRELEVANT: 'irrelevant',
+        } as const
+      )[j.stance],
+      simulated: false,
+      marketplace: v.marketplace,
+      rating: v.rating,
+      verifiedPurchase: v.verified_purchase,
+      helpfulVotes: v.helpful_votes,
+      retrievedAt: v.retrieved_at,
+      reason: j.reason,
+      recordLocator: v.record_locator,
+      missingFields: v.missing_fields,
+    })),
+  }))
+}

@@ -1,0 +1,82 @@
+export type EvidenceStatus = 'supported' | 'conflict' | 'insufficient'
+export interface Product {
+  name: string
+  description: string
+  market: string
+  category: string
+  channel: string
+}
+export interface Hypothesis {
+  id: string
+  text: string
+  scenario?: EvidenceStatus
+}
+export interface EvidenceLink {
+  recordId?: string
+  url?: string
+}
+export interface Evidence {
+  id: string
+  original: string
+  translation?: string
+  source: string
+  link: EvidenceLink
+  date: string
+  language: string
+  level: 'L1' | 'L2' | 'L3'
+  sample: string
+  judgment: 'support' | 'oppose' | 'neutral' | 'irrelevant'
+  simulated: boolean
+  marketplace?: 'US' | 'DE'
+  rating?: number | null
+  verifiedPurchase?: boolean | null
+  helpfulVotes?: number | null
+  retrievedAt?: string
+  reason?: string
+  quote?: string
+  recordLocator?: string
+  missingFields?: string[]
+}
+export interface Experiment {
+  questions: string[]
+  a: string
+  b: string
+  actions: string[]
+}
+export interface AnalysisResult {
+  hypothesisId: string
+  status: EvidenceStatus
+  summary: string
+  explanation: string
+  evidence: Evidence[]
+  gaps: string[]
+  experiment: Experiment
+  mode?: 'demo' | 'live'
+  analysisKind?: 'ai' | 'system'
+  counts?: Record<string, number>
+  inferenceLabel?: string
+}
+export interface Project {
+  id: string
+  name: string
+  product: Product
+  hypotheses: Hypothesis[]
+  results: AnalysisResult[]
+  createdAt: string
+  status: 'complete' | 'unsupported'
+  mode?: 'demo' | 'live'
+  sourceAsin?: string
+  marketplace?: 'US' | 'DE'
+  taskId?: string
+  applicability?: string
+  collection?: {
+    returned: number
+    usable: number
+    duplicates: number
+    empty: number
+    mismatched_asin: number
+    mismatched_marketplace?: number
+    invalid: number
+    missing_fields: Record<string, number>
+  }
+}

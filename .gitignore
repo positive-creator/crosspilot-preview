@@ -1,0 +1,14 @@
+node_modules
+.npm-cache
+.nuxt
+.output
+test-results
+playwright-report
+.venv/
+__pycache__/
+.pytest_cache/
+backend/data/
+.env
+.env.*
+!.env.example
+!backend/.env.example

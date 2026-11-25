@@ -1,0 +1,40 @@
+from pathlib import Path
+from typing import Literal
+from pydantic import AliasChoices, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from .errors import PipelineError
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file="backend/.env", extra="ignore", populate_by_name=True)
+    brightdata_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("BRIGHTDATA_API_KEY", "BRIGHTDATA_API_TOKEN"))
+    allow_data_collection: bool = False
+    allow_model_calls: bool = False
+    model_api_key: SecretStr | None = None
+    model_base_url: str = "https://api.openai.com/v1"
+    model_name: str = ""
+    model_max_tokens: int = Field(default=12000, ge=512, le=16000)
+    model_token_limit_field: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
+    database_path: Path = Path("backend/data/crosspilot.sqlite")
+    max_reviews: int = Field(default=20, ge=1, le=50)
+    provider_poll_seconds: float = 3
+    provider_timeout_seconds: float = 240
+    model_timeout_seconds: float = 90
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+    def require_provider(self):
+        if not self.brightdata_api_key or not self.brightdata_api_key.get_secret_value().strip():
+            raise PipelineError("PROVIDER_NOT_CONFIGURED", "Amazon 数据源未配置：请在后端环境设置 Bright Data API Key。", 503)
+        if not self.allow_data_collection:
+            raise PipelineError("COLLECTION_NOT_AUTHORIZED", "数据采集未授权：确认账户额度、成本及使用权限后，由服务端启用采集。", 403)
+
+    def require_model(self):
+        if not self.model_name or not self.model_api_key or not self.model_api_key.get_secret_value().strip():
+            raise PipelineError("MODEL_NOT_CONFIGURED", "模型未配置：请在后端设置模型地址、名称与 API Key。", 503)
+        if not self.allow_model_calls:
+            raise PipelineError("MODEL_NOT_AUTHORIZED", "模型调用未授权：确认模型费用后，由服务端启用调用。", 403)
+
+    def preflight(self):
+        # Check both BEFORE any potentially billed data collection.
+        self.require_provider()
+        self.require_model()

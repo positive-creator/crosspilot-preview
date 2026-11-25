@@ -1,0 +1,75 @@
+export interface ApiHealth {
+  status: string
+  provider_configured: boolean
+  model_configured: boolean
+  collection_authorized: boolean
+  model_authorized: boolean
+  max_reviews: number
+}
+export interface ApiReview {
+  evidence_id: string
+  review_id: string | null
+  asin: string
+  marketplace: 'US' | 'DE'
+  text: string
+  title: string | null
+  rating: number | null
+  published_at: string | null
+  original_date: string | null
+  language: string | null
+  verified_purchase: boolean | null
+  helpful_votes: number | null
+  source_url: string | null
+  retrieved_at: string
+  record_locator: string
+  missing_fields: string[]
+}
+export interface ApiResult {
+  product: {
+    asin: string
+    marketplace: 'US' | 'DE'
+    title: string | null
+    description: string | null
+    bullet_points: string[]
+    price: number | null
+    currency: string | null
+    url: string
+    retrieved_at: string
+  }
+  collection: NonNullable<import('./index').Project['collection']>
+  source: string
+  retrieved_at: string
+  applicability: string
+  collection_ids: string[]
+  costs: { actual_usd: number | null; billing_verified: boolean; note: string }
+  results: Array<{
+    hypothesis_id: string
+    analysis_kind?: 'ai' | 'system'
+    status: 'LIMITED_SUPPORT' | 'CONFLICT' | 'INSUFFICIENT'
+    counts: Record<string, number>
+    evidence: Array<{
+      review: ApiReview
+      judgment: {
+        evidence_id: string
+        stance: 'SUPPORT' | 'OPPOSE' | 'NEUTRAL' | 'IRRELEVANT'
+        reason: string
+        quote: string
+        translation_zh: string | null
+      }
+    }>
+    ai_summary: string
+    gaps: string[]
+    questions: string[]
+    copy_a: string
+    copy_b: string
+    actions: string[]
+    inference_label: string
+  }>
+}
+export interface ApiTask {
+  id: string
+  status: 'queued' | 'running' | 'complete' | 'failed'
+  stage: string
+  result: ApiResult | null
+  error: { code: string; message: string } | null
+}

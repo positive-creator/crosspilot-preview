@@ -1,0 +1,38 @@
+{
+  "name": "crosspilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "format": "prettier --write app tests nuxt.config.ts playwright.config.ts",
+    "backend:dev": "node scripts/backend.mjs dev",
+    "test:backend": "node scripts/backend.mjs test",
+    "backend:preflight": "node scripts/backend.mjs preflight"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "lucide-vue-next": "^0.468.0",
+    "nuxt": "^4.6.4",
+    "tailwindcss": "^4.1.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "node": "^24.15.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vue-tsc": "^3.1.0"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.1"
+    }
+  }
+}

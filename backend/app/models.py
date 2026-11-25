@@ -1,0 +1,187 @@
+import re
+from datetime import datetime, timezone
+from enum import StrEnum
+from typing import Literal
+from urllib.parse import urlparse
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class DTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Marketplace(StrEnum):
+    US = "US"
+    DE = "DE"
+
+
+DOMAINS = {Marketplace.US: "www.amazon.com", Marketplace.DE: "www.amazon.de"}
+
+
+def parse_product(value: str, marketplace: Marketplace) -> str:
+    value = value.strip()
+    if re.fullmatch(r"[A-Za-z0-9]{10}", value):
+        return value.upper()
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in (None, 443) or parsed.hostname not in (DOMAINS[marketplace], DOMAINS[marketplace].removeprefix("www.")):
+        raise ValueError("仅接受所选站点的 HTTPS Amazon 商品链接或 10 位 ASIN。")
+    match = re.search(r"/(?:dp|gp/product)/([A-Za-z0-9]{10})(?:/|$)", parsed.path)
+    if not match:
+        raise ValueError("链接中未找到有效商品 ASIN。")
+    return match[1].upper()
+
+
+class Hypothesis(DTO):
+    id: str = Field(min_length=1, max_length=100, pattern=r"^[\w-]+$")
+    text: str = Field(min_length=1, max_length=200)
+
+    @field_validator("text")
+    @classmethod
+    def nonempty(cls, v):
+        if not v.strip():
+            raise ValueError("卖点不能为空。")
+        return v.strip()
+
+
+class AnalysisRequest(DTO):
+    asin_or_url: str = Field(min_length=10, max_length=500)
+    marketplace: Marketplace = Marketplace.US
+    target_market: str = Field(min_length=1, max_length=200)
+    hypotheses: list[Hypothesis] = Field(min_length=3, max_length=5)
+    max_reviews: int = Field(default=20, ge=1, le=50)
+
+    @model_validator(mode="after")
+    def validate_request(self):
+        parse_product(self.asin_or_url, self.marketplace)
+        if not self.target_market.strip():
+            raise ValueError("目标市场不能为空。")
+        if len({h.id for h in self.hypotheses}) != len(self.hypotheses):
+            raise ValueError("卖点标识不能重复。")
+        return self
+
+    @property
+    def asin(self):
+        return parse_product(self.asin_or_url, self.marketplace)
+
+
+class AmazonProduct(DTO):
+    asin: str
+    marketplace: Marketplace
+    url: str
+    title: str | None = None
+    description: str | None = None
+    bullet_points: list[str] = []
+    price: float | None = None
+    currency: str | None = None
+    retrieved_at: str
+    source: Literal["brightdata_amazon"] = "brightdata_amazon"
+    missing_fields: list[str] = []
+
+
+class Review(DTO):
+    evidence_id: str
+    review_id: str | None = None
+    asin: str
+    marketplace: Marketplace
+    title: str | None = None
+    text: str
+    rating: float | None = Field(default=None, ge=1, le=5)
+    published_at: str | None = None
+    original_date: str | None = None
+    language: str | None = None
+    verified_purchase: bool | None = None
+    helpful_votes: int | None = Field(default=None, ge=0)
+    source_url: str | None = None
+    retrieved_at: str
+    source: Literal["brightdata_amazon"] = "brightdata_amazon"
+    record_locator: str
+    missing_fields: list[str] = []
+
+
+class CollectionStats(DTO):
+    returned: int = 0
+    usable: int = 0
+    duplicates: int = 0
+    empty: int = 0
+    mismatched_asin: int = 0
+    mismatched_marketplace: int = 0
+    invalid: int = 0
+    missing_fields: dict[str, int] = {}
+
+
+class Stance(StrEnum):
+    SUPPORT = "SUPPORT"
+    OPPOSE = "OPPOSE"
+    NEUTRAL = "NEUTRAL"
+    IRRELEVANT = "IRRELEVANT"
+
+
+class Judgment(DTO):
+    evidence_id: str
+    stance: Stance
+    reason: str = Field(min_length=1, max_length=1000)
+    quote: str = Field(max_length=2000)
+    translation_zh: str | None = Field(default=None, max_length=3000)
+
+
+class ModelHypothesis(DTO):
+    hypothesis_id: str
+    judgments: list[Judgment]
+    # All free-form findings are explicitly AI inferences, never direct evidence.
+    summary: str = Field(min_length=1, max_length=1000)
+    gaps: list[str] = Field(min_length=1, max_length=10)
+    questions: list[str] = Field(min_length=3, max_length=3)
+    copy_a: str = Field(min_length=1, max_length=300)
+    copy_b: str = Field(min_length=1, max_length=300)
+    actions: list[str] = Field(min_length=1, max_length=5)
+
+
+class ModelOutput(DTO):
+    hypotheses: list[ModelHypothesis]
+
+
+class EvidenceRecord(DTO):
+    review: Review
+    judgment: Judgment
+
+
+class HypothesisResult(DTO):
+    analysis_kind: Literal["ai", "system"] = "ai"
+    hypothesis_id: str
+    status: Literal["LIMITED_SUPPORT", "CONFLICT", "INSUFFICIENT"]
+    counts: dict[str, int]
+    evidence: list[EvidenceRecord]
+    ai_summary: str
+    gaps: list[str]
+    questions: list[str]
+    copy_a: str
+    copy_b: str
+    copy_label: Literal["待测试文案"] = "待测试文案"
+    actions: list[str]
+    inference_label: str = "系统根据通过引文校验的逐条立场汇总。每条立场和译文由 AI 判断，仍需人工复核。"
+
+
+class AnalysisResponse(DTO):
+    product: AmazonProduct
+    collection: CollectionStats
+    retrieved_at: str
+    source: str = "Bright Data Amazon Scraper API"
+    applicability: str
+    results: list[HypothesisResult]
+    collection_ids: list[str]
+    costs: dict = Field(default_factory=lambda: {"actual_usd": None, "billing_verified": False, "note": "实际费用需核对 Bright Data 与模型供应商账单，不能从评论数量推定已扣款金额。"})
+
+
+class Task(DTO):
+    id: str
+    status: Literal["queued", "running", "complete", "failed"]
+    stage: str
+    created_at: str
+    updated_at: str
+    request: AnalysisRequest
+    result: AnalysisResponse | None = None
+    error: dict[str, str] | None = None

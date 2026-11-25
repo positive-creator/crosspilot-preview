@@ -1,0 +1,757 @@
+<script setup lang="ts">
+import {
+  ArrowRight,
+  Plus,
+  Trash2,
+  RotateCcw,
+  Play,
+  SlidersHorizontal,
+  FlaskConical,
+  Info,
+  Search,
+  Sparkles,
+  Check,
+  LoaderCircle,
+  AlertCircle,
+  GitCompareArrows as GitCompareIcon,
+  Quote as QuoteIcon,
+  ChevronDown as ChevronDownIcon,
+} from 'lucide-vue-next'
+import type { Product, Hypothesis, AnalysisResult, Project } from '~/types'
+import { demoProduct, demoHypotheses } from '~/data/demo'
+import { mockAnalysisService, UnsupportedDemoError } from '~/services/analysis'
+import { readProjects, saveProject } from '~/services/projects'
+import { snapshotDto } from '~/services/serialization'
+import { adaptResults, analyzeAmazon, ApiError, fetchHealth } from '~/services/api'
+import type { ApiHealth, ApiResult } from '~/types/api'
+const route = useRoute()
+const productOpen = ref(true)
+const focusedEvidence = ref('')
+async function revealEvidence(id: string) {
+  evidenceFilter.value = 'related'
+  focusedEvidence.value = ''
+  await nextTick()
+  focusedEvidence.value = id
+  await nextTick()
+  const element = document.getElementById(`evidence-${id}`)
+  element?.focus({ preventScroll: true })
+  element?.scrollIntoView({
+    block: 'nearest',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+}
+const mode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
+const amazonInput = ref('B07PVFB73Y')
+const marketplace = ref<'US' | 'DE'>('US')
+const reviewLimit = ref(20)
+const health = ref<ApiHealth | null>(null)
+const connectionError = ref('')
+const realStage = ref('准备提交分析')
+const taskId = ref('')
+const realData = ref<ApiResult | null>(null)
+const archivedProject = ref<Project | null>(null)
+const collectionSummary = computed(
+  () => realData.value?.collection || archivedProject.value?.collection,
+)
+const applicability = computed(
+  () => realData.value?.applicability || archivedProject.value?.applicability,
+)
+const evidenceFilter = ref<'related' | 'irrelevant'>('related')
+const product = ref<Product>(structuredClone(demoProduct))
+const hypotheses = ref<Hypothesis[]>(structuredClone(demoHypotheses))
+const results = ref<AnalysisResult[]>([])
+const selected = ref('capacity')
+const busy = ref(false)
+const hydrated = ref(false)
+const progress = ref(0)
+const error = ref('')
+const storageMessage = ref('')
+const savedLocally = ref(false)
+const projectId = ref('')
+const projectCreatedAt = ref('')
+const mobileTab = ref(route.query.demo || route.query.project ? 'evidence' : 'product')
+const dirty = ref(false)
+const current = computed(() => results.value.find((r) => r.hypothesisId === selected.value))
+const visibleEvidence = computed(
+  () =>
+    current.value?.evidence.filter((e) =>
+      evidenceFilter.value === 'irrelevant'
+        ? e.judgment === 'irrelevant'
+        : e.judgment !== 'irrelevant',
+    ) || [],
+)
+const selectedHypothesis = computed(() => hypotheses.value.find((h) => h.id === selected.value))
+const steps = ['检查演示资料', '匹配预设证据', '整理验证建议']
+async function checkConnection() {
+  connectionError.value = ''
+  health.value = null
+  try {
+    health.value = await fetchHealth()
+  } catch (e) {
+    connectionError.value = e instanceof ApiError ? e.message : '后端连接失败。'
+  }
+}
+watch(mode, (value) => {
+  productOpen.value = true
+  archivedProject.value = null
+  results.value = []
+  realData.value = null
+  error.value = ''
+  storageMessage.value = ''
+  savedLocally.value = false
+  projectId.value = ''
+  projectCreatedAt.value = ''
+  taskId.value = ''
+  if (value === 'live') void checkConnection()
+})
+watch([selected, mode], () => {
+  evidenceFilter.value = 'related'
+  focusedEvidence.value = ''
+})
+let timer: ReturnType<typeof setInterval> | undefined
+watch(
+  [product, hypotheses, amazonInput, marketplace, reviewLimit],
+  () => {
+    if (results.value.length) {
+      results.value = []
+      dirty.value = true
+    }
+    error.value = ''
+  },
+  { deep: true },
+)
+onBeforeUnmount(() => clearInterval(timer))
+function reset() {
+  productOpen.value = true
+  product.value = structuredClone(demoProduct)
+  hypotheses.value = structuredClone(demoHypotheses)
+  results.value = []
+  selected.value = 'capacity'
+  error.value = ''
+  dirty.value = false
+  projectId.value = ''
+  projectCreatedAt.value = ''
+  storageMessage.value = ''
+  savedLocally.value = false
+  realData.value = null
+  taskId.value = ''
+  mode.value = 'demo'
+  archivedProject.value = null
+  mobileTab.value = 'product'
+}
+function add() {
+  if (hypotheses.value.length >= 5) return
+  const id = `custom-${Date.now()}`
+  hypotheses.value.push({ id, text: '' })
+  selected.value = id
+}
+function remove(id: string) {
+  hypotheses.value = hypotheses.value.filter((h) => h.id !== id)
+  if (selected.value === id) selected.value = hypotheses.value[0]?.id || ''
+}
+function selectHypothesis(id: string) {
+  selected.value = id
+  mobileTab.value = 'evidence'
+}
+function startAnalysis() {
+  mobileTab.value = 'evidence'
+  void analyze()
+}
+async function analyze() {
+  const runMode = mode.value
+  archivedProject.value = null
+  error.value = ''
+  storageMessage.value = ''
+  savedLocally.value = false
+  if (
+    runMode === 'demo' &&
+    (!product.value.name.trim() ||
+      !product.value.description.trim() ||
+      !product.value.market.trim() ||
+      !hypotheses.value.length ||
+      hypotheses.value.some((h) => !h.text.trim()))
+  ) {
+    error.value = '请填写产品名称、商品简介、目标市场和每条卖点假设。'
+    return
+  }
+  if (
+    runMode === 'live' &&
+    (!amazonInput.value.trim() ||
+      !product.value.market.trim() ||
+      hypotheses.value.length < 3 ||
+      hypotheses.value.some((h) => !h.text.trim()))
+  ) {
+    error.value = '请填写 Amazon ASIN 或商品链接、目标市场及 3–5 条非空卖点假设。'
+    return
+  }
+  results.value = []
+  busy.value = true
+  progress.value = 0
+  dirty.value = false
+  if (runMode === 'demo')
+    timer = setInterval(() => (progress.value = Math.min(2, progress.value + 1)), 550)
+  try {
+    if (runMode === 'live') {
+      realStage.value = '提交任务并检查服务配置'
+      const task = await analyzeAmazon(
+        {
+          asin_or_url: amazonInput.value,
+          marketplace: marketplace.value,
+          target_market: product.value.market,
+          hypotheses: snapshotDto(hypotheses.value),
+          max_reviews: reviewLimit.value,
+        },
+        (update) => {
+          realStage.value = update.stage
+          taskId.value = update.id
+        },
+      )
+      const data = task.result!
+      realData.value = data
+      product.value = {
+        ...product.value,
+        name: data.product.title || '商品标题未提供',
+        description: data.product.description || '数据源未提供描述',
+      }
+      await nextTick()
+      results.value = adaptResults(data)
+    } else
+      results.value = await mockAnalysisService.analyze(
+        snapshotDto(product.value),
+        snapshotDto(hypotheses.value),
+      )
+    if (!results.value.some((r) => r.hypothesisId === selected.value))
+      selected.value = hypotheses.value[0]!.id
+    productOpen.value = false
+    projectId.value = projectId.value || crypto.randomUUID()
+    projectCreatedAt.value = projectCreatedAt.value || new Date().toISOString()
+    const project: Project = {
+      id: projectId.value,
+      name: `${product.value.name} · 卖点验证`,
+      product: snapshotDto(product.value),
+      hypotheses: snapshotDto(hypotheses.value),
+      results: snapshotDto(results.value),
+      createdAt: projectCreatedAt.value,
+      status: 'complete',
+      mode: runMode,
+      ...(runMode === 'live' && realData.value
+        ? {
+            sourceAsin: realData.value.product.asin,
+            marketplace: realData.value.product.marketplace,
+            taskId: taskId.value,
+            applicability: realData.value.applicability,
+            collection: realData.value.collection,
+          }
+        : {}),
+    }
+    try {
+      saveProject(project)
+      savedLocally.value = true
+      storageMessage.value =
+        runMode === 'live'
+          ? '分析摘要已保存到本地历史；原始数据保留在后端。'
+          : '已保存到本地历史项目'
+    } catch {
+      storageMessage.value = '结果已生成，但本地保存失败。请检查浏览器存储权限或历史数据。'
+    }
+  } catch (e) {
+    error.value =
+      e instanceof UnsupportedDemoError || e instanceof ApiError
+        ? e.message
+        : runMode === 'live'
+          ? '真实分析失败，未展示替代结论。'
+          : '模拟服务暂时不可用，请恢复演示资料后重试。'
+    if (e instanceof ApiError && e.taskId) taskId.value = e.taskId
+  } finally {
+    clearInterval(timer)
+    busy.value = false
+  }
+}
+onMounted(async () => {
+  hydrated.value = true
+  if (route.query.project) {
+    try {
+      const p = readProjects().find((p) => p.id === route.query.project)
+      if (!p) {
+        error.value = '未找到这个本地项目，请前往历史项目重新选择。'
+        return
+      }
+      product.value = p.product
+      hypotheses.value = p.hypotheses
+      mode.value = p.mode || 'demo'
+      if (p.sourceAsin) amazonInput.value = p.sourceAsin
+      if (p.marketplace) marketplace.value = p.marketplace
+      await nextTick()
+      results.value = p.results
+      savedLocally.value = true
+      productOpen.value = false
+      selected.value = p.hypotheses[0]?.id || ''
+      projectId.value = p.id
+      projectCreatedAt.value = p.createdAt
+      taskId.value = p.taskId || ''
+      archivedProject.value = p
+      dirty.value = false
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : '无法读取项目，请在历史项目中重试。'
+    }
+  } else if (route.query.demo) {
+    mode.value = 'demo'
+    selected.value = 'compartments'
+    await analyze()
+  }
+  if (mode.value === 'live') void checkConnection()
+})
+</script>
+
+<template>
+  <!-- THESIS: A research workspace where every judgment leads back to evidence.
+ OWN-WORLD: Neutral paper, charcoal type, teal selection, restrained source metadata.
+ STORY: Select a hypothesis, inspect opposing voices, define the next experiment.
+ FIRST VIEWPORT: Project context above a hypothesis sidebar, dominant evidence canvas and validation plan.
+ FORM: User-approved Dovetail/Condens structure, Looppanel citations, PickFu planning; fixed brief, no random seed.
+ FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+  <div class="workspace-page">
+    <div class="project-breadcrumb">
+      <NuxtLink to="/projects">我的研究项目</NuxtLink><span>/</span
+      ><strong>{{ product.name }}</strong>
+    </div>
+    <div class="page-title-row">
+      <div>
+        <h1>卖点验证工作台</h1>
+        <p>看见消费者的真实需求，让每一个卖点有据可依。</p>
+      </div>
+      <div class="mode-controls">
+        <div class="mode-switch" role="group" aria-label="分析模式">
+          <button
+            :class="{ active: mode === 'demo' }"
+            :disabled="busy || !hydrated"
+            @click="mode = 'demo'"
+          >
+            演示模式</button
+          ><button
+            :class="{ active: mode === 'live' }"
+            :disabled="busy || !hydrated"
+            @click="mode = 'live'"
+          >
+            真实分析模式
+          </button>
+        </div>
+        <button class="button secondary small reset-button" :disabled="busy" @click="reset">
+          <RotateCcw :size="14" />恢复演示资料
+        </button>
+      </div>
+    </div>
+    <div class="project-context">
+      <span class="context-product"><GitCompareIcon :size="15" />{{ product.name }}</span
+      ><span>{{
+        mode === 'demo'
+          ? '海外英文电商市场'
+          : marketplace === 'US'
+            ? '美国站（US）'
+            : '德国站（DE）'
+      }}</span
+      ><span>{{ hypotheses.length }} 条卖点假设</span
+      ><span class="context-save"
+        ><Check v-if="results.length && savedLocally" :size="14" />{{
+          results.length ? (savedLocally ? '分析完成 · 本地保存' : '分析完成 · 未保存') : '准备验证'
+        }}</span
+      >
+    </div>
+    <div class="workspace-notice">
+      <FlaskConical v-if="mode === 'demo'" :size="15" /><Info v-else :size="15" />
+      <p v-if="mode === 'demo'">
+        <strong>演示模式 · Mock 数据</strong>所有评论均为模拟示例，仅用于体验证据验证流程。
+      </p>
+      <p v-else>
+        <strong>真实分析模式</strong>使用后端 Amazon
+        数据与模型；未配置或失败时，不展示模拟结论。站点不证明评论者国籍。
+      </p>
+    </div>
+    <div class="mobile-tabs" role="tablist" aria-label="工作台区域">
+      <button
+        v-for="tab in [
+          { id: 'product', label: '产品与假设' },
+          { id: 'evidence', label: '证据对照' },
+          { id: 'action', label: '验证建议' },
+        ]"
+        :key="tab.id"
+        role="tab"
+        :aria-selected="mobileTab === tab.id"
+        :class="{ active: mobileTab === tab.id }"
+        @click="mobileTab = tab.id"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+    <div class="workbench">
+      <section
+        class="work-panel product-panel"
+        :class="{ 'mobile-visible': mobileTab === 'product' }"
+      >
+        <div class="panel-heading">
+          <h2>产品与假设</h2>
+          <span class="panel-hint">研究范围</span>
+        </div>
+        <div class="product-content">
+          <div class="product-identity">
+            <span class="product-monogram">收</span>
+            <div>
+              <strong>{{ mode === 'demo' ? product.name : amazonInput }}</strong><small>{{
+                mode === 'demo' ? product.category : 'Amazon 商品研究'
+              }}</small>
+            </div>
+          </div>
+          <button
+            class="product-disclosure"
+            :aria-expanded="productOpen"
+            :disabled="busy"
+            @click="productOpen = !productOpen"
+          >
+            <SlidersHorizontal :size="14" />编辑产品资料<span>{{
+              productOpen ? '收起' : '展开'
+            }}</span>
+          </button>
+          <fieldset :disabled="busy || !hydrated">
+            <legend class="sr-only">产品资料与卖点假设</legend>
+            <div v-show="productOpen" class="product-fields">
+              <AmazonSourceForm
+                v-if="mode === 'live'"
+                v-model="amazonInput"
+                v-model:marketplace="marketplace"
+                v-model:limit="reviewLimit"
+                :health="health"
+                :error="connectionError"
+                @check="checkConnection"
+              /><template v-else
+                ><label class="field-label" for="product-name">产品名称 *</label
+                ><input
+                  id="product-name"
+                  v-model="product.name"
+                  maxlength="80"
+                  placeholder="请输入产品名称"
+                /><label class="field-label" for="product-description">商品简介 *</label
+                ><textarea
+                  id="product-description"
+                  v-model="product.description"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="描述用途、功能和目标人群"
+                /></template
+              ><label class="field-label" for="product-market">目标市场 *</label
+              ><input id="product-market" v-model="product.market" maxlength="100" />
+              <p class="field-hint">英文评论不等于特定国家的消费者反馈。</p>
+              <div v-if="mode === 'demo'" class="form-grid">
+                <div>
+                  <label class="field-label" for="product-category">商品类别</label
+                  ><select id="product-category" v-model="product.category">
+                    <option>旅行与收纳</option>
+                    <option>家居用品</option>
+                    <option>数码配件</option>
+                    <option>其他消费品</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="product-channel">销售渠道</label
+                  ><select id="product-channel" v-model="product.channel">
+                    <option>跨境电商平台</option>
+                    <option>品牌独立站</option>
+                    <option>线下零售</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="hypothesis-heading">
+              <h3>待验证卖点</h3>
+              <span>{{ hypotheses.length }} / 5</span>
+            </div>
+            <div class="hypothesis-list">
+              <div
+                v-for="(h, index) in hypotheses"
+                :key="h.id"
+                class="hypothesis-card"
+                :class="{ selected: selected === h.id }"
+              >
+                <div class="hypothesis-top">
+                  <button
+                    :aria-label="`选择卖点 ${index + 1}`"
+                    :aria-pressed="selected === h.id"
+                    @click="selectHypothesis(h.id)"
+                  >
+                    <span class="hypothesis-number">{{
+                      String(index + 1).padStart(2, '0')
+                    }}</span><span>卖点假设</span
+                    ><ArrowRight v-if="selected === h.id" :size="14" /></button
+                  ><button
+                    class="icon-button delete-hypothesis"
+                    :aria-label="`删除卖点 ${index + 1}`"
+                    :disabled="hypotheses.length <= 1"
+                    @click="remove(h.id)"
+                  >
+                    <Trash2 :size="13" />
+                  </button>
+                </div>
+                <input
+                  v-model="h.text"
+                  :aria-label="`卖点 ${index + 1} 内容`"
+                  maxlength="100"
+                  placeholder="输入你的卖点假设"
+                  @focus="selected = h.id"
+                /><EvidenceStatus
+                  v-if="results.find((r) => r.hypothesisId === h.id)"
+                  :status="results.find((r) => r.hypothesisId === h.id)!.status"
+                />
+              </div>
+            </div>
+            <button class="add-hypothesis" :disabled="hypotheses.length >= 5" @click="add">
+              <Plus :size="15" />添加卖点假设
+            </button>
+          </fieldset>
+          <button
+            class="button primary full-width analyze-button"
+            :disabled="busy || !hydrated"
+            @click="startAnalysis"
+          >
+            <LoaderCircle v-if="busy" :size="16" class="spin" /><Play v-else :size="14" />{{
+              busy
+                ? mode === 'live'
+                  ? '正在采集与分析…'
+                  : '正在模拟分析…'
+                : mode === 'live'
+                  ? '开始真实分析'
+                  : '开始模拟分析'
+            }}
+          </button>
+          <p class="privacy-note">
+            {{ mode === 'demo' ? '本地保存 · 不调用真实 AI' : '评论会提交至后端配置的模型。' }}
+          </p>
+        </div>
+        <div class="research-boundary">
+          <Info :size="15" />
+          <p>验证的是卖点假设，<br />不是替市场下结论。</p>
+        </div>
+      </section>
+      <section
+        class="work-panel evidence-panel"
+        :class="{ 'mobile-visible': mobileTab === 'evidence' }"
+      >
+        <div class="panel-heading">
+          <h2><Search :size="16" />证据对照</h2>
+          <span class="panel-hint">原文 → 判断</span>
+        </div>
+        <div v-if="busy" class="state-block loading-state" role="status" aria-live="polite">
+          <LoaderCircle :size="30" class="spin" />
+          <h3>{{ mode === 'live' ? realStage : '正在整理模拟证据' }}</h3>
+          <p>
+            {{
+              mode === 'live'
+                ? '进度来自后端任务。请勿重复提交，避免重复采集或模型费用。'
+                : '正在匹配预设演示证据，不调用真实 AI 或实时检索。'
+            }}
+          </p>
+          <p v-if="mode === 'live' && taskId" class="task-id">任务：{{ taskId }}</p>
+          <ol v-if="mode === 'demo'">
+            <li v-for="(step, i) in steps" :key="step" :class="{ 'step-done': progress >= i }">
+              <Check v-if="progress > i" :size="14" /><LoaderCircle
+                v-else-if="progress === i"
+                :size="14"
+                class="spin"
+              /><span v-else class="step-dot"></span>{{ step }}
+            </li>
+          </ol>
+        </div>
+        <div v-else-if="error" class="state-block error-state" role="alert">
+          <AlertCircle :size="30" />
+          <h3>当前无法生成分析</h3>
+          <p>{{ error }}</p>
+          <p v-if="mode === 'live' && taskId" class="task-id">
+            任务：{{ taskId }}。重新提交前请先核对该任务。
+          </p>
+          <button class="button secondary small" @click="reset">恢复演示资料</button
+          ><NuxtLink to="/projects" class="text-link"
+            >查看历史项目 <ArrowRight :size="14"
+          /></NuxtLink>
+        </div>
+        <div v-else-if="!current" class="state-block evidence-welcome">
+          <div class="empty-icon"><GitCompareIcon :size="26" /></div>
+          <h3>{{ dirty ? '资料已修改，请重新分析' : '让消费者的原话，检验你的判断。' }}</h3>
+          <p>
+            {{
+              mode === 'live'
+                ? '填写 Amazon 商品与卖点，提交后查看原始评论、AI 立场判断和证据缺口。'
+                : '检查“产品与假设”中的资料，开始模拟分析。你会看到支持、冲突与不足三种不同结果。'
+            }}
+          </p>
+          <div class="empty-statuses">
+            <EvidenceStatus status="supported" /><EvidenceStatus status="conflict" /><EvidenceStatus
+              status="insufficient"
+            />
+          </div>
+          <div class="welcome-process">
+            <span>选择一个卖点</span><ArrowRight :size="14" /><span>对照原始证据</span
+            ><ArrowRight :size="14" /><span>确定下一步</span>
+          </div>
+          <p class="welcome-note">
+            {{
+              mode === 'demo'
+                ? '自定义商品请切换真实分析模式，演示答案不会套用到其他商品。'
+                : '需要数据源与模型授权，缺少配置时会返回真实错误。'
+            }}
+          </p>
+        </div>
+        <div v-else class="evidence-content">
+          <div class="evidence-result-heading">
+            <div class="section-line">
+              <span class="help-text">当前验证的假设</span
+              ><EvidenceStatus :status="current.status" />
+            </div>
+            <h2>{{ selectedHypothesis?.text }}</h2>
+          </div>
+          <div class="finding-summary">
+            <div class="finding-label">
+              <Sparkles :size="15" /><span>{{
+                current.analysisKind === 'system'
+                  ? '系统检查 · 未执行 AI'
+                  : mode === 'live'
+                    ? 'AI 立场判断 · 样本汇总'
+                    : '演示分析 · Mock 数据'
+              }}</span>
+            </div>
+            <h3>{{ current.summary }}</h3>
+            <div
+              v-if="current.evidence.some((e) => e.judgment !== 'irrelevant')"
+              class="citation-line"
+            >
+              <span>依据来自</span
+              ><button
+                v-for="(ev, index) in current.evidence.filter((e) => e.judgment !== 'irrelevant')"
+                :key="ev.id"
+                :aria-label="`查看证据 ${index + 1}`"
+                :class="{ active: focusedEvidence === ev.id }"
+                @click="revealEvidence(ev.id)"
+              >
+                <QuoteIcon :size="11" />{{ index + 1 }}</button
+              ><span>点击定位原文</span>
+            </div>
+          </div>
+          <p v-if="applicability" class="scope-line">{{ applicability }}</p>
+          <p v-if="collectionSummary" class="scope-line">
+            返回 {{ collectionSummary.returned }} 条 · 有效 {{ collectionSummary.usable }} 条 · 去重
+            {{ collectionSummary.duplicates }} 条<span
+              v-if="collectionSummary.mismatched_marketplace"
+            >
+              · 排除其他站点 {{ collectionSummary.mismatched_marketplace }} 条</span
+            >。实际费用尚未核对账单。
+          </p>
+          <div class="evidence-toolbar">
+            <div class="evidence-counts">
+              <span
+                ><i class="count-dot positive"></i
+                >{{ current.evidence.filter((e) => e.judgment === 'support').length }} 支持</span
+              ><span
+                ><i class="count-dot negative"></i
+                >{{ current.evidence.filter((e) => e.judgment === 'oppose').length }} 反对</span
+              ><span><i class="count-dot missing"></i>{{ current.gaps.length }} 信息缺口</span>
+            </div>
+            <span class="help-text">{{ mode === 'live' ? '单商品样本' : '模拟样本' }}</span>
+          </div>
+          <div v-if="mode === 'live' && current.evidence.length" class="evidence-filter">
+            <button
+              :class="{ active: evidenceFilter === 'related' }"
+              @click="evidenceFilter = 'related'"
+            >
+              相关证据（含中立）</button
+            ><button
+              :class="{ active: evidenceFilter === 'irrelevant' }"
+              @click="evidenceFilter = 'irrelevant'"
+            >
+              不相关（{{ current.evidence.filter((e) => e.judgment === 'irrelevant').length }}）
+            </button>
+          </div>
+          <div v-if="visibleEvidence.length" class="section-line evidence-section-heading">
+            <h3>
+              {{ current.status === 'conflict' ? '不同观点，放在一起看' : '与假设相关的证据' }}
+            </h3>
+            <span class="help-text"
+              >{{ visibleEvidence.length }} 条{{ mode === 'live' ? '评论记录' : '模拟示例' }}</span
+            >
+          </div>
+          <div class="evidence-cards" :class="{ 'side-by-side': current.status === 'conflict' }">
+            <EvidenceCard
+              v-for="(ev, index) in visibleEvidence"
+              :key="ev.id"
+              :evidence="ev"
+              :index="index + 1"
+              :focused="focusedEvidence === ev.id"
+            />
+          </div>
+          <p v-if="mode === 'live' && !visibleEvidence.length" class="no-related">
+            {{
+              evidenceFilter === 'irrelevant'
+                ? '本批次没有判为不相关的评论。'
+                : '本批次没有讨论此卖点的相关评论。可切换查看不相关记录及排除理由。'
+            }}
+          </p>
+          <div class="analysis-explanation">
+            <h3>为什么这样判断？</h3>
+            <p>{{ current.explanation }}</p>
+          </div>
+          <div class="gap-panel">
+            <h3>
+              <Info :size="16" />{{
+                current.status === 'insufficient'
+                  ? '没有足够证据，也是一种重要发现。'
+                  : '结论的边界：还缺少什么？'
+              }}
+            </h3>
+            <ul>
+              <li v-for="gap in current.gaps" :key="gap">{{ gap }}</li>
+            </ul>
+            <p v-if="current.status === 'insufficient'">
+              当前无法判断；请先收集所需信息，再形成市场结论。
+            </p>
+          </div>
+          <details class="level-legend">
+            <summary>证据分类说明：L1 / L2 / L3 <ChevronDownIcon :size="13" /></summary>
+            <p>
+              <strong>L1</strong> 消费者直接反馈 · <strong>L2</strong> 行业从业者经验 ·
+              <strong>L3</strong> 官方统计与市场背景。
+            </p>
+            <p>
+              这是用途分类，不是权威性排名。{{
+                mode === 'demo'
+                  ? '当前仅含模拟 L1，未采集知乎或官方统计。'
+                  : '当前仅使用 Amazon L1 评论，不含知乎数据。'
+              }}
+            </p>
+          </details>
+        </div>
+        <div v-if="storageMessage" class="storage-note" role="status">
+          <Check :size="13" />{{ storageMessage }}
+        </div>
+      </section>
+      <section
+        class="work-panel action-panel"
+        :class="{ 'mobile-visible': mobileTab === 'action' }"
+      >
+        <div class="panel-heading">
+          <h2><FlaskConical :size="16" />下一步验证建议</h2>
+          <span class="plan-indicator">草案</span>
+        </div>
+        <ValidationPanel v-if="current && !busy" :key="current.hypothesisId" :result="current" />
+        <div v-else class="state-block action-empty">
+          <div class="empty-icon"><FlaskConical :size="24" /></div>
+          <h3>每个发现，都有下一步。</h3>
+          <p>分析完成后，将生成访谈问题、待测试文案和行动清单。</p>
+          <div class="plan-skeleton">
+            <span>消费者访谈</span><span>A/B 文案对比</span><span>验证行动清单</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="workspace-bottom">
+      <Info :size="13" />{{
+        mode === 'demo' ? '模拟示例不构成市场结论。' : '单商品小样本不代表市场整体偏好。'
+      }}英文不代表特定国家；请始终结合来源与样本范围判断。
+    </p>
+  </div>
+</template>

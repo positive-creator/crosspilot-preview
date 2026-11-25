@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-11-20T15:14:14.552730+00:00",
+  "asin": "B07PVFB73Y",
+  "marketplace": "US",
+  "requested_reviews": 20,
+  "real_products_collected": 0,
+  "real_reviews_collected": 0,
+  "external_requests_triggered": false,
+  "actual_cost_usd": 0,
+  "account_billing_verified": false,
+  "model_configured": false,
+  "status": "blocked",
+  "error": {
+    "code": "PROVIDER_NOT_CONFIGURED",
+    "message": "Amazon 数据源未配置：请在后端环境设置 Bright Data API Key。"
+  }
+}
