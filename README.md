@@ -43,6 +43,20 @@ Render Free 实例的本地 SQLite 会在休眠、重启或部署后丢失；本
 
 ## 配置真实调用
 
+### 阿里云百炼 Qwen3.8-Max
+
+当前线上模型预设为 `qwen3.8-max-0902`，北京兼容地址为 `https://dashscope.aliyuncs.com/compatible-mode/v1`。`MODEL_ENABLE_THINKING=false`、`MODEL_TEMPERATURE=0.1`、`MODEL_MAX_TOKENS=12000`、`MODEL_TIMEOUT_SECONDS=180`。HTTP 使用顶层 `enable_thinking` 字段、JSON Object 模式，服务端继续执行 schema、逐字引文、全量ID与统计门禁校验。截断/限流/鉴权失败不自动重试。
+
+1. 打开[百炼北京 API Key 管理](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，创建具有目标模型调用权限的北京地域百炼 API Key。参考[官方密钥文档](https://help.aliyun.com/zh/model-studio/get-api-key/)。不要混用 Coding Plan / Token Plan 专属 Key。
+2. 打开[Render Environment](https://dashboard.render.com/web/srv-dc34kae8bjmc73ei4nmg/env)，点击 Edit → Add Environment Variable，Key 填 `MODEL_API_KEY`、Value 填完整密钥，选择 Save and deploy。不要把密钥放入前端或聊天。
+3. 地址、模型ID与推理选项由本项目配置；模型调用授权 `ALLOW_MODEL_CALLS` 当前保持 `false`。填入密钥后还需明确确认百炼费用与将评论发送到模型，才开启调用并做首次验证。完整商品分析仍需独立的 Bright Data 数据源凭证与采集授权；没有评论时不调用模型。首次真实调用及语义效果仍待凭据验收。
+
+提示词位于 `backend/app/prompts.py`，约束逐假设逐评论分类、比较偏好、逐字引用、中文译文、市场边界、开放式访谈和待测试文案。服务端负责最终判定，模型不自行统计总体结论。
+
+本机模型预检（默认不联网）执行 `npm run backend:model-check`。确认模型费用并配置本机密钥、`ALLOW_MODEL_CALLS=true` 后，可执行 `npm run backend:model-check -- --execute`：仅用一条明确标记的合成评论验证模型接口与引文，不请求 Bright Data、不证明真实研究准确率。线上 `/api/health` 返回配置布尔值与提示词版本，不返回密钥。
+
+官方参考：[模型能力](https://help.aliyun.com/en/model-studio/qwen3-8-max) · [结构化输出](https://help.aliyun.com/zh/model-studio/qwen-structured-output)。
+
 复制 `backend/.env.example` 到 `backend/.env`，在本机编辑，不要把 Key 发到聊天或提交 Git。
 
 | 配置 | 用途 |

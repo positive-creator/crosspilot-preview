@@ -10,6 +10,7 @@ from .engine import ConfigurableModel
 from .service import AnalysisService
 from .storage import Store
 from .reference import router as reference_router
+from .prompts import PROMPT_VERSION
 
 
 def create_app(settings=None, provider=None, model=None):
@@ -39,7 +40,9 @@ def create_app(settings=None, provider=None, model=None):
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
+        # Public diagnostics never contain API keys or request/response text.
+        model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION}
+        return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
 
     @app.get("/api/amazon/products/{asin}")
     def product(asin: str, marketplace: Marketplace = Marketplace.US):

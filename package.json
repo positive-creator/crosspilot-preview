@@ -12,7 +12,8 @@
     "format": "prettier --write app tests nuxt.config.ts playwright.config.ts",
     "backend:dev": "node scripts/backend.mjs dev",
     "test:backend": "node scripts/backend.mjs test",
-    "backend:preflight": "node scripts/backend.mjs preflight"
+    "backend:preflight": "node scripts/backend.mjs preflight",
+    "backend:model-check": "node scripts/backend.mjs model-check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",

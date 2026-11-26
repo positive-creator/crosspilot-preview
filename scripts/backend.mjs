@@ -13,6 +13,7 @@ const commands = {
   dev: ['-m', 'uvicorn', 'backend.app.main:app', '--host', '127.0.0.1', '--port', '8000'],
   test: ['-m', 'pytest', 'backend/tests', '-q'],
   preflight: ['-m', 'backend.scripts.collect_one'],
+  'model-check': ['-m', 'backend.scripts.check_model'],
 }
 const command = commands[process.argv[2]]
 if (!command || !existsSync(python)) {
