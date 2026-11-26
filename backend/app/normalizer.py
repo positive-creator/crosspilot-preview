@@ -5,7 +5,7 @@ import re
 from datetime import datetime
 from urllib.parse import urlparse
 from dateutil.parser import isoparse
-from .models import AmazonProduct, CollectionStats, DOMAINS, Marketplace, Review
+from .models import AmazonProduct, CollectionStats, DOMAINS, Marketplace, Review, SearchProduct
 from .errors import PipelineError
 
 
@@ -86,6 +86,23 @@ class AmazonDataNormalizer:
         p = AmazonProduct(asin=asin, marketplace=marketplace, url=f"https://{DOMAINS[marketplace]}/dp/{asin}", title=text(row.get("title")), description=text(row.get("description")), bullet_points=[v for b in bullets if (v := text(b))] if isinstance(bullets, list) else [], price=number(row.get("final_price")), currency=text(row.get("currency")), retrieved_at=retrieved_at)
         p.missing_fields = [k for k in ("title", "description", "bullet_points", "price", "currency") if getattr(p, k) is None or getattr(p, k) == []]
         return p
+
+    def search(self, rows, keyword, marketplace, limit):
+        products, seen = [], set()
+        duplicates = 0
+        for row in rows:
+            if not isinstance(row, dict) or row.get("error"):
+                continue
+            asin = str(row.get("asin", "")).upper()
+            if not re.fullmatch(r"[A-Z0-9]{10}", asin) or amazon_site(row.get("url")) not in (None, marketplace):
+                continue
+            if asin in seen:
+                duplicates += 1
+                continue
+            seen.add(asin)
+            rating_count = number(row.get("num_ratings", row.get("reviews_count")))
+            products.append(SearchProduct(asin=asin, marketplace=marketplace, title=text(row.get("name", row.get("title"))), url=f"https://{DOMAINS[marketplace]}/dp/{asin}", price=number(row.get("final_price")), currency=text(row.get("currency")), rating=number(row.get("rating"), 1, 5), rating_count=int(rating_count) if rating_count is not None and rating_count.is_integer() else None, image_url=text(row.get("image", row.get("image_url"))), brand=text(row.get("brand")), sponsored=boolean(row.get("sponsored"))))
+        return products[:limit], duplicates
 
     def reviews(self, rows, asin, marketplace: Marketplace, retrieved_at, snapshot_id):
         stats = CollectionStats(returned=len(rows))

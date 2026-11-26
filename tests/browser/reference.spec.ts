@@ -11,6 +11,11 @@ test('historical reference search shows provenance and handles missing queries',
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   ).toBeTruthy()
   await page.screenshot({ path: `test-results/${info.project.name}-reference.png`, fullPage: true })
+  await page.waitForFunction(() =>
+    Boolean(
+      (document.querySelector('#__nuxt') as Element & { __vue_app__?: unknown })?.__vue_app__,
+    ),
+  )
   await page.getByLabel('产品关键词').fill('完全未知的合成产品XYZ')
   await page.getByRole('button', { name: '检索历史资料' }).click()
   await expect(page.getByText('没有可用的中文经验快照。', { exact: false })).toBeVisible()

@@ -12,9 +12,9 @@ export class ApiError extends Error {
 }
 // Relative URL through Nuxt's server proxy; no API keys are exposed to the browser.
 const API = '/api'
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 20000): Promise<T> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 20000)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const response = await fetch(API + path, { ...init, signal: controller.signal })
     const payload = await response.json().catch(() => null)
@@ -37,6 +37,22 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 export const fetchHealth = () => request<ApiHealth>('/health')
+export const fetchAnalysisTask = (id: string) =>
+  request<ApiTask>(`/analysis/${encodeURIComponent(id)}`)
+export interface AmazonSearchResult {
+  products: Array<{ asin: string; title: string | null; url: string }>
+  estimated_record_credits: number
+}
+export const searchAmazon = (keyword: string, marketplace: 'US' | 'DE') =>
+  request<AmazonSearchResult>(
+    '/amazon/search',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keyword, marketplace, limit: 2 }),
+    },
+    300000,
+  )
 export async function analyzeAmazon(
   input: {
     asin_or_url: string
@@ -104,6 +120,7 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
     experiment: { questions: r.questions, a: r.copy_a, b: r.copy_b, actions: r.actions },
     evidence: r.evidence.map(({ review: v, judgment: j }, index) => ({
       id: v.evidence_id,
+      analysisKind: r.analysis_kind || 'ai',
       original: v.text,
       quote: j.quote,
       translation: j.translation_zh || undefined,

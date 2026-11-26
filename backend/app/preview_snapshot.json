@@ -1,0 +1,201 @@
+{
+  "notice": "真实 API 采集快照；评论来源要求登录，可用评论为零。只读展示，不触发外部采集或模型。",
+  "task": {
+    "id": "e521b638-a372-4c6d-9da4-b3f6740b8da9",
+    "status": "complete",
+    "stage": "分析完成",
+    "created_at": "2026-11-26T05:53:07.029086+00:00",
+    "updated_at": "2026-11-26T05:59:04.949043+00:00",
+    "request": {
+      "asin_or_url": "B08S35399Y",
+      "marketplace": "US",
+      "target_market": "美国站评论小样本，仅验证数据流程",
+      "hypotheses": [
+        {
+          "id": "capacity",
+          "text": "容量适合旅行"
+        },
+        {
+          "id": "organization",
+          "text": "便于分类收纳"
+        },
+        {
+          "id": "quality",
+          "text": "材质耐用"
+        }
+      ],
+      "max_reviews": 2
+    },
+    "result": {
+      "product": {
+        "asin": "B08S35399Y",
+        "marketplace": "US",
+        "url": "https://www.amazon.com/dp/B08S35399Y",
+        "title": "BAGAIL 8 Set Packing Cubes Luggage Packing Organizers for Travel Accessories-Cream",
+        "description": "What does the 8 set packing cubes include? It includes 3 differently sized mesh panel packing cubes, 1 lingerie bag, 1 shoe bag, 1 cosmetic bag, 1 laundry bag, and 1 electronics pouch. Suitable for travel essentials like shirts, pants, dresses, underwear, shoes, toiletries, passports. What material is this packing set made of? Are the zippers and handles sturdy? These storage bags are made of tear-resistant materials and feature sturdy two-way zippers as well as mesh panels for easy visibility. The packing cubes, shoe bag, and toiletry bag all have reinforced handles for added convenience. Are these packing cubes machine washable？ Please wash these bags by hand using warm water and mild detergent, then air dry them. Alternatively, they can be machine washed on the gentle cycle, followed by air drying. Do not put them in a dryer on high heat. What types of travel are packing cubes suitable for? Can they fit in carry-on luggage and be used for backpacking? They’re suitable for vacations, business trips, cruises, family trips, camping, hiking and honeymoon trips. They can fit your suitcase, carry-on luggage, backpack, or tote bag. Only 1.5 lbs for the full set, so it won't burden your journey. What is the main purpose of the packing cubes? These regular packing organizers keep your suitcase or backpack neat and well-organized by sorting items into different categories. They also make it easy to quickly grab specific belongings, making your travels more relaxed and enjoyable. BAGAIL New Arrivals 6 Set Compression Cubes Vacuum Storage Bags 8 Set Compression Cubes Portable Hanging Closet TPU Vacuum Bags 6 Set Compression Cubes 8 Set Compression Cubes Customer Reviews 4.8 out of 5 stars 53 4.4 out of 5 stars 287 4.8 out of 5 stars 53 4.1 out of 5 stars 15 4.2 out of 5 stars 68 4.8 out of 5 stars 53 4.4 out of 5 stars 742 Price $35.99$35.99 $21.99$21.99 $25.49$25.49 $18.99$18.99 $33.99$33.99 $28.48$28.48 $33.99$33.99 Features Durable/See-Through Waterproof/Space Saving Abrasion-resistant Hangable/Portable Durable/IPX8 Waterproof Zipper Tear-Resistant /See-Through Tear-Resistant /See-Through Includes 6 Mesh cubes 18Vacuum Bag + 1 Pump Shoe Bag+Mesh cube+Laundry bag 3 shelves+mesh pockets 1 Vacuum Bag +1 Pump 6 Mesh cubes Shoe Bag+Mesh cube+Laundry bag Color options 6 Colors 1 Color 6 Colors 2 Colors 1 Color 1 Color 1 Color Mesh Panel ✔ ✘ ✔ ✔ ✘ ✔ ✔ Quantity 6 18 8 1 1 6 8",
+        "bullet_points": [
+          "Premium Fabric: Smooth and durable fabric protects clothes from wrinkles and stains; high performance feature makes the packing cubes can bear high density wear and tear during traveling; water-repellent feature protect your clothes from spill or leaks",
+          "Lightweight: Light fabric ensures storing clothes neatly in luggage without extra weight; Double way zipper with extended cord ensure easy using; Mesh top panel protect clothes from wrinkles and odors help identifying clothes to avoid fumbling in luggage",
+          "Organized Packing and Space Saving: Separating your different clothes with packing cubes of multiple sizes and vivid color options available; Time saving for traveling by avoiding misplacing different items and make full use of the space in your luggage",
+          "Versatile and Multi Functional: Fit into different sizes of suitcase; Small size bag in the set can also fit airline carry-on bags, tote, weekender, backpack, duffel bag; Suitable for family breaks, business travel, vacation, hiking, camping, trip, etc",
+          "Easy Travel: Packing cubes help efficiently sort and organize your clothes for easy access, saving time and effort while maximizing travel comfort"
+        ],
+        "price": 16.13,
+        "currency": "USD",
+        "retrieved_at": "2026-11-26T05:53:19.565571+00:00",
+        "source": "brightdata_amazon",
+        "missing_fields": []
+      },
+      "collection": {
+        "warnings": [
+          "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。"
+        ],
+        "returned": 1,
+        "usable": 0,
+        "duplicates": 0,
+        "cache_hits": 2,
+        "empty": 0,
+        "mismatched_asin": 0,
+        "mismatched_marketplace": 0,
+        "invalid": 1,
+        "missing_fields": {}
+      },
+      "retrieved_at": "2026-11-26T05:53:19.565571+00:00",
+      "source": "Bright Data Amazon Scraper API",
+      "applicability": "采集站点为 Amazon 美国站（US）。评论者所在地与国籍未验证。下一步拟验证的市场为「美国站评论小样本，仅验证数据流程」。",
+      "results": [
+        {
+          "analysis_kind": "system",
+          "hypothesis_id": "capacity",
+          "status": "INSUFFICIENT",
+          "decision": null,
+          "counts": {
+            "SUPPORT": 0,
+            "OPPOSE": 0,
+            "NEUTRAL": 0,
+            "IRRELEVANT": 0
+          },
+          "evidence": [],
+          "ai_summary": "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。",
+          "gaps": [
+            "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。"
+          ],
+          "questions": [],
+          "copy_a": "",
+          "copy_b": "",
+          "copy_label": "待测试文案",
+          "actions": [
+            "先向 Bright Data 核查评论来源的可用性，补充可用评论后再判断卖点。"
+          ],
+          "inference_label": "系统数据检查，非 AI 生成结论。"
+        },
+        {
+          "analysis_kind": "system",
+          "hypothesis_id": "organization",
+          "status": "INSUFFICIENT",
+          "decision": null,
+          "counts": {
+            "SUPPORT": 0,
+            "OPPOSE": 0,
+            "NEUTRAL": 0,
+            "IRRELEVANT": 0
+          },
+          "evidence": [],
+          "ai_summary": "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。",
+          "gaps": [
+            "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。"
+          ],
+          "questions": [],
+          "copy_a": "",
+          "copy_b": "",
+          "copy_label": "待测试文案",
+          "actions": [
+            "先向 Bright Data 核查评论来源的可用性，补充可用评论后再判断卖点。"
+          ],
+          "inference_label": "系统数据检查，非 AI 生成结论。"
+        },
+        {
+          "analysis_kind": "system",
+          "hypothesis_id": "quality",
+          "status": "INSUFFICIENT",
+          "decision": null,
+          "counts": {
+            "SUPPORT": 0,
+            "OPPOSE": 0,
+            "NEUTRAL": 0,
+            "IRRELEVANT": 0
+          },
+          "evidence": [],
+          "ai_summary": "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。",
+          "gaps": [
+            "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。"
+          ],
+          "questions": [],
+          "copy_a": "",
+          "copy_b": "",
+          "copy_label": "待测试文案",
+          "actions": [
+            "先向 Bright Data 核查评论来源的可用性，补充可用评论后再判断卖点。"
+          ],
+          "inference_label": "系统数据检查，非 AI 生成结论。"
+        }
+      ],
+      "collection_ids": [
+        "sd_mwx4z7031vm1h7attv",
+        "sd_mwx4zfuh161lfjr6lt"
+      ],
+      "raw_reviews": [],
+      "search_snapshot_id": null,
+      "costs": {
+        "actual_usd": null,
+        "billing_verified": false,
+        "note": "实际费用需核对 Bright Data 与模型供应商账单，不能从评论数量推定已扣款金额。"
+      }
+    },
+    "error": {
+      "code": "NO_USABLE_REVIEWS",
+      "message": "数据源返回的记录均为空、错误或与商品及采集站点不符。清洗统计已保存。"
+    }
+  },
+  "search": {
+    "keyword": "packing cubes",
+    "marketplace": "US",
+    "products": [
+      {
+        "asin": "B08S35399Y",
+        "marketplace": "US",
+        "title": "8 Set Packing Cubes Luggage Packing Organizers for Travel Accessories-Cream",
+        "url": "https://www.amazon.com/dp/B08S35399Y",
+        "price": 16.13,
+        "currency": "USD",
+        "rating": 4.6,
+        "rating_count": 446,
+        "image_url": "https://m.media-amazon.com/images/I/61aFuRVWe3L._AC_UL320_.jpg",
+        "brand": "BAGAIL",
+        "sponsored": false
+      },
+      {
+        "asin": "B0B7BFMHNF",
+        "marketplace": "US",
+        "title": "10 Set/8 Set Packing Cubes for Travel Essentials,Anti-Wrinkle Buckled Suitcase Organizer for Shoe & Toiletry Bag,Carry On Luggage Bag for Airplane & College Dorm Room Accessories,Women Men Gifts",
+        "url": "https://www.amazon.com/dp/B0B7BFMHNF",
+        "price": 14.24,
+        "currency": "USD",
+        "rating": 4.6,
+        "rating_count": 343,
+        "image_url": "https://m.media-amazon.com/images/I/71jrpiYKJ-L._AC_UL320_.jpg",
+        "brand": "Veken",
+        "sponsored": false
+      }
+    ],
+    "returned": 2,
+    "duplicates": 0,
+    "limit": 2,
+    "estimated_record_credits": 2,
+    "snapshot_ids": [
+      "sd_mwx4y3rt1agm40fibl"
+    ],
+    "retrieved_at": "2026-11-26T05:53:07.018519+00:00",
+    "source": "brightdata_amazon"
+  }
+}

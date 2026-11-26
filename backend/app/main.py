@@ -1,10 +1,13 @@
+import asyncio
 from fastapi import BackgroundTasks, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .config import Settings
 from .errors import PipelineError
-from .models import AnalysisRequest, Marketplace
+from .models import AnalysisRequest, Marketplace, SearchRequest, SearchResponse, utcnow
+from .budget import BudgetLedger
+from .normalizer import AmazonDataNormalizer
 from .provider import AmazonDataProvider
 from .engine import ConfigurableModel
 from .service import AnalysisService
@@ -15,11 +18,21 @@ from .prompts import PROMPT_VERSION
 
 def create_app(settings=None, provider=None, model=None):
     settings = settings or Settings()
+    if settings.preview_snapshot_enabled:
+        settings.allow_data_collection = False
+        settings.allow_model_calls = False
+        settings.monthly_credit_budget = 0
     store = Store(settings.database_path, recover_interrupted=True)
-    service = AnalysisService(settings, store, provider or AmazonDataProvider(settings), model or ConfigurableModel(settings))
+    preview_task_id = None
+    if settings.preview_snapshot_enabled:
+        from .preview import load_preview
+        preview_task_id = load_preview(store)
+    service = AnalysisService(settings, store, provider or AmazonDataProvider(settings, store=store), model or ConfigurableModel(settings))
+    amazon_provider = provider or AmazonDataProvider(settings, store=store)
     app = FastAPI(title="CrossPilot 证据分析 API", version="0.2.0")
     app.include_router(reference_router)
     app.state.service, app.state.store = service, store
+    search_lock = asyncio.Lock()
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"], allow_credentials=False)
 
     @app.middleware("http")
@@ -41,7 +54,7 @@ def create_app(settings=None, provider=None, model=None):
     @app.get("/api/health")
     def health():
         # Public diagnostics never contain API keys or request/response text.
-        model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION}
+        model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id}
         return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
 
     @app.get("/api/amazon/products/{asin}")
@@ -50,6 +63,27 @@ def create_app(settings=None, provider=None, model=None):
         if data is None:
             raise PipelineError("PRODUCT_NOT_CACHED", "本地还没有该商品资料；GET 不触发可能收费的采集。请配置服务后提交分析。", 404)
         return data
+
+    @app.get("/api/amazon/budget")
+    def budget():
+        return BudgetLedger(settings.database_path, settings.monthly_credit_budget).summary()
+
+    @app.post("/api/amazon/search", response_model=SearchResponse)
+    async def search(request: SearchRequest):
+        import hashlib
+        from uuid import uuid4
+        limit = min(request.limit, settings.search_limit)
+        key = hashlib.sha256(f"{request.marketplace}|{request.keyword.casefold()}|{limit}".encode()).hexdigest()
+        async with search_lock:
+            cached = store.search_cached(key, settings.cache_ttl_seconds)
+            if cached:
+                return {**cached, "estimated_record_credits": 0}
+            run_id = 'search-' + str(uuid4())
+            rows, snapshot = await amazon_provider.search(request.keyword, request.marketplace, limit, lambda _: None, lambda kind, snap, payload: store.raw(run_id, kind, snap, payload))
+            products, duplicates = AmazonDataNormalizer().search(rows, request.keyword, request.marketplace, limit)
+            result = SearchResponse(keyword=request.keyword, marketplace=request.marketplace, products=products, returned=len(rows), duplicates=duplicates, limit=limit, estimated_record_credits=len(rows), snapshot_ids=[snapshot], retrieved_at=utcnow())
+            store.save_search(key, result.model_dump())
+            return result
 
     @app.get("/api/amazon/products/{asin}/reviews")
     def reviews(asin: str, marketplace: Marketplace = Marketplace.US, limit: int = Query(default=20, ge=1, le=50)):

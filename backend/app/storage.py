@@ -2,6 +2,7 @@ import json
 import sqlite3
 import threading
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from .models import Task, utcnow
 
@@ -15,9 +16,16 @@ class Store:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS collections(task_id TEXT, kind TEXT, snapshot_id TEXT, payload TEXT, created_at TEXT);
-                CREATE TABLE IF NOT EXISTS products(asin TEXT, marketplace TEXT, payload TEXT, PRIMARY KEY(asin, marketplace));
-                CREATE TABLE IF NOT EXISTS review_sets(asin TEXT, marketplace TEXT, payload TEXT, PRIMARY KEY(asin, marketplace));
+                CREATE TABLE IF NOT EXISTS products(asin TEXT, marketplace TEXT, payload TEXT, created_at TEXT, PRIMARY KEY(asin, marketplace));
+                CREATE TABLE IF NOT EXISTS review_sets(asin TEXT, marketplace TEXT, payload TEXT, created_at TEXT, PRIMARY KEY(asin, marketplace));
+                CREATE TABLE IF NOT EXISTS search_cache(cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL);
             """)
+            columns = {row[1] for row in db.execute("PRAGMA table_info(products)")}
+            if "created_at" not in columns:
+                db.execute("ALTER TABLE products ADD COLUMN created_at TEXT")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(review_sets)")}
+            if "created_at" not in columns:
+                db.execute("ALTER TABLE review_sets ADD COLUMN created_at TEXT")
             # In-process tasks are not resumed by silently issuing another billed trigger.
             for key, payload in (db.execute("SELECT id,payload FROM tasks").fetchall() if recover_interrupted else []):
                 task = Task.model_validate_json(payload)
@@ -55,11 +63,39 @@ class Store:
 
     def save_collection(self, product, reviews, stats):
         with self.lock, self.connect() as db:
-            db.execute("INSERT OR REPLACE INTO products VALUES (?,?,?)", (product.asin, product.marketplace, product.model_dump_json()))
-            db.execute("INSERT OR REPLACE INTO review_sets VALUES (?,?,?)", (product.asin, product.marketplace, json.dumps({"reviews": [r.model_dump() for r in reviews], "collection": stats.model_dump(), "retrieved_at": product.retrieved_at}, ensure_ascii=False)))
+            now = utcnow()
+            db.execute("INSERT OR REPLACE INTO products VALUES (?,?,?,?)", (product.asin, product.marketplace, product.model_dump_json(), now))
+            db.execute("INSERT OR REPLACE INTO review_sets VALUES (?,?,?,?)", (product.asin, product.marketplace, json.dumps({"reviews": [r.model_dump() for r in reviews], "collection": stats.model_dump(), "retrieved_at": product.retrieved_at}, ensure_ascii=False), now))
 
-    def cached(self, table, asin, marketplace):
+    def cached(self, table, asin, marketplace, ttl_seconds=0):
         assert table in ("products", "review_sets")
         with self.connect() as db:
-            row = db.execute(f"SELECT payload FROM {table} WHERE asin=? AND marketplace=?", (asin, marketplace)).fetchone()
-        return json.loads(row[0]) if row else None
+            row = db.execute(f"SELECT payload,created_at FROM {table} WHERE asin=? AND marketplace=?", (asin, marketplace)).fetchone()
+        if row is None:
+            return None
+        if ttl_seconds:
+            try:
+                age = (datetime.now().astimezone() - datetime.fromisoformat(row[1]).astimezone()).total_seconds()
+                if age > ttl_seconds:
+                    return None
+            except (TypeError, ValueError):
+                return None
+        return json.loads(row[0])
+
+    def search_cached(self, key, ttl_seconds):
+        with self.connect() as db:
+            row = db.execute("SELECT payload,created_at FROM search_cache WHERE cache_key=?", (key,)).fetchone()
+        if row is None:
+            return None
+        if ttl_seconds:
+            try:
+                age = (datetime.now().astimezone() - datetime.fromisoformat(row[1]).astimezone()).total_seconds()
+                if age > ttl_seconds:
+                    return None
+            except (TypeError, ValueError):
+                return None
+        return json.loads(row[0])
+
+    def save_search(self, key, payload):
+        with self.lock, self.connect() as db:
+            db.execute("INSERT OR REPLACE INTO search_cache VALUES (?,?,?)", (key, json.dumps(payload, ensure_ascii=False), utcnow()))

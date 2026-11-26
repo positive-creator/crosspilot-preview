@@ -1,8 +1,12 @@
 # CrossPilot 2.0
 
+线上真实采集快照：[直接查看商品与评论受限状态](https://crosspilot-preview.onrender.com/workspace?task=e521b638-a372-4c6d-9da4-b3f6740b8da9)。Docker 预览启动时恢复不含密钥的规范化快照，强制关闭数据采集/模型调用并设新增预算为 0；Free 实例重启后仍可查看，不会重新调用 Bright Data。
+
+> 2026-11-26 Bright Data 接入更新：[本地密钥填写、三类 API、5 Credits 首测与安全机制](docs/research/brightdata-integration.md)。当前 Key 已配置；搜索 2 条、商品详情 1 条真实验收成功，评论 API 返回登录限制（0 条可用评论）。真实缓存的桌面/手机流程与历史保存已通过，新增采集已锁定。下文较早的 20/30 条测试建议已由本地默认 2 条、预算 5 Credits 覆盖。
+
 跨境消费者认知差验证 Agent。现有 Nuxt 工作台已接入 FastAPI 的 Amazon REST 数据流程与可配置模型接口，同时保留第一阶段演示。
 
-**当前真实验收状态：缺少 Bright Data / 模型凭证，未启用外部调用。真实商品 API 记录 0 条、真实评论 0 条、项目外部调用消耗 0 美元。合成测试通过不等于真实采集成功。**
+**当前真实验收状态：Bright Data 搜索与商品详情成功；评论接口返回 Amazon 登录限制，尚无可用评论。未运行模型。账户实际扣减因 billing.read 权限不足未核验；不能报告为 0 消耗或完整评论分析成功。**
 
 [Amazon 可行性、费用、许可与验收报告](docs/research/amazon-feasibility.md) · [视觉规范](DESIGN.md)
 

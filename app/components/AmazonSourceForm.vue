@@ -1,24 +1,86 @@
 <script setup lang="ts">
 import type { ApiHealth } from '~/types/api'
-defineProps<{
+import { searchAmazon, type AmazonSearchResult } from '~/services/api'
+const props = defineProps<{
   modelValue: string
   marketplace: 'US' | 'DE'
   limit: number
   health: ApiHealth | null
   error: string
 }>()
-defineEmits<{
+const emit = defineEmits<{
   'update:modelValue': [value: string]
   'update:marketplace': [value: 'US' | 'DE']
   'update:limit': [value: number]
   check: []
 }>()
+const keyword = ref('')
+const searching = ref(false)
+const searchError = ref('')
+const found = ref<AmazonSearchResult | null>(null)
+let searchVersion = 0
+watch(
+  () => props.marketplace,
+  () => {
+    searchVersion++
+    found.value = null
+    searchError.value = ''
+  },
+)
+async function search() {
+  if (!keyword.value.trim() || searching.value) return
+  const version = ++searchVersion
+  searching.value = true
+  searchError.value = ''
+  found.value = null
+  try {
+    const result = await searchAmazon(keyword.value.trim(), props.marketplace)
+    if (version === searchVersion) found.value = result
+  } catch (error) {
+    if (version === searchVersion)
+      searchError.value = error instanceof Error ? error.message : '搜索失败，请检查后端连接。'
+  } finally {
+    searching.value = false
+  }
+}
 </script>
 <template>
   <div class="amazon-source-form">
     <div class="section-line">
       <h3>Amazon 商品来源</h3>
       <button type="button" class="text-button" @click="$emit('check')">检查连接</button>
+    </div>
+    <label class="field-label" for="amazon-keyword">按关键词找商品</label>
+    <input
+      id="amazon-keyword"
+      v-model="keyword"
+      maxlength="100"
+      placeholder="例如 packing cubes"
+      @keydown.enter.prevent="search"
+    />
+    <button
+      type="button"
+      class="text-button"
+      :disabled="searching || !keyword.trim()"
+      @click="search"
+    >
+      {{ searching ? '正在搜索…' : '搜索商品（最多 2 条）' }}
+    </button>
+    <p class="field-hint">
+      首次搜索预计最多 2 Credits；缓存命中不重复采集。选择商品后再读取详情和评论。
+    </p>
+    <p v-if="searchError" role="alert">{{ searchError }}</p>
+    <div v-if="found" aria-live="polite">
+      <p v-if="!found.products.length" class="field-hint">没有找到可用商品，请调整关键词。</p>
+      <button
+        v-for="item in found.products"
+        :key="item.asin"
+        type="button"
+        class="search-result"
+        @click="emit('update:modelValue', item.asin)"
+      >
+        {{ item.title || item.asin }} · 选择 {{ item.asin }}
+      </button>
     </div>
     <label class="field-label" for="amazon-input">ASIN 或商品链接 *</label
     ><input
@@ -28,7 +90,7 @@ defineEmits<{
       placeholder="ASIN 或 Amazon 商品链接"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
-    <p class="field-hint">预填商品 B07PVFB73Y 尚未采集，不代表已取得评论。</p>
+    <p class="field-hint">输入所选站点商品，或先搜索并选择。采集成功后才展示真实记录。</p>
     <div class="form-grid">
       <div>
         <label class="field-label" for="marketplace">Amazon 站点</label
@@ -61,15 +123,31 @@ defineEmits<{
       <template v-else-if="health"
         ><p>数据源：{{ health.provider_configured ? '已配置' : '未配置' }}</p>
         <p>模型：{{ health.model_configured ? '已配置' : '未配置' }}</p>
+        <p>数据采集：{{ health.collection_authorized ? '已启用，受本地预算限制' : '未启用' }}</p>
         <p>
-          外部调用：{{
-            health.collection_authorized && health.model_authorized
-              ? '服务端已启用'
-              : '未授权，当前不会产生采集或模型费用'
-          }}
+          AI 判断：{{ health.model_authorized ? '已启用' : '未启用，仅展示采集原文' }}
         </p></template
       >
       <p v-else>正在检查后端连接…</p>
     </div>
   </div>
 </template>
+
+<style scoped>
+.search-result {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+  color: var(--teal-dark);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.search-result:hover {
+  text-decoration: underline;
+}
+.search-result:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+</style>

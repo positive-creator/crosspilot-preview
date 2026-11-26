@@ -28,9 +28,11 @@ watch(
       <span class="evidence-number"
         ><Quote :size="14" />证据 {{ String(index || 1).padStart(2, '0') }}</span
       ><span class="judgment" :class="evidence.judgment">{{
-        { support: '支持', oppose: '反对', neutral: '中立', irrelevant: '不相关' }[
-          evidence.judgment
-        ]
+        evidence.analysisKind === 'system'
+          ? '未判断'
+          : { support: '支持', oppose: '反对', neutral: '中立', irrelevant: '不相关' }[
+              evidence.judgment
+            ]
       }}</span>
     </div>
     <p class="translation">{{ evidence.translation || evidence.original }}</p>
@@ -56,9 +58,13 @@ watch(
       </blockquote>
     </div>
     <div v-if="evidence.reason" class="evidence-reason">
-      <strong>AI 立场判断理由</strong>
+      <strong>{{ evidence.analysisKind === 'system' ? '数据展示说明' : 'AI 立场判断理由' }}</strong>
       <p>{{ evidence.reason }}</p>
-      <small>AI 推断，需结合原文复核。</small>
+      <small>{{
+        evidence.analysisKind === 'system'
+          ? '尚未调用 AI，不表示评论持中立立场。'
+          : 'AI 推断，需结合原文复核。'
+      }}</small>
     </div>
     <div class="evidence-origin">
       <span class="source-type">{{ evidence.level }}</span><span>{{ evidence.source }}</span

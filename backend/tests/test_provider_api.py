@@ -17,9 +17,9 @@ def test_rest_cap_and_snapshot_preservation(settings):
         requests.append(req)
         if req.method == "POST":
             body=json.loads(req.content)
-            assert len(body["input"]) == 1
-            kind = "reviews" if "max_reviews" in body["input"][0] else "products"
-            if kind == "reviews": assert body["input"][0]["max_reviews"] == 20
+            assert isinstance(body, list) and len(body) == 1
+            kind = "reviews" if "max_reviews" in body[0] else "products"
+            if kind == "reviews": assert body[0]["max_reviews"] == 20
             return httpx.Response(200,json={"snapshot_id":"sd_SYNTHETIC_"+kind})
         if "/progress/" in str(req.url): return httpx.Response(200,json={"status":"ready"})
         return httpx.Response(200,json=rows() if "reviews" in str(req.url) else [{"asin":ASIN}])

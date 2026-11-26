@@ -29,6 +29,7 @@ export interface EvidenceLink {
   url?: string
 }
 export interface Evidence {
+  analysisKind?: 'ai' | 'system'
   id: string
   original: string
   translation?: string

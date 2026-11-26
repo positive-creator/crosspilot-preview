@@ -21,6 +21,7 @@ COPY backend/__init__.py ./backend/__init__.py
 COPY --from=frontend /app/.output ./.output
 COPY scripts/serve.py ./scripts/serve.py
 ENV NODE_ENV=production PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    ALLOW_DATA_COLLECTION=false ALLOW_MODEL_CALLS=false MAX_REVIEWS=30
+    ALLOW_DATA_COLLECTION=false ALLOW_MODEL_CALLS=false MAX_REVIEWS=2 \
+    MONTHLY_CREDIT_BUDGET=0 PREVIEW_SNAPSHOT_ENABLED=true
 EXPOSE 10000
 CMD ["python", "scripts/serve.py"]

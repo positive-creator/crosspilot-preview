@@ -1,4 +1,5 @@
 export interface ApiHealth {
+  preview_task_id?: string | null
   status: string
   provider_configured: boolean
   model_configured: boolean
@@ -68,6 +69,14 @@ export interface ApiResult {
   }>
 }
 export interface ApiTask {
+  created_at: string
+  request?: {
+    asin_or_url: string
+    marketplace: 'US' | 'DE'
+    target_market: string
+    max_reviews: number
+    hypotheses: Array<{ id: string; text: string }>
+  }
   id: string
   status: 'queued' | 'running' | 'complete' | 'failed'
   stage: string

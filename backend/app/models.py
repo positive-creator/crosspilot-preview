@@ -69,6 +69,19 @@ class AnalysisRequest(DTO):
         return parse_product(self.asin_or_url, self.marketplace)
 
 
+class SearchRequest(DTO):
+    keyword: str = Field(min_length=1, max_length=100)
+    marketplace: Marketplace = Marketplace.US
+    limit: int = Field(default=5, ge=1, le=50)
+
+    @field_validator("keyword")
+    @classmethod
+    def nonempty(cls, v):
+        if not v.strip():
+            raise ValueError("搜索关键词不能为空。")
+        return v.strip()
+
+
 class AmazonProduct(DTO):
     asin: str
     marketplace: Marketplace
@@ -104,14 +117,43 @@ class Review(DTO):
 
 
 class CollectionStats(DTO):
+    warnings: list[str] = []
     returned: int = 0
     usable: int = 0
     duplicates: int = 0
+    cache_hits: int = 0
     empty: int = 0
     mismatched_asin: int = 0
     mismatched_marketplace: int = 0
     invalid: int = 0
     missing_fields: dict[str, int] = {}
+
+
+class SearchProduct(DTO):
+    asin: str
+    marketplace: Marketplace
+    title: str | None = None
+    url: str
+    price: float | None = None
+    currency: str | None = None
+    rating: float | None = None
+    rating_count: int | None = None
+    image_url: str | None = None
+    brand: str | None = None
+    sponsored: bool | None = None
+
+
+class SearchResponse(DTO):
+    keyword: str
+    marketplace: Marketplace
+    products: list[SearchProduct]
+    returned: int
+    duplicates: int
+    limit: int
+    estimated_record_credits: int
+    snapshot_ids: list[str]
+    retrieved_at: str
+    source: Literal["brightdata_amazon"] = "brightdata_amazon"
 
 
 class Stance(StrEnum):
@@ -175,6 +217,8 @@ class AnalysisResponse(DTO):
     applicability: str
     results: list[HypothesisResult]
     collection_ids: list[str]
+    raw_reviews: list[Review] = []
+    search_snapshot_id: str | None = None
     costs: dict = Field(default_factory=lambda: {"actual_usd": None, "billing_verified": False, "note": "实际费用需核对 Bright Data 与模型供应商账单，不能从评论数量推定已扣款金额。"})
 
 

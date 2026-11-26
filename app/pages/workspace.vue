@@ -22,7 +22,13 @@ import { demoProduct, demoHypotheses } from '~/data/demo'
 import { mockAnalysisService, UnsupportedDemoError } from '~/services/analysis'
 import { readProjects, saveProject } from '~/services/projects'
 import { snapshotDto } from '~/services/serialization'
-import { adaptResults, analyzeAmazon, ApiError, fetchHealth } from '~/services/api'
+import {
+  adaptResults,
+  analyzeAmazon,
+  ApiError,
+  fetchHealth,
+  fetchAnalysisTask,
+} from '~/services/api'
 import type { ApiHealth, ApiResult } from '~/types/api'
 const route = useRoute()
 const productOpen = ref(true)
@@ -43,7 +49,7 @@ async function revealEvidence(id: string) {
 const mode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
 const amazonInput = ref('B07PVFB73Y')
 const marketplace = ref<'US' | 'DE'>('US')
-const reviewLimit = ref(30)
+const reviewLimit = ref(2)
 const health = ref<ApiHealth | null>(null)
 const connectionError = ref('')
 const realStage = ref('准备提交分析')
@@ -69,7 +75,9 @@ const storageMessage = ref('')
 const savedLocally = ref(false)
 const projectId = ref('')
 const projectCreatedAt = ref('')
-const mobileTab = ref(route.query.demo || route.query.project ? 'evidence' : 'product')
+const mobileTab = ref(
+  route.query.demo || route.query.project || route.query.task ? 'evidence' : 'product',
+)
 const dirty = ref(false)
 const current = computed(() => results.value.find((r) => r.hypothesisId === selected.value))
 const visibleEvidence = computed(
@@ -269,7 +277,59 @@ async function analyze() {
 }
 onMounted(async () => {
   hydrated.value = true
-  if (route.query.project) {
+  if (typeof route.query.task === 'string') {
+    mode.value = 'live'
+    await nextTick()
+    try {
+      const task = await fetchAnalysisTask(route.query.task)
+      if (task.status !== 'complete' || !task.result || !task.request)
+        throw new Error('该采集结果尚未完成，请先核对任务状态。')
+      const data = task.result
+      product.value = {
+        ...product.value,
+        name: data.product.title || data.product.asin,
+        description: data.product.description || '描述未提供',
+        market: task.request.target_market,
+      }
+      hypotheses.value = task.request.hypotheses
+      amazonInput.value = data.product.asin
+      marketplace.value = data.product.marketplace
+      reviewLimit.value = task.request.max_reviews
+      await nextTick()
+      realData.value = data
+      results.value = adaptResults(data)
+      selected.value = hypotheses.value[0]?.id || ''
+      taskId.value = task.id
+      productOpen.value = false
+      projectId.value = task.id
+      projectCreatedAt.value = task.created_at
+      dirty.value = false
+      const project: Project = {
+        id: task.id,
+        name: `${product.value.name} · 真实采集快照`,
+        product: snapshotDto(product.value),
+        hypotheses: snapshotDto(hypotheses.value),
+        results: snapshotDto(results.value),
+        createdAt: task.created_at,
+        status: 'complete',
+        mode: 'live',
+        sourceAsin: data.product.asin,
+        marketplace: data.product.marketplace,
+        taskId: task.id,
+        applicability: data.applicability,
+        collection: data.collection,
+      }
+      try {
+        saveProject(project)
+        savedLocally.value = true
+        storageMessage.value = '已加载真实采集快照并保存到本地历史；未发起新采集。'
+      } catch {
+        storageMessage.value = '真实采集快照已加载，但本地保存失败。'
+      }
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : '无法读取已保存的真实采集结果。'
+    }
+  } else if (route.query.project) {
     try {
       const p = readProjects().find((p) => p.id === route.query.project)
       if (!p) {
@@ -299,7 +359,7 @@ onMounted(async () => {
     selected.value = 'compartments'
     await analyze()
   }
-  if (mode.value === 'live') void checkConnection()
+  void checkConnection()
 })
 </script>
 
@@ -336,6 +396,12 @@ onMounted(async () => {
             真实分析模式
           </button>
         </div>
+        <a
+          v-if="health?.preview_task_id"
+          :href="`/workspace?task=${health.preview_task_id}`"
+          class="text-button"
+          >查看真实采集结果</a
+        >
         <button class="button secondary small reset-button" :disabled="busy" @click="reset">
           <RotateCcw :size="14" />恢复演示资料
         </button>
@@ -361,6 +427,10 @@ onMounted(async () => {
       <FlaskConical v-if="mode === 'demo'" :size="15" /><Info v-else :size="15" />
       <p v-if="mode === 'demo'">
         <strong>演示模式 · Mock 数据</strong>所有评论均为模拟示例，仅用于体验证据验证流程。
+      </p>
+      <p v-else-if="route.query.task">
+        <strong>真实采集快照</strong
+        >本页只读取已保存结果，不触发新采集。商品详情已取得；评论来源受限，暂无可用评论。
       </p>
       <p v-else>
         <strong>真实分析模式</strong>使用后端 Amazon
@@ -522,7 +592,13 @@ onMounted(async () => {
             }}
           </button>
           <p class="privacy-note">
-            {{ mode === 'demo' ? '本地保存 · 不调用真实 AI' : '评论会提交至后端配置的模型。' }}
+            {{
+              mode === 'demo'
+                ? '本地保存 · 不调用真实 AI'
+                : health?.model_authorized
+                  ? '评论会提交至后端配置的模型。'
+                  : 'AI 未启用，本次仅展示采集原文。'
+            }}
           </p>
         </div>
         <div class="research-boundary">

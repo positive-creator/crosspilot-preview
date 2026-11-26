@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     brightdata_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("BRIGHTDATA_API_KEY", "BRIGHTDATA_API_TOKEN"))
     allow_data_collection: bool = False
     allow_model_calls: bool = False
+    preview_snapshot_enabled: bool = False
     model_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("MODEL_API_KEY", "LLM_API_KEY", "DASHSCOPE_API_KEY"))
     model_base_url: str = Field(default="https://api.openai.com/v1", validation_alias=AliasChoices("MODEL_BASE_URL", "LLM_API_BASE", "LLM_API_URL"))
     model_name: str = Field(default="", validation_alias=AliasChoices("MODEL_NAME", "LLM_MODEL"))
@@ -18,7 +19,10 @@ class Settings(BaseSettings):
     model_enable_thinking: bool | None = None
     model_temperature: float | None = Field(default=None, ge=0, le=2)
     database_path: Path = Path("backend/data/crosspilot.sqlite")
-    max_reviews: int = Field(default=30, ge=1, le=50)
+    max_reviews: int = Field(default=2, ge=1, le=50)
+    search_limit: int = Field(default=2, ge=1, le=50)
+    cache_ttl_seconds: int = Field(default=86400, ge=0, le=2592000)
+    monthly_credit_budget: int = Field(default=5, ge=0, le=50)
     provider_poll_seconds: float = 3
     provider_timeout_seconds: float = 240
     model_timeout_seconds: float = 90
