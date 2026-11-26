@@ -10,13 +10,13 @@ class Settings(BaseSettings):
     brightdata_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("BRIGHTDATA_API_KEY", "BRIGHTDATA_API_TOKEN"))
     allow_data_collection: bool = False
     allow_model_calls: bool = False
-    model_api_key: SecretStr | None = None
-    model_base_url: str = "https://api.openai.com/v1"
-    model_name: str = ""
+    model_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("MODEL_API_KEY", "LLM_API_KEY"))
+    model_base_url: str = Field(default="https://api.openai.com/v1", validation_alias=AliasChoices("MODEL_BASE_URL", "LLM_API_BASE", "LLM_API_URL"))
+    model_name: str = Field(default="", validation_alias=AliasChoices("MODEL_NAME", "LLM_MODEL"))
     model_max_tokens: int = Field(default=12000, ge=512, le=16000)
     model_token_limit_field: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
     database_path: Path = Path("backend/data/crosspilot.sqlite")
-    max_reviews: int = Field(default=20, ge=1, le=50)
+    max_reviews: int = Field(default=30, ge=1, le=50)
     provider_poll_seconds: float = 3
     provider_timeout_seconds: float = 240
     model_timeout_seconds: float = 90

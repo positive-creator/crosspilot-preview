@@ -1,0 +1,31 @@
+"""运行配置。演示安全线：默认 snapshot 模式，不走实时网络。"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2] / "reference_data"
+
+
+@dataclass(frozen=True)
+class Settings:
+    # Public reference reads are always offline. GET must not spend live API quota.
+    data_mode: str = "snapshot"
+    zhihu_secret: str | None = os.getenv("ZHIHU_ACCESS_SECRET")
+    # 预留：UN Comtrade 适配器接入后使用（硬约束 4）
+    comtrade_key: str | None = os.getenv("COMTRADE_SUBSCRIPTION_KEY")
+    snapshot_dir: Path = REPO_ROOT / "data" / "snapshots"
+
+    # OpenAI 兼容文本推理端点（LLM 立场抽取用，ADR-0004）；三项齐备才可用
+    llm_api_base: str | None = os.getenv("LLM_API_BASE")
+    llm_api_key: str | None = os.getenv("LLM_API_KEY")
+    llm_model: str = os.getenv("LLM_MODEL", "")
+
+    @property
+    def is_live(self) -> bool:
+        return self.data_mode == "live"
+
+
+settings = Settings()

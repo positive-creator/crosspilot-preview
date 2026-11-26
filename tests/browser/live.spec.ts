@@ -85,6 +85,20 @@ test('SYNTHETIC API contract fixture renders provenance and never relabels neutr
       {
         hypothesis_id: 'capacity',
         status: 'INSUFFICIENT',
+        decision: {
+          state: 'insufficient',
+          gate_status: 'no_polarized',
+          n_total: 2,
+          n_l1: 2,
+          n_polarized: 0,
+          n_insufficient: 2,
+          dedup_clusters: 2,
+          dedup_duplicated: 0,
+          support_interval: null,
+          oppose_interval: null,
+          power_note: '去重后有极性样本 0 低于门禁 30，按口径强制 insufficient。',
+          limitation: '区间仅描述这批非随机样本的立场比例，不能证明目标市场整体偏好。',
+        },
         counts: { SUPPORT: 0, OPPOSE: 0, NEUTRAL: 1, IRRELEVANT: 1 },
         evidence: [
           item,
@@ -129,13 +143,18 @@ test('SYNTHETIC API contract fixture renders provenance and never relabels neutr
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
   await page.getByRole('button', { name: '开始真实分析', exact: true }).click()
   await expect(page.getByText('尺寸尚可。', { exact: true })).toBeVisible()
+  await page.locator('.decision-trace summary').click()
+  await expect(page.locator('.decision-trace')).toContainText('低于门禁 30')
+  await page.screenshot({ path: `test-results/${info.project.name}-decision.png`, fullPage: true })
   await page.getByRole('button', { name: '不相关（1）', exact: true }).click()
   await expect(page.getByText('合成联调：仅讨论拉链，不构成容量反对证据。')).toBeVisible()
   await page.locator('.record-details summary').click()
   await expect(page.getByText('原始评论标识：暂无原始记录')).toBeVisible()
   await page.getByRole('button', { name: '查看证据 1', exact: true }).click()
   await expect(page.locator('.evidence-card.focused blockquote')).toContainText('The size is fine.')
-  await expect(page.locator('.evidence-card.focused blockquote mark')).toHaveText('The size is fine.')
+  await expect(page.locator('.evidence-card.focused blockquote mark')).toHaveText(
+    'The size is fine.',
+  )
   await expect(page.locator('.evidence-card.focused')).toContainText('评论者所在地与国籍未验证')
   await expect(page.getByText('合成联调：仅讨论拉链，不构成容量反对证据。')).toHaveCount(0)
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '验证建议' }).click()

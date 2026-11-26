@@ -57,7 +57,8 @@ def test_full_api_synthetic_pipeline_and_cached_gets(settings,request_data):
         assert "所在地与国籍未验证" in result["applicability"]
         assert "下一步拟验证的市场为「德国消费者」" in result["applicability"]
         assert result["collection"]["usable"]==3
-        assert [r["status"] for r in result["results"]]==["CONFLICT","INSUFFICIENT","INSUFFICIENT"]
+        assert [r["status"] for r in result["results"]]==["INSUFFICIENT","INSUFFICIENT","INSUFFICIENT"]
+        assert result["results"][0]["decision"]["n_polarized"] == 2
         assert result["costs"]["actual_usd"] is None
         assert client.get(f"/api/amazon/products/{ASIN}").status_code==200
         assert len(client.get(f"/api/amazon/products/{ASIN}/reviews").json()["reviews"])==3

@@ -86,7 +86,12 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
   return data.results.map((r) => ({
     hypothesisId: r.hypothesis_id,
     status: (
-      { LIMITED_SUPPORT: 'supported', CONFLICT: 'conflict', INSUFFICIENT: 'insufficient' } as const
+      {
+        LIMITED_SUPPORT: 'supported',
+        REFUTED: 'refuted',
+        CONFLICT: 'conflict',
+        INSUFFICIENT: 'insufficient',
+      } as const
     )[r.status],
     mode: 'live',
     analysisKind: r.analysis_kind || 'ai',
@@ -94,9 +99,10 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
     explanation: r.inference_label,
     inferenceLabel: r.inference_label,
     counts: r.counts,
+    decision: r.decision,
     gaps: r.gaps,
     experiment: { questions: r.questions, a: r.copy_a, b: r.copy_b, actions: r.actions },
-    evidence: r.evidence.map(({ review: v, judgment: j }) => ({
+    evidence: r.evidence.map(({ review: v, judgment: j }, index) => ({
       id: v.evidence_id,
       original: v.text,
       quote: j.quote,
@@ -126,6 +132,7 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
       reason: j.reason,
       recordLocator: v.record_locator,
       missingFields: v.missing_fields,
+      duplicate: r.decision?.dedup_by_card?.[index]?.is_canonical === false,
     })),
   }))
 }

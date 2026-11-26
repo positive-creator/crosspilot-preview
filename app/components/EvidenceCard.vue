@@ -80,6 +80,9 @@ watch(
       }}。评论者所在地与国籍未验证。
     </p>
     <p class="evidence-sample">样本范围：{{ evidence.sample }}</p>
+    <p v-if="evidence.duplicate" class="evidence-sample">
+      近重复记录：保留原文供核查，不重复计入判定样本。
+    </p>
     <details class="record-details">
       <summary>记录详情 <ChevronDown :size="13" /></summary>
       <div>

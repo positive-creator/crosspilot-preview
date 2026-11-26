@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Literal
 from urllib.parse import urlparse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from .decision import DecisionTrace
 
 
 def utcnow() -> str:
@@ -52,7 +53,7 @@ class AnalysisRequest(DTO):
     marketplace: Marketplace = Marketplace.US
     target_market: str = Field(min_length=1, max_length=200)
     hypotheses: list[Hypothesis] = Field(min_length=3, max_length=5)
-    max_reviews: int = Field(default=20, ge=1, le=50)
+    max_reviews: int = Field(default=30, ge=1, le=50)
 
     @model_validator(mode="after")
     def validate_request(self):
@@ -152,7 +153,8 @@ class EvidenceRecord(DTO):
 class HypothesisResult(DTO):
     analysis_kind: Literal["ai", "system"] = "ai"
     hypothesis_id: str
-    status: Literal["LIMITED_SUPPORT", "CONFLICT", "INSUFFICIENT"]
+    status: Literal["LIMITED_SUPPORT", "REFUTED", "CONFLICT", "INSUFFICIENT"]
+    decision: DecisionTrace | None = None
     counts: dict[str, int]
     evidence: list[EvidenceRecord]
     ai_summary: str

@@ -33,7 +33,7 @@ function validProject(p: unknown): p is Project {
     (r: unknown) =>
       record(r) &&
       typeof r.hypothesisId === 'string' &&
-      ['supported', 'conflict', 'insufficient'].includes(r.status) &&
+      ['supported', 'refuted', 'conflict', 'insufficient'].includes(r.status) &&
       typeof r.summary === 'string' &&
       typeof r.explanation === 'string' &&
       strings(r.gaps) &&

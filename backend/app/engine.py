@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from .config import Settings
 from .errors import PipelineError
 from .models import EvidenceRecord, HypothesisResult, ModelOutput, Stance
+from .decision import review_decision
 
 
 class StructuredModel(Protocol):
@@ -71,7 +72,7 @@ class ValidationGenerator:
 
 
 class EvidenceAnalyzer:
-    def analyze(self, hypotheses, reviews, output: ModelOutput):
+    def analyze(self, hypotheses, reviews, output: ModelOutput, *, marketplace=None, target_market=""):
         lookup = {r.evidence_id: r for r in reviews}
         if len(output.hypotheses) != len(hypotheses) or {h.hypothesis_id for h in output.hypotheses} != {h.id for h in hypotheses}:
             raise PipelineError("MODEL_EVIDENCE_INVALID", "模型返回的卖点标识不匹配，结果已拒绝。")
@@ -93,26 +94,39 @@ class EvidenceAnalyzer:
                 counts[judgment.stance.value] += 1
                 evidence.append(EvidenceRecord(review=review, judgment=judgment))
             support, oppose = counts["SUPPORT"], counts["OPPOSE"]
-            # One positive comment is insufficient. Only actual opposing viewpoints
-            # constitute a mixed-evidence CONFLICT; no verdict implies market preference.
-            status = "CONFLICT" if support and oppose else "LIMITED_SUPPORT" if support >= 2 else "INSUFFICIENT"
+            decision = review_decision(evidence)
+            market_text = target_market.lower().strip()
+            mismatch = (
+                marketplace == "US" and (any(term in market_text for term in ("德国", "germany", "german", "deutschland")) or market_text == "de")
+            ) or (
+                marketplace == "DE" and (any(term in market_text for term in ("美国", "united states", "american")) or market_text == "us")
+            )
+            if mismatch:
+                decision.state, decision.gate_status = "insufficient", "market_mismatch"
+                decision.power_note = "采集站点与目标市场不一致：保留本批样本供探索，不用于目标市场偏好结论。"
+            status = {"supported": "LIMITED_SUPPORT", "refuted": "REFUTED", "conflicting": "CONFLICT", "insufficient": "INSUFFICIENT"}[decision.state]
             summary = (
                 f"本批次 {len(evidence)} 条有效评论经 AI 判断：支持 {support} 条、反对 {oppose} 条、"
                 f"中立 {counts['NEUTRAL']} 条、不相关 {counts['IRRELEVANT']} 条。"
             )
             if status == "CONFLICT":
-                summary += "样本中同时存在支持与反对观点。"
+                summary += "去重后样本过门禁，支持与反对比例区间重叠。"
             elif status == "LIMITED_SUPPORT":
-                summary += "当前样本提供有限支持。"
+                summary += "去重后样本过门禁，支持比例区间下界超过 50%，仅对本批样本提供有限支持。"
+            elif status == "REFUTED":
+                summary += "去重后样本过门禁，反对比例区间下界超过 50%，本批样本反对占优。"
             elif oppose:
                 summary += "当前只有反对意见，尚无支持证据。"
             else:
                 summary += "当前支持证据不足。"
             gaps = list(finding.gaps)
-            if support < 2 and not oppose:
-                gaps.insert(0, "支持证据少于两条，或只有中立/不相关信息；当前不足以支撑卖点。")
+            if mismatch:
+                gaps.insert(0, decision.power_note)
+            elif decision.gate_status != "pass":
+                gaps.insert(0, f"去重后有明确支持/反对立场的样本为 {decision.n_polarized} 条，未达到 30 条门禁；保留原文供探索，不形成支持或反对结论。")
             if oppose and not support:
                 gaps.insert(0, "当前仅发现反对证据，没有支持证据；不能支持该卖点，也未形成双向证据对照。")
             gaps.append("单商品非随机样本仅用于提出验证线索。站点和评论语言无法确认评论者所在地或国籍。")
-            results.append(HypothesisResult(hypothesis_id=finding.hypothesis_id, status=status, counts=counts, evidence=evidence, ai_summary=summary, gaps=gaps, **ValidationGenerator().from_validated_output(finding)))
+            gaps.append(decision.limitation)
+            results.append(HypothesisResult(hypothesis_id=finding.hypothesis_id, status=status, decision=decision, counts=counts, evidence=evidence, ai_summary=summary, gaps=gaps, **ValidationGenerator().from_validated_output(finding)))
         return results

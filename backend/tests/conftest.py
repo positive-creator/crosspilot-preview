@@ -48,7 +48,7 @@ class SyntheticModel:
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(_env_file=None, brightdata_api_key="SYNTHETIC-NOT-A-REAL-KEY", model_api_key="SYNTHETIC-MODEL-KEY", model_name="synthetic-test-only", allow_data_collection=True, allow_model_calls=True, database_path=tmp_path / "test.sqlite", provider_poll_seconds=0)
+    return Settings(_env_file=None, brightdata_api_key="SYNTHETIC-NOT-A-REAL-KEY", model_api_key="SYNTHETIC-MODEL-KEY", model_name="synthetic-test-only", allow_data_collection=True, allow_model_calls=True, max_reviews=20, database_path=tmp_path / "test.sqlite", provider_poll_seconds=0)
 
 
 @pytest.fixture

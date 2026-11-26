@@ -43,7 +43,7 @@ async function revealEvidence(id: string) {
 const mode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
 const amazonInput = ref('B07PVFB73Y')
 const marketplace = ref<'US' | 'DE'>('US')
-const reviewLimit = ref(20)
+const reviewLimit = ref(30)
 const health = ref<ApiHealth | null>(null)
 const connectionError = ref('')
 const realStage = ref('准备提交分析')
@@ -634,6 +634,10 @@ onMounted(async () => {
             </div>
           </div>
           <p v-if="applicability" class="scope-line">{{ applicability }}</p>
+          <DecisionTrace v-if="current.decision" :decision="current.decision" />
+          <p v-else-if="mode === 'demo'" class="scope-line">
+            当前为预设演示场景；真实分析会先去重，再检查至少 30 条有明确立场的样本。
+          </p>
           <p v-if="collectionSummary" class="scope-line">
             返回 {{ collectionSummary.returned }} 条 · 有效 {{ collectionSummary.usable }} 条 · 去重
             {{ collectionSummary.duplicates }} 条<span
@@ -672,7 +676,9 @@ onMounted(async () => {
               {{ current.status === 'conflict' ? '不同观点，放在一起看' : '与假设相关的证据' }}
             </h3>
             <span class="help-text"
-              >{{ visibleEvidence.length }} 条{{ mode === 'live' ? '评论记录' : '模拟示例' }}</span
+              >{{ visibleEvidence.length }} 条{{
+                mode === 'live' ? '原始评论记录' : '模拟示例'
+              }}</span
             >
           </div>
           <div class="evidence-cards" :class="{ 'side-by-side': current.status === 'conflict' }">

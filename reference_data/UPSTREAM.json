@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/SilverBullet-Yu/crosspilot",
+  "revision": "dfbd9d60068181deb2c65da0d5f3e8e67f09c010",
+  "integrated_at": "2026-11-26",
+  "code": "backend/companion",
+  "copyright": "Copyright (c) 2026 Ziyi Shen, Boyu Chen",
+  "code_license": "licenses/companion-MIT.txt",
+  "data_license": "licenses/CC0-1.0.txt (EU Safety Gate); Zhihu excerpts retain source links and upstream provenance limitations",
+  "included_data": ["EU Safety Gate CSV with README, manifest and provenance", "Zhihu travel bag snapshot with original response marked missing"],
+  "not_included": ["MARC", "US review benchmark datasets", "other upstream data sources"],
+  "adaptations": ["Package root and offline data directory", "Public snapshot reads never call live APIs", "Decision inputs accept missing review dates without fabricating dates", "Unverified regulatory detail links use official search portal with case number notice", "Regulatory excerpts cleaned and limited to 300 characters"],
+  "verification": "Historical records supplied by companion; not independently recollected or verified"
+}

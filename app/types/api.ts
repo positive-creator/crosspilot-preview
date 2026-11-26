@@ -45,7 +45,8 @@ export interface ApiResult {
   results: Array<{
     hypothesis_id: string
     analysis_kind?: 'ai' | 'system'
-    status: 'LIMITED_SUPPORT' | 'CONFLICT' | 'INSUFFICIENT'
+    status: 'LIMITED_SUPPORT' | 'REFUTED' | 'CONFLICT' | 'INSUFFICIENT'
+    decision?: import('./index').DecisionTrace | null
     counts: Record<string, number>
     evidence: Array<{
       review: ApiReview

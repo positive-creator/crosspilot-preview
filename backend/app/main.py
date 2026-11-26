@@ -9,6 +9,7 @@ from .provider import AmazonDataProvider
 from .engine import ConfigurableModel
 from .service import AnalysisService
 from .storage import Store
+from .reference import router as reference_router
 
 
 def create_app(settings=None, provider=None, model=None):
@@ -16,6 +17,7 @@ def create_app(settings=None, provider=None, model=None):
     store = Store(settings.database_path, recover_interrupted=True)
     service = AnalysisService(settings, store, provider or AmazonDataProvider(settings), model or ConfigurableModel(settings))
     app = FastAPI(title="CrossPilot 证据分析 API", version="0.2.0")
+    app.include_router(reference_router)
     app.state.service, app.state.store = service, store
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"], allow_credentials=False)
 

@@ -54,4 +54,6 @@ test('SYNTHETIC API mapping preserves missing provenance and neutral stance', ()
   assert.equal(mapped.evidence[0]!.marketplace, 'US')
   assert.equal(mapped.evidence[0]!.rating, null)
   assert.equal(mapped.evidence[0]!.language, '语言未提供')
+  result.results[0]!.status = 'REFUTED'
+  assert.equal(adaptResults(result)[0]!.status, 'refuted')
 })

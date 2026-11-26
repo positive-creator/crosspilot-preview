@@ -12,6 +12,213 @@
   --canvas: #f7f8fa;
   --paper: #fff;
 }
+.status-badge.refuted {
+  color: #973b3b;
+  background: #fceeee;
+}
+.reference-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 32px 56px;
+}
+.reference-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.reference-heading h1 {
+  font-size: 28px;
+}
+.reference-heading p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.reference-boundary {
+  padding: 20px 24px;
+  background: #eff4f3;
+  border-radius: 12px;
+  margin-bottom: 28px;
+}
+.reference-boundary p {
+  margin-top: 8px;
+  max-width: 85ch;
+  color: #455b56;
+}
+.reference-search {
+  margin-bottom: 24px;
+}
+.reference-search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.reference-search > div {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+}
+.reference-search input {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.reference-search .help-text {
+  margin-top: 8px;
+}
+.reference-provenance {
+  margin-bottom: 24px;
+  color: var(--muted);
+}
+.reference-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.reference-columns > section {
+  min-width: 0;
+}
+.reference-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.reference-section-heading h2,
+.reference-next h2,
+.reference-error h2 {
+  font-size: 18px;
+}
+.reference-section-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.reference-section-note {
+  color: var(--muted);
+  margin: 14px 0 20px;
+}
+.reference-record {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.reference-record .source-type {
+  font-size: 12px;
+  color: #28695e;
+}
+.reference-record .help-text,
+.reference-excerpt-label {
+  color: #53616b;
+  font-size: 12px;
+}
+.reference-excerpt-label {
+  margin-top: 14px;
+}
+.reference-record blockquote {
+  margin: 16px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.reference-record .section-line {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.reference-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #765b29;
+  overflow-wrap: anywhere;
+}
+.reference-empty,
+.reference-error {
+  padding: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.reference-error p {
+  margin: 12px 0;
+}
+.reference-next {
+  margin: 36px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.reference-next ul {
+  padding-left: 20px;
+  max-width: 90ch;
+}
+.reference-next li {
+  margin: 12px 0;
+}
+.decision-trace {
+  padding: 14px 16px;
+  margin: 14px 0;
+  background: #f3f6f5;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.decision-trace summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.decision-trace p {
+  margin-top: 12px;
+}
+.decision-trace dl {
+  margin: 14px 0;
+}
+.decision-trace dl > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.decision-trace dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1050px) {
+  .app-header {
+    gap: 18px;
+    padding-inline: 24px;
+  }
+  .desktop-navigation {
+    gap: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .reference-page {
+    padding: 24px 20px 40px;
+  }
+  .reference-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .reference-heading h1 {
+    font-size: 24px;
+  }
+  .reference-columns {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .reference-search > div {
+    flex-direction: column;
+  }
+  .reference-boundary {
+    padding: 16px;
+  }
+}
 * {
   box-sizing: border-box;
 }

@@ -1,4 +1,17 @@
-export type EvidenceStatus = 'supported' | 'conflict' | 'insufficient'
+export type EvidenceStatus = 'supported' | 'refuted' | 'conflict' | 'insufficient'
+export interface DecisionTrace {
+  state: 'supported' | 'refuted' | 'conflicting' | 'insufficient'
+  gate_status: string
+  n_total: number
+  n_polarized: number
+  dedup_clusters: number
+  dedup_duplicated: number
+  support_interval: { lo: number; hi: number; n: number } | null
+  oppose_interval: { lo: number; hi: number; n: number } | null
+  dedup_by_card?: Array<{ cluster_id: number; dup_count: number; is_canonical: boolean } | null>
+  power_note: string
+  limitation: string
+}
 export interface Product {
   name: string
   description: string
@@ -36,6 +49,7 @@ export interface Evidence {
   quote?: string
   recordLocator?: string
   missingFields?: string[]
+  duplicate?: boolean
 }
 export interface Experiment {
   questions: string[]
@@ -55,6 +69,7 @@ export interface AnalysisResult {
   analysisKind?: 'ai' | 'system'
   counts?: Record<string, number>
   inferenceLabel?: string
+  decision?: DecisionTrace | null
 }
 export interface Project {
   id: string

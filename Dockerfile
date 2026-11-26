@@ -15,10 +15,12 @@ WORKDIR /app
 COPY backend/requirements-lock.txt ./backend/requirements-lock.txt
 RUN pip install --no-cache-dir -r backend/requirements-lock.txt
 COPY backend/app ./backend/app
+COPY backend/companion ./backend/companion
+COPY reference_data ./reference_data
 COPY backend/__init__.py ./backend/__init__.py
 COPY --from=frontend /app/.output ./.output
 COPY scripts/serve.py ./scripts/serve.py
 ENV NODE_ENV=production PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    ALLOW_DATA_COLLECTION=false ALLOW_MODEL_CALLS=false MAX_REVIEWS=20
+    ALLOW_DATA_COLLECTION=false ALLOW_MODEL_CALLS=false MAX_REVIEWS=30
 EXPOSE 10000
 CMD ["python", "scripts/serve.py"]

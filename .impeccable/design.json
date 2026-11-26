@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T01:13:53.911572+00:00",
+  "title": "Design System: CrossPilot 2.0",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "沉静青绿",
+        "canonical": "#087f75",
+        "tonalRamp": [
+          "oklch(15% 0.0930 185.14)",
+          "oklch(27% 0.0930 185.14)",
+          "oklch(38% 0.0930 185.14)",
+          "oklch(50% 0.0930 185.14)",
+          "oklch(61% 0.0930 185.14)",
+          "oklch(73% 0.0930 185.14)",
+          "oklch(84% 0.0930 185.14)",
+          "oklch(95% 0.0930 185.14)"
+        ]
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "深青绿",
+        "canonical": "#07695f",
+        "tonalRamp": [
+          "oklch(15% 0.0815 183.39)",
+          "oklch(27% 0.0815 183.39)",
+          "oklch(38% 0.0815 183.39)",
+          "oklch(50% 0.0815 183.39)",
+          "oklch(61% 0.0815 183.39)",
+          "oklch(73% 0.0815 183.39)",
+          "oklch(84% 0.0815 183.39)",
+          "oklch(95% 0.0815 183.39)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "深灰墨色",
+        "canonical": "#202731",
+        "tonalRamp": [
+          "oklch(15% 0.0212 257.28)",
+          "oklch(27% 0.0212 257.28)",
+          "oklch(38% 0.0212 257.28)",
+          "oklch(50% 0.0212 257.28)",
+          "oklch(61% 0.0212 257.28)",
+          "oklch(73% 0.0212 257.28)",
+          "oklch(84% 0.0212 257.28)",
+          "oklch(95% 0.0212 257.28)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "中性辅助灰",
+        "canonical": "#66717f",
+        "tonalRamp": [
+          "oklch(15% 0.0256 254.50)",
+          "oklch(27% 0.0256 254.50)",
+          "oklch(38% 0.0256 254.50)",
+          "oklch(50% 0.0256 254.50)",
+          "oklch(61% 0.0256 254.50)",
+          "oklch(73% 0.0256 254.50)",
+          "oklch(84% 0.0256 254.50)",
+          "oklch(95% 0.0256 254.50)"
+        ]
+      },
+      "secondary-text": {
+        "role": "neutral",
+        "displayName": "次级阅读灰",
+        "canonical": "#6b7682",
+        "tonalRamp": [
+          "oklch(15% 0.0228 250.54)",
+          "oklch(27% 0.0228 250.54)",
+          "oklch(38% 0.0228 250.54)",
+          "oklch(50% 0.0228 250.54)",
+          "oklch(61% 0.0228 250.54)",
+          "oklch(73% 0.0228 250.54)",
+          "oklch(84% 0.0228 250.54)",
+          "oklch(95% 0.0228 250.54)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "浅灰画布",
+        "canonical": "#f7f8fa",
+        "tonalRamp": [
+          "oklch(15% 0.0029 264.54)",
+          "oklch(27% 0.0029 264.54)",
+          "oklch(38% 0.0029 264.54)",
+          "oklch(50% 0.0029 264.54)",
+          "oklch(61% 0.0029 264.54)",
+          "oklch(73% 0.0029 264.54)",
+          "oklch(84% 0.0029 264.54)",
+          "oklch(95% 0.0029 264.54)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "白色纸面",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(27% 0.0000 89.88)",
+          "oklch(38% 0.0000 89.88)",
+          "oklch(50% 0.0000 89.88)",
+          "oklch(61% 0.0000 89.88)",
+          "oklch(73% 0.0000 89.88)",
+          "oklch(84% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "细灰分隔",
+        "canonical": "#e5e8ed",
+        "tonalRamp": [
+          "oklch(15% 0.0075 260.73)",
+          "oklch(27% 0.0075 260.73)",
+          "oklch(38% 0.0075 260.73)",
+          "oklch(50% 0.0075 260.73)",
+          "oklch(61% 0.0075 260.73)",
+          "oklch(73% 0.0075 260.73)",
+          "oklch(84% 0.0075 260.73)",
+          "oklch(95% 0.0075 260.73)"
+        ]
+      },
+      "support": {
+        "role": "semantic",
+        "displayName": "支持绿",
+        "canonical": "#287252",
+        "tonalRamp": [
+          "oklch(15% 0.0898 161.58)",
+          "oklch(27% 0.0898 161.58)",
+          "oklch(38% 0.0898 161.58)",
+          "oklch(50% 0.0898 161.58)",
+          "oklch(61% 0.0898 161.58)",
+          "oklch(73% 0.0898 161.58)",
+          "oklch(84% 0.0898 161.58)",
+          "oklch(95% 0.0898 161.58)"
+        ]
+      },
+      "support-surface": {
+        "role": "semantic",
+        "displayName": "支持浅底",
+        "canonical": "#edf6ef",
+        "tonalRamp": [
+          "oklch(15% 0.0133 152.60)",
+          "oklch(27% 0.0133 152.60)",
+          "oklch(38% 0.0133 152.60)",
+          "oklch(50% 0.0133 152.60)",
+          "oklch(61% 0.0133 152.60)",
+          "oklch(73% 0.0133 152.60)",
+          "oklch(84% 0.0133 152.60)",
+          "oklch(95% 0.0133 152.60)"
+        ]
+      },
+      "conflict": {
+        "role": "semantic",
+        "displayName": "冲突琥珀",
+        "canonical": "#a36826",
+        "tonalRamp": [
+          "oklch(15% 0.1096 64.84)",
+          "oklch(27% 0.1096 64.84)",
+          "oklch(38% 0.1096 64.84)",
+          "oklch(50% 0.1096 64.84)",
+          "oklch(61% 0.1096 64.84)",
+          "oklch(73% 0.1096 64.84)",
+          "oklch(84% 0.1096 64.84)",
+          "oklch(95% 0.1096 64.84)"
+        ]
+      },
+      "conflict-surface": {
+        "role": "semantic",
+        "displayName": "冲突浅底",
+        "canonical": "#faf2e6",
+        "tonalRamp": [
+          "oklch(15% 0.0181 78.24)",
+          "oklch(27% 0.0181 78.24)",
+          "oklch(38% 0.0181 78.24)",
+          "oklch(50% 0.0181 78.24)",
+          "oklch(61% 0.0181 78.24)",
+          "oklch(73% 0.0181 78.24)",
+          "oklch(84% 0.0181 78.24)",
+          "oklch(95% 0.0181 78.24)"
+        ]
+      },
+      "insufficient": {
+        "role": "semantic",
+        "displayName": "不足蓝灰",
+        "canonical": "#6a7084",
+        "tonalRamp": [
+          "oklch(15% 0.0320 272.14)",
+          "oklch(27% 0.0320 272.14)",
+          "oklch(38% 0.0320 272.14)",
+          "oklch(50% 0.0320 272.14)",
+          "oklch(61% 0.0320 272.14)",
+          "oklch(73% 0.0320 272.14)",
+          "oklch(84% 0.0320 272.14)",
+          "oklch(95% 0.0320 272.14)"
+        ]
+      },
+      "insufficient-surface": {
+        "role": "semantic",
+        "displayName": "不足浅底",
+        "canonical": "#eff0f6",
+        "tonalRamp": [
+          "oklch(15% 0.0081 278.64)",
+          "oklch(27% 0.0081 278.64)",
+          "oklch(38% 0.0081 278.64)",
+          "oklch(50% 0.0081 278.64)",
+          "oklch(61% 0.0081 278.64)",
+          "oklch(73% 0.0081 278.64)",
+          "oklch(84% 0.0081 278.64)",
+          "oklch(95% 0.0081 278.64)"
+        ]
+      },
+      "refuted": {
+        "role": "semantic",
+        "displayName": "反对红",
+        "canonical": "#973b3b",
+        "tonalRamp": [
+          "oklch(15% 0.1242 22.97)",
+          "oklch(27% 0.1242 22.97)",
+          "oklch(38% 0.1242 22.97)",
+          "oklch(50% 0.1242 22.97)",
+          "oklch(61% 0.1242 22.97)",
+          "oklch(73% 0.1242 22.97)",
+          "oklch(84% 0.1242 22.97)",
+          "oklch(95% 0.1242 22.97)"
+        ]
+      },
+      "refuted-surface": {
+        "role": "semantic",
+        "displayName": "反对浅底",
+        "canonical": "#fceeee",
+        "tonalRamp": [
+          "oklch(15% 0.0152 17.42)",
+          "oklch(27% 0.0152 17.42)",
+          "oklch(38% 0.0152 17.42)",
+          "oklch(50% 0.0152 17.42)",
+          "oklch(61% 0.0152 17.42)",
+          "oklch(73% 0.0152 17.42)",
+          "oklch(84% 0.0152 17.42)",
+          "oklch(95% 0.0152 17.42)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "首页展示",
+        "purpose": "居中主张；手机32px。"
+      },
+      "headline": {
+        "displayName": "业务页标题",
+        "purpose": "项目上下文下的入口；手机25px。"
+      },
+      "finding": {
+        "displayName": "研究发现",
+        "purpose": "邻接关联证据的结论。"
+      },
+      "title": {
+        "displayName": "面板标题",
+        "purpose": "工作区与计划分节。"
+      },
+      "body": {
+        "displayName": "全局正文",
+        "purpose": "常规阅读。"
+      },
+      "task": {
+        "displayName": "任务正文",
+        "purpose": "紧凑分析、访谈与文案。"
+      },
+      "evidence": {
+        "displayName": "证据引文",
+        "purpose": "深灰中文摘录。"
+      },
+      "metadata": {
+        "displayName": "来源元数据",
+        "purpose": "编号、语言、日期和记录详情。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "home-preview",
+        "value": "0 20px 45px -25px #2b4c2125",
+        "purpose": "首页交互工作台预览。"
+      },
+      {
+        "name": "mode-selected",
+        "value": "0 1px 3px #20322912",
+        "purpose": "模式切换选中项。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-color",
+        "value": "background-color .15s,color .15s,border-color .15s",
+        "purpose": "操作状态变化。"
+      },
+      {
+        "name": "citation-scroll",
+        "value": "smooth",
+        "purpose": "证据定位；减少动态效果时改为instant。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "760px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "1050px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "1200px"
+      },
+      {
+        "name": "wide-min",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主要按钮",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主要验证动作；平面青绿，不叠加抬升阴影。",
+      "html": "<button class=\"ds-primary\">开始模拟分析</button>",
+      "css": ".ds-primary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:var(--teal,#087f75);color:#fff}.ds-primary:hover{background:var(--teal-dark,#07695f)}.ds-primary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}"
+    },
+    {
+      "name": "次要按钮",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "恢复资料或复制计划等次级动作。",
+      "html": "<button class=\"ds-secondary\">复制完整验证计划</button>",
+      "css": ".ds-secondary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:#fff;border-color:#dfe3e8;color:#465361}.ds-secondary:hover{background:#f7f9fa;border-color:#c7d0d7}.ds-secondary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-secondary:disabled{opacity:.48;cursor:not-allowed}"
+    },
+    {
+      "name": "产品资料输入",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "灰色边框、深灰正文与青绿聚焦态。",
+      "html": "<label class=\"ds-field\">产品名称<input class=\"ds-input\" value=\"旅行收纳包\" /></label>",
+      "css": ".ds-field{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:grid;gap:6px;font-size:12px;color:#586571}.ds-input{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:block;padding:9px 10px;background:#fff;border:1px solid #dfe4e9;border-radius:6px;font-size:13px;color:#3f4c58;outline:none}.ds-input:focus{border-color:#6da99b;box-shadow:0 0 0 2px #e8f3ee}.ds-input:disabled{opacity:.48}"
+    },
+    {
+      "name": "水平全局导航",
+      "kind": "nav",
+      "description": "深灰激活文字与底部青绿细线，替代固定全局侧栏。",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">产品概览</a><a href=\"#\" class=\"ds-active\" aria-current=\"page\">卖点验证工作台</a><a href=\"#\">历史验证项目</a></nav>",
+      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:74px;background:#fff;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#727b87;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:var(--ink,#202731)}.ds-nav .ds-active{color:var(--ink,#202731);font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:var(--teal,#087f75)}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
+    },
+    {
+      "name": "证据状态",
+      "kind": "chip",
+      "refersTo": "status-supported",
+      "description": "四种研究状态保留图标和中文标签；反对状态限定为本批样本。",
+      "html": "<div class=\"ds-statuses\"><span class=\"ds-status ds-supported\">✓ 有一定证据支持</span><span class=\"ds-status ds-conflict\">⇄ 证据冲突</span><span class=\"ds-status ds-insufficient\">◌ 证据不足</span><span class=\"ds-status ds-refuted\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 9 6 6m0-6-6 6\"/></svg>本批样本反对占优</span></div>",
+      "css": ".ds-statuses{display:flex;gap:8px;flex-wrap:wrap}.ds-status{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;gap:5px;align-items:center;padding:4px 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;line-height:1.45}.ds-supported{color:#287252;background:#edf6ef}.ds-conflict{color:#a36826;background:#faf2e6}.ds-insufficient{color:#6a7084;background:#eff0f6}.ds-refuted{color:#973b3b;background:#fceeee}"
+    },
+    {
+      "name": "证据卡片",
+      "kind": "card",
+      "refersTo": "evidence-card",
+      "description": "深灰引文、原文开关与展开记录详情。",
+      "html": "<article class=\"ds-evidence\"><header><span>证据 01</span><span class=\"ds-support\">支持</span></header><p class=\"ds-quote\">独立口袋让我能把线材和洗漱用品分开。</p><div class=\"ds-meta\">中文译文 <span class=\"ds-mock\">模拟示例</span></div><details class=\"ds-original\"><summary>展开英文原文</summary><blockquote>The separate pockets keep my cables and toiletries organized.</blockquote></details><footer>L1 · 消费者评论 · 暂无原始记录</footer><div class=\"ds-meta\">英语（地区未知） · 模拟日期</div><p class=\"ds-sample\">样本范围：1 条预设模拟评论</p><details class=\"ds-record\"><summary>记录详情</summary><p>示例记录标识：MOCK-DIV-01</p></details></article>",
+      "css": ".ds-evidence{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:360px;border:1px solid #e2e7e4;border-radius:10px;background:#fff;padding:16px;color:var(--ink,#202731)}.ds-evidence header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#8a978f}.ds-support{padding:3px 7px;font-size:11px;border-radius:4px;line-height:1.5;color:#287252;background:#edf6f0}.ds-quote{font-size:15px;line-height:1.9;margin:16px 0 11px;color:var(--ink,#202731)}.ds-meta{font-size:11px;color:#6b7682;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.ds-mock{font-size:10px;color:#7d7562;background:#f7f4ec;padding:1px 5px;border-radius:3px}.ds-original{margin-top:8px;font-size:11px;color:#548268}.ds-original summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.ds-original summary:hover{color:#315d48}.ds-original summary:focus-visible,.ds-record summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-original blockquote{background:#f5f8f4;padding:12px;margin:8px 0 15px;border-radius:5px;font-size:12px;color:#6b7682;line-height:1.9}.ds-evidence footer{font-size:11px;color:#6b7682;padding-top:13px;border-top:1px solid #edf0eb;margin:9px 0 10px}.ds-sample{font-size:11px;line-height:1.8;color:#6b7682;margin:8px 0 0}.ds-record{font-size:11px;color:#6b7682;border-top:1px solid #edf0eb;padding-top:8px;margin-top:13px}.ds-record summary{cursor:pointer;padding:3px 0}.ds-record p{line-height:1.9}@media(max-width:760px){.ds-original summary{min-height:44px}}"
+    },
+    {
+      "name": "关联引用",
+      "kind": "custom",
+      "description": "编号关联发现与证据；定位后卡片显示克制的高亮。",
+      "html": "<div class=\"ds-citation\"><span>关联证据</span><button aria-label=\"证据 01\">01</button><button aria-label=\"证据 02\">02</button></div>",
+      "css": ".ds-citation{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:6px;align-items:center;font-size:10px;color:#87928c}.ds-citation button{border:1px solid #dce8df;border-radius:4px;background:#f1f7f2;color:#4d7a5f;min-width:27px;height:24px;font-size:10px;cursor:pointer}.ds-citation button:hover,.ds-citation button:active{border-color:#76a58a;background:#deeee2}.ds-citation button:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}@media(max-width:760px){.ds-citation button{min-width:36px;height:32px}}"
+    },
+    {
+      "name": "验证行动",
+      "kind": "custom",
+      "description": "临时勾选表达执行记录，计数不暗示实验效果。",
+      "html": "<section class=\"ds-plan\"><header><strong>下一步行动</strong><span>0 / 2</span></header><label><input type=\"checkbox\" /><span>访谈真实收纳场景，记录选择理由。</span></label><label><input type=\"checkbox\" /><span>对比两种原型，保持受众与素材一致。</span></label><p>勾选仅用于当前页面的执行记录。</p></section>",
+      "css": ".ds-plan{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:320px;color:var(--ink,#202731)}.ds-plan header{display:flex;align-items:center;justify-content:space-between}.ds-plan strong{font-size:13px;font-weight:600}.ds-plan header>span{font-size:10px;color:#7f8e82}.ds-plan label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.9;cursor:pointer;margin-top:13px}.ds-plan input{accent-color:var(--teal,#087f75);margin-top:4px;width:13px;height:13px}.ds-plan label:has(input:checked) span{text-decoration:line-through;color:#a2ada5}.ds-plan input:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-plan p{font-size:11px;color:#77828c;line-height:1.8;margin-top:7px}@media(max-width:760px){.ds-plan label{font-size:14px;gap:10px}.ds-plan input{width:18px;height:18px}}"
+    },
+    {
+      "name": "历史参考记录",
+      "kind": "custom",
+      "description": "L2/L3资料分隔式阅读，元数据与来源限制紧邻摘录。",
+      "html": "<article class=\"ds-reference\"><div class=\"ds-meta\"><span class=\"ds-tier\">L2 · 中文经验</span><span>zh-CN · 2026-11-11</span></div><blockquote>历史摘录示例，回源核查后再用于形成待验证问题。</blockquote><div class=\"ds-meta\"><span>本条记录样本量 1 · 不参与偏好判定</span><a href=\"#\">查看来源</a></div></article>",
+      "css": ".ds-reference{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#202731);padding:20px 0;border-bottom:1px solid var(--line,#e5e8ed)}.ds-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#53616b;font-size:12px}.ds-tier{color:#28695e}.ds-reference blockquote{margin:16px 0;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.ds-reference a{color:var(--teal,#087f75);text-decoration:none}.ds-reference a:hover{text-decoration:underline}.ds-reference a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}"
+    },
+    {
+      "name": "判定依据折叠",
+      "kind": "custom",
+      "description": "摘要保留有效样本量，展开查看去重、门禁、区间及样本限制。",
+      "html": "<details class=\"ds-decision\"><summary>查看判定依据 · 去重后 0 条有明确立场的样本</summary><p>原始记录 2 条 · 合并近重复 0 条 · 保留 2 簇</p><p>有明确立场的样本低于30条门禁，当前证据不足。</p><p>区间仅描述本批非随机样本，不能证明目标市场整体偏好。</p></details>",
+      "css": ".ds-decision{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#202731);padding:14px 16px;background:#f3f6f5;border-radius:8px;font-size:13px;line-height:1.65}.ds-decision summary{cursor:pointer;font-weight:600}.ds-decision summary:hover{color:var(--teal,#087f75)}.ds-decision summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-decision p{margin:12px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "判断与证据相邻",
+    "overview": "CrossPilot 以中性浅灰画布、白色研究表面和深灰文字承载高密度内容。青绿色集中在主要操作、选中状态和证据关联处；色彩帮助定位，完整文字与来源承担判断依据。\n\n水平全局导航释放中央研究区域。企业假设、证据画布、验证计划形成稳定的操作关系；首页用可切换假设的交互预览展示同一机制。用户批准的参考提供研究组织、引用关联、实验计划和电商场景的方向，实际视觉保持克制与统一。",
+    "keyCharacteristics": [
+      "中性灰白表面与深灰正文，青绿色只作精确强调。",
+      "水平全局导航、中央证据画布、右侧验证计划。",
+      "发现可以定位到引用，原文和来源信息可继续展开。",
+      "支持、反对占优、冲突、不足均为明确的研究状态。"
+    ],
+    "rules": [
+      {
+        "name": "The 语义可读 Rule",
+        "body": "状态同时保留图标、中文标签和语义色，不用色彩代替判断文字。",
+        "section": "colors"
+      },
+      {
+        "name": "The 正文优先 Rule",
+        "body": "发现、引文与行动保持深灰可读，来源信息分层呈现但不省略。",
+        "section": "typography"
+      },
+      {
+        "name": "The 证据主区 Rule",
+        "body": "重排与折叠可以压缩导航和资料，不能挤掉发现、证据与下一步计划。",
+        "section": "layout"
+      },
+      {
+        "name": "The 平面任务 Rule",
+        "body": "证据卡、访谈和行动区不叠加装饰阴影。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 使用中性灰白组织内容，以青绿色精确标记交互和关联。",
+      "Do 让发现、引用、原文、来源与验证计划保持可追溯关系。",
+      "Do 保留模拟模式、来源、样本范围和适用市场边界。",
+      "Do 只在保存成功时显示已保存，失败时明确显示未保存。"
+    ],
+    "donts": [
+      "Don't 把证据不足画成系统错误，或把待测试计划画成已验证成果。",
+      "Don't 将证据用途 L1/L2/L3 当作权威性排名。",
+      "Don't 从评论语言或 US/DE 站点推断消费者国籍。",
+      "Don't 将模拟评论冒充真实记录，或制造缺失的原始来源链接。",
+      "Don't 用绿色正文或大面积绿色底替代中性阅读表面。"
+    ]
+  }
+}

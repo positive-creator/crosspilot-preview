@@ -46,7 +46,7 @@ class AnalysisService:
                     payload = EvidenceExtractor().payload(product, req.hypotheses, reviews, req.target_market)
                     output = await self.model.analyze(payload)
                     self.store.raw(task_id, "model_output", "", output.model_dump())
-                    results = EvidenceAnalyzer().analyze(req.hypotheses, reviews, output)
+                    results = EvidenceAnalyzer().analyze(req.hypotheses, reviews, output, marketplace=req.marketplace, target_market=req.target_market)
                 else:
                     # No model call or static marketing copy when the source contains no reviews.
                     from .models import HypothesisResult, Stance

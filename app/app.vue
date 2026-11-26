@@ -6,6 +6,7 @@ const menu = ref(false)
 const links = [
   { to: '/', label: '产品概览' },
   { to: '/workspace', label: '卖点验证工作台' },
+  { to: '/research', label: '中文经验与监管资料' },
   { to: '/projects', label: '历史验证项目' },
 ]
 watch(
@@ -33,9 +34,11 @@ watch(
         <span class="demo-badge"
           ><span class="demo-dot"></span
           >{{
-            analysisMode === 'live' && route.path === '/workspace'
-              ? '真实接口模式'
-              : '演示模式 · Mock 数据'
+            route.path === '/research'
+              ? '历史资料 · 离线快照'
+              : analysisMode === 'live' && route.path === '/workspace'
+                ? '真实接口模式'
+                : '演示模式 · Mock 数据'
           }}</span
         ><span class="user-avatar" aria-label="本地个人空间">我</span
         ><button

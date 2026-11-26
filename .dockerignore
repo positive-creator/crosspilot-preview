@@ -11,6 +11,10 @@
 !backend/
 !backend/app/
 !backend/app/**
+!backend/companion/
+!backend/companion/**
+!reference_data/
+!reference_data/**
 !backend/__init__.py
 !backend/requirements-lock.txt
 !scripts/

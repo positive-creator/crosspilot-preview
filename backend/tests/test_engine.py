@@ -19,8 +19,9 @@ def prepare(request_data, texts):
 def test_a_explicit_support_and_sample_limit(request_data):
     req, reviews, out = prepare(request_data, [TEXTS[0],TEXTS[0]+" Second distinct synthetic scenario."])
     result = EvidenceAnalyzer().analyze(req.hypotheses,reviews,out)[0]
-    assert result.status == "LIMITED_SUPPORT" and result.counts["SUPPORT"] == 2
-    assert "所在地或国籍" in result.gaps[-1]
+    assert result.status == "INSUFFICIENT" and result.counts["SUPPORT"] == 2
+    assert result.decision.n_polarized < 30
+    assert any("所在地或国籍" in gap for gap in result.gaps)
 
 
 def test_b_explicit_opposition_is_retained(request_data):
@@ -40,7 +41,7 @@ def test_c_zipper_review_is_irrelevant_not_capacity_opposition(request_data):
 
 def test_both_sides_and_single_support(request_data):
     req, reviews, out = prepare(request_data, TEXTS)
-    assert EvidenceAnalyzer().analyze(req.hypotheses,reviews,out)[0].status == "CONFLICT"
+    assert EvidenceAnalyzer().analyze(req.hypotheses,reviews,out)[0].status == "INSUFFICIENT"
     req, reviews, out = prepare(request_data, [TEXTS[0]])
     assert EvidenceAnalyzer().analyze(req.hypotheses,reviews,out)[0].status == "INSUFFICIENT"
 
@@ -61,7 +62,7 @@ def test_summary_uses_validated_counts_and_keeps_opposition(request_data):
     finding.summary = "100% 的德国消费者支持该卖点；没有反对意见。"
     finding.judgments.reverse()
     result = EvidenceAnalyzer().analyze(req.hypotheses, reviews, out)[0]
-    assert result.status == "CONFLICT"
+    assert result.status == "INSUFFICIENT"
     assert "支持 1 条、反对 1 条、中立 0 条、不相关 1 条" in result.ai_summary
     assert "德国" not in result.ai_summary and "100%" not in result.ai_summary
 

@@ -22,11 +22,13 @@ const copyAll = () =>
       <span class="plan-draft"><span class="demo-dot"></span>验证计划草案</span>
       <h3>
         {{
-          result.status === 'conflict'
-            ? '找到分歧背后的使用场景。'
-            : result.status === 'insufficient'
-              ? '先补证据，再做判断。'
-              : '确认偏好，也确认边界。'
+          result.status === 'refuted'
+            ? '先核实反对原因，再调整卖点。'
+            : result.status === 'conflict'
+              ? '找到分歧背后的使用场景。'
+              : result.status === 'insufficient'
+                ? '先补证据，再做判断。'
+                : '确认偏好，也确认边界。'
         }}
       </h3>
       <p>把当前发现，变成一次可以执行的验证。</p>
