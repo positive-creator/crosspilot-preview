@@ -47,7 +47,33 @@ class ConfigurableModel:
                 response = await client.post(self.settings.model_base_url.rstrip("/") + "/chat/completions", headers={"Authorization": f"Bearer {self.settings.model_api_key.get_secret_value()}"}, json=body)
                 if response.status_code >= 400:
                     hints = {401: "请核对 API Key 和调用地域是否一致。", 403: "请核对业务空间的模型权限与服务开通状态。", 404: "请核对模型 ID 和兼容接口地址。", 429: "额度或频率受限，请核对供应商控制台后再试。"}
-                    raise PipelineError("MODEL_HTTP_ERROR", f"模型接口调用失败（HTTP {response.status_code}）；{hints.get(response.status_code, '')}未自动重试，未生成替代结论。")
+                    # Never echo provider messages: they may contain credentials or user input.
+                    # Only expose documented, allowlisted codes with our own recovery text.
+                    reasons = {
+                        "AccessDenied.Unpurchased": "百炼未开通或当前账号尚无该模型使用资格，请在百炼控制台检查服务开通及模型授权。",
+                        "Arrearage": "阿里云账号状态异常或欠费，请检查账户余额及百炼服务状态。",
+                        "AccessDenied": "当前密钥或业务空间无权访问该模型，请检查模型访问范围及模型开通状态。",
+                        "access_denied": "当前密钥或业务空间无权访问该模型，请检查模型访问范围及模型开通状态。",
+                        "InvalidApiKey": "密钥无效，请检查密钥与接口地域是否匹配。",
+                        "invalid_api_key": "密钥无效，请检查密钥与接口地域是否匹配。",
+                        "ModelNotFound": "当前地域未找到所配置的模型，请核对模型名称和接口地址。",
+                        "model_not_found": "当前地域未找到所配置的模型，请核对模型名称和接口地址。",
+                        "Throttling.RateQuota": "模型调用频率已达限制，请稍后再试。",
+                        "Throttling.AllocationQuota": "模型额度已用尽，请检查供应商控制台额度。",
+                    }
+                    provider_code = None
+                    try:
+                        error_body = response.json()
+                        error_detail = error_body.get("error", error_body) if isinstance(error_body, dict) else {}
+                        if isinstance(error_detail, dict):
+                            code = error_detail.get("code")
+                            if isinstance(code, str) and code in reasons:
+                                provider_code = code
+                    except ValueError:
+                        pass
+                    reason = reasons[provider_code] if provider_code else hints.get(response.status_code, '')
+                    detail = f"，{provider_code}" if provider_code else ""
+                    raise PipelineError("MODEL_HTTP_ERROR", f"模型接口调用失败（HTTP {response.status_code}{detail}）；{reason}未自动重试，未生成替代结论。")
                 if len(response.content) > 3_000_000:
                     raise PipelineError("MODEL_OUTPUT_INVALID", "模型输出过大，已拒绝该结果。")
                 data = response.json()

@@ -57,3 +57,23 @@ def test_generic_provider_does_not_receive_bailian_specific_fields(settings):
 def test_dashscope_key_alias(monkeypatch):
     monkeypatch.setenv("DASHSCOPE_API_KEY", "SYNTHETIC-BAILIAN-KEY")
     assert Settings(_env_file=None).model_api_key.get_secret_value() == "SYNTHETIC-BAILIAN-KEY"
+
+
+@pytest.mark.parametrize("body,expected", [
+    ({"error": {"code": "AccessDenied.Unpurchased", "message": "SECRET-DO-NOT-ECHO"}}, "AccessDenied.Unpurchased"),
+    ({"code": "Arrearage", "message": "SECRET-DO-NOT-ECHO"}, "Arrearage"),
+    ({"error": {"code": "SECRET-DO-NOT-ECHO", "message": "SECRET-DO-NOT-ECHO"}}, "请核对业务空间"),
+    ({"error": "SECRET-DO-NOT-ECHO"}, "请核对业务空间"),
+    (["SECRET-DO-NOT-ECHO"], "请核对业务空间"),
+])
+def test_provider_errors_are_actionable_without_echoing_secrets(settings, body, expected):
+    calls = []
+    def respond(request):
+        calls.append(request)
+        return httpx.Response(403, json=body)
+    with pytest.raises(PipelineError) as error:
+        asyncio.run(ConfigurableModel(settings, httpx.MockTransport(respond)).analyze({}))
+    assert error.value.code == 'MODEL_HTTP_ERROR'
+    assert expected in error.value.message
+    assert 'SECRET-DO-NOT-ECHO' not in error.value.message
+    assert len(calls) == 1
