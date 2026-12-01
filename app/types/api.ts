@@ -8,6 +8,21 @@ export interface ApiHealth {
   model_authorized: boolean
   max_reviews: number
 }
+export interface ImportedReview {
+  asin: string
+  review_id: string
+  text: string
+  source_url: string
+  title: string | null
+  published_at: string | null
+  rating: number | null
+  verified_purchase?: boolean | null
+  helpful_votes?: number | null
+}
+export interface ReviewImportPayload {
+  product_title: string
+  reviews: ImportedReview[]
+}
 export interface ApiReview {
   source?: 'brightdata_amazon' | 'amazon_browser_import'
   evidence_id: string

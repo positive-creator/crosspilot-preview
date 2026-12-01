@@ -29,7 +29,8 @@ import {
   fetchHealth,
   fetchAnalysisTask,
 } from '~/services/api'
-import type { ApiHealth, ApiResult } from '~/types/api'
+import type { ApiHealth, ApiResult, ReviewImportPayload } from '~/types/api'
+import { emptyReviewImport } from '~/services/reviewImport'
 const route = useRoute()
 const productOpen = ref(true)
 const focusedEvidence = ref('')
@@ -50,6 +51,12 @@ const mode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
 const amazonInput = ref('B07PVFB73Y')
 const marketplace = ref<'US' | 'DE'>('US')
 const reviewLimit = ref(2)
+const sourceMode = ref<'collect' | 'import'>('collect')
+const importDraft = ref(emptyReviewImport())
+const preparedImport = ref<ReviewImportPayload | null>(null)
+watch(sourceMode, () => {
+  preparedImport.value = null
+})
 const health = ref<ApiHealth | null>(null)
 const connectionError = ref('')
 const realStage = ref('准备提交分析')
@@ -80,6 +87,26 @@ const mobileTab = ref(
 )
 const dirty = ref(false)
 const current = computed(() => results.value.find((r) => r.hypothesisId === selected.value))
+const editingImport = computed(
+  () => mode.value === 'live' && sourceMode.value === 'import' && !current.value && !busy.value,
+)
+async function openImportEditor() {
+  if (results.value.length) {
+    results.value = []
+    realData.value = null
+    archivedProject.value = null
+    savedLocally.value = false
+    dirty.value = true
+    taskId.value = ''
+  }
+  mobileTab.value = 'evidence'
+  await nextTick()
+  document.getElementById('review-import-editor')?.scrollIntoView({ block: 'start' })
+}
+function reviewProductDetails() {
+  mobileTab.value = 'product'
+  productOpen.value = true
+}
 const visibleEvidence = computed(
   () =>
     current.value?.evidence.filter((e) =>
@@ -100,6 +127,7 @@ async function checkConnection() {
   }
 }
 watch(mode, (value) => {
+  preparedImport.value = null
   productOpen.value = true
   archivedProject.value = null
   results.value = []
@@ -118,7 +146,7 @@ watch([selected, mode], () => {
 })
 let timer: ReturnType<typeof setInterval> | undefined
 watch(
-  [product, hypotheses, amazonInput, marketplace, reviewLimit],
+  [product, hypotheses, amazonInput, marketplace, reviewLimit, sourceMode, importDraft],
   () => {
     if (results.value.length) {
       results.value = []
@@ -130,6 +158,9 @@ watch(
 )
 onBeforeUnmount(() => clearInterval(timer))
 function reset() {
+  sourceMode.value = 'collect'
+  importDraft.value = emptyReviewImport()
+  preparedImport.value = null
   productOpen.value = true
   product.value = structuredClone(demoProduct)
   hypotheses.value = structuredClone(demoHypotheses)
@@ -204,19 +235,30 @@ async function analyze() {
     timer = setInterval(() => (progress.value = Math.min(2, progress.value + 1)), 550)
   try {
     if (runMode === 'live') {
+      if (sourceMode.value === 'import' && !preparedImport.value) {
+        error.value = '请先预览并确认要导入的评论。'
+        return
+      }
       realStage.value = '提交任务并检查服务配置'
       const task = await analyzeAmazon(
         {
-          asin_or_url: amazonInput.value,
+          asin_or_url:
+            sourceMode.value === 'import'
+              ? preparedImport.value!.reviews[0]!.asin
+              : amazonInput.value,
           marketplace: marketplace.value,
           target_market: product.value.market,
           hypotheses: snapshotDto(hypotheses.value),
-          max_reviews: reviewLimit.value,
+          max_reviews:
+            sourceMode.value === 'import'
+              ? preparedImport.value!.reviews.length
+              : reviewLimit.value,
         },
         (update) => {
           realStage.value = update.stage
           taskId.value = update.id
         },
+        sourceMode.value === 'import' ? snapshotDto(preparedImport.value!) : null,
       )
       const data = task.result!
       realData.value = data
@@ -498,10 +540,18 @@ onMounted(async () => {
                 v-model="amazonInput"
                 v-model:marketplace="marketplace"
                 v-model:limit="reviewLimit"
+                v-model:source-mode="sourceMode"
                 :health="health"
                 :error="connectionError"
                 @check="checkConnection"
-              /><template v-else
+              />
+              <div v-if="mode === 'live' && sourceMode === 'import'" class="import-entry">
+                <p class="field-hint">先核对商品与卖点，再进入评论编辑区。</p>
+                <button type="button" class="button secondary small" @click="openImportEditor">
+                  填写与预览评论
+                </button>
+              </div>
+              <template v-if="mode === 'demo'"
                 ><label class="field-label" for="product-name">产品名称 *</label
                 ><input
                   id="product-name"
@@ -586,21 +636,28 @@ onMounted(async () => {
             </button>
           </fieldset>
           <button
+            v-if="!editingImport"
             class="button primary full-width analyze-button"
-            :disabled="busy || !hydrated"
+            :disabled="
+              busy || !hydrated || (mode === 'live' && sourceMode === 'import' && !preparedImport)
+            "
             @click="startAnalysis"
           >
             <LoaderCircle v-if="busy" :size="16" class="spin" /><Play v-else :size="14" />{{
               busy
                 ? mode === 'live'
-                  ? '正在采集与分析…'
+                  ? sourceMode === 'import'
+                    ? '正在分析导入评论…'
+                    : '正在采集与分析…'
                   : '正在模拟分析…'
                 : mode === 'live'
-                  ? '开始真实分析'
+                  ? sourceMode === 'import'
+                    ? '分析已导入评论'
+                    : '开始真实分析'
                   : '开始模拟分析'
             }}
           </button>
-          <p class="privacy-note">
+          <p v-if="!editingImport" class="privacy-note">
             {{
               mode === 'demo'
                 ? '本地保存 · 不调用真实 AI'
@@ -625,7 +682,7 @@ onMounted(async () => {
         :class="{ 'mobile-visible': mobileTab === 'evidence' }"
       >
         <div class="panel-heading">
-          <h2><Search :size="16" />证据对照</h2>
+          <h2><Search :size="16" />{{ editingImport ? '导入评论' : '证据对照' }}</h2>
           <span class="panel-hint">原文 → 判断</span>
         </div>
         <div v-if="busy" class="state-block loading-state" role="status" aria-live="polite">
@@ -648,6 +705,33 @@ onMounted(async () => {
               /><span v-else class="step-dot"></span>{{ step }}
             </li>
           </ol>
+        </div>
+        <div v-else-if="editingImport" id="review-import-editor" class="import-canvas">
+          <p v-if="error" class="import-submit-error" role="alert">{{ error }}</p>
+          <p v-if="error && taskId" class="task-id">
+            任务：{{ taskId }}。重新提交前请先核对该任务，避免重复调用。
+          </p>
+          <ReviewImportForm
+            v-model="importDraft"
+            :asin="amazonInput"
+            :marketplace="marketplace"
+            :max-reviews="health?.max_reviews || 2"
+            @ready="preparedImport = $event"
+          />
+          <div class="import-submit-actions">
+            <button
+              type="button"
+              class="button primary"
+              :disabled="!preparedImport || !hydrated"
+              @click="startAnalysis"
+            >
+              分析已导入评论
+            </button>
+            <button type="button" class="text-button" @click="reviewProductDetails">
+              核对商品与卖点
+            </button>
+          </div>
+          <p class="field-hint">未提交的评论仅保留在当前页面。提交后由模型分析，会使用模型额度。</p>
         </div>
         <div v-else-if="error" class="state-block error-state" role="alert">
           <AlertCircle :size="30" />
@@ -855,3 +939,32 @@ onMounted(async () => {
     </p>
   </div>
 </template>
+
+<style scoped>
+.import-entry {
+  margin-top: 16px;
+}
+.import-entry .button {
+  margin-top: 8px;
+}
+.import-canvas {
+  padding: 24px;
+}
+.import-submit-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.import-submit-error {
+  color: #973b3b;
+  padding-bottom: 16px;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .import-canvas {
+    padding: 18px;
+  }
+}
+</style>

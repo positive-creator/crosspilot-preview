@@ -1,5 +1,5 @@
 import type { AnalysisResult, Hypothesis } from '../types'
-import type { ApiHealth, ApiResult, ApiTask } from '../types/api'
+import type { ApiHealth, ApiResult, ApiTask, ReviewImportPayload } from '../types/api'
 
 export class ApiError extends Error {
   constructor(
@@ -72,12 +72,14 @@ export async function analyzeAmazon(
     max_reviews: number
   },
   progress: (task: ApiTask) => void,
+  imported?: ReviewImportPayload | null,
 ): Promise<ApiTask> {
-  let task = await request<ApiTask>('/analysis', {
+  let task = await request<ApiTask>(imported ? '/analysis/import' : '/analysis', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       ...input,
+      ...(imported || {}),
       hypotheses: input.hypotheses.map((h) => ({ id: h.id, text: h.text })),
     }),
   })
