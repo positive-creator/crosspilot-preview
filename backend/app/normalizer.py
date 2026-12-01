@@ -68,7 +68,7 @@ def review_link(value, marketplace):
         return None
     try:
         p = urlparse(value)
-        if p.scheme == "https" and p.port in (None, 443) and amazon_site(value) == marketplace and not p.username and not p.password and re.search(r"/(?:gp/customer-reviews|review)/[A-Za-z0-9]+", p.path):
+        if p.scheme == "https" and p.port in (None, 443) and amazon_site(value) == marketplace and not p.username and not p.password and re.search(r"/(?:gp/customer-reviews|portal/customer-reviews/srp/-|review)/[A-Za-z0-9]+", p.path):
             return value
     except ValueError:
         pass

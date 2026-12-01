@@ -9,6 +9,7 @@ export interface ApiHealth {
   max_reviews: number
 }
 export interface ApiReview {
+  source?: 'brightdata_amazon' | 'amazon_browser_import'
   evidence_id: string
   review_id: string | null
   asin: string

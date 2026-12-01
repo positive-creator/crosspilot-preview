@@ -82,6 +82,42 @@ class SearchRequest(DTO):
         return v.strip()
 
 
+class ImportedReview(DTO):
+    asin: str = Field(pattern=r"^[A-Z0-9]{10}$")
+    review_id: str = Field(pattern=r"^[A-Z0-9]{5,30}$")
+    title: str | None = Field(default=None, max_length=400)
+    text: str = Field(min_length=1, max_length=10000)
+    rating: float | None = Field(default=None, ge=1, le=5)
+    published_at: str | None = Field(default=None, max_length=40)
+    verified_purchase: bool | None = None
+    helpful_votes: int | None = Field(default=None, ge=0)
+    source_url: str = Field(max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def nonempty(cls, value):
+        if not value.strip():
+            raise ValueError("评论正文不能为空。")
+        return value.strip()
+
+
+class ReviewImportRequest(AnalysisRequest):
+    product_title: str = Field(min_length=1, max_length=400)
+    reviews: list[ImportedReview] = Field(min_length=1, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_reviews(self):
+        for review in self.reviews:
+            p = urlparse(review.source_url)
+            if review.asin != self.asin:
+                raise ValueError("导入评论必须属于同一 ASIN；不能混入其他颜色或规格的评论。")
+            if (p.scheme != "https" or p.hostname != DOMAINS[self.marketplace]
+                or p.username or p.password or p.port not in (None, 443) or p.query or p.fragment
+                or p.path not in (f"/gp/customer-reviews/{review.review_id}", f"/portal/customer-reviews/srp/-/{review.review_id}")):
+                raise ValueError("请提供所选站点的评论永久链接，不要导入登录链接、账户信息或临时令牌。")
+        return self
+
+
 class AmazonProduct(DTO):
     asin: str
     marketplace: Marketplace
@@ -92,7 +128,7 @@ class AmazonProduct(DTO):
     price: float | None = None
     currency: str | None = None
     retrieved_at: str
-    source: Literal["brightdata_amazon"] = "brightdata_amazon"
+    source: Literal["brightdata_amazon", "amazon_browser_import"] = "brightdata_amazon"
     missing_fields: list[str] = []
 
 
@@ -111,7 +147,7 @@ class Review(DTO):
     helpful_votes: int | None = Field(default=None, ge=0)
     source_url: str | None = None
     retrieved_at: str
-    source: Literal["brightdata_amazon"] = "brightdata_amazon"
+    source: Literal["brightdata_amazon", "amazon_browser_import"] = "brightdata_amazon"
     record_locator: str
     missing_fields: list[str] = []
 

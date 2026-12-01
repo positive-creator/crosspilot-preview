@@ -134,7 +134,10 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
       original: v.text,
       quote: j.quote,
       translation: j.translation_zh || undefined,
-      source: 'Amazon 消费者评论 · Bright Data',
+      source:
+        v.source === 'amazon_browser_import'
+          ? 'Amazon 消费者评论 · 登录浏览器导入'
+          : 'Amazon 消费者评论 · Bright Data',
       link: { recordId: v.review_id || undefined, url: v.source_url || undefined },
       date:
         v.published_at ||

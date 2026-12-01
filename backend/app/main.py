@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .config import Settings
 from .errors import PipelineError
-from .models import AnalysisRequest, Marketplace, SearchRequest, SearchResponse, utcnow
+from .models import AnalysisRequest, Marketplace, SearchRequest, SearchResponse, ReviewImportRequest, utcnow
 from .budget import BudgetLedger
 from .normalizer import AmazonDataNormalizer
 from .provider import AmazonDataProvider
@@ -115,6 +115,12 @@ def create_app(settings=None, provider=None, model=None):
         # Single-process bounded queue: no automatic retries and no distributed workers.
         task = service.create(request)
         background.add_task(service.run, task.id)
+        return task
+
+    @app.post("/api/analysis/import", status_code=202)
+    def import_reviews(request: ReviewImportRequest, background: BackgroundTasks):
+        task = service.create(request, imported=True)
+        background.add_task(service.run, task.id, imported=request)
         return task
 
     @app.get("/api/analysis/{task_id}")

@@ -11,8 +11,13 @@ class AnalysisService:
         self.settings, self.store, self.provider, self.model = settings, store, provider, model
         self.lock = asyncio.Lock()
 
-    def create(self, request):
-        self.settings.require_provider()
+    def create(self, request, *, imported=False):
+        if imported:
+            self.settings.require_model()
+            if len(request.reviews) > min(request.max_reviews, self.settings.max_reviews):
+                raise PipelineError("IMPORT_LIMIT_EXCEEDED", "导入评论数量超过本次或服务端的评论上限。", 422)
+        else:
+            self.settings.require_provider()
         if self.settings.allow_model_calls:
             self.settings.require_model()
         now = utcnow()
@@ -23,7 +28,7 @@ class AnalysisService:
             self.store.task(task)
         return task
 
-    async def run(self, task_id):
+    async def run(self, task_id, imported=None):
         task = self.store.get_task(task_id)
         async with self.lock:
             def stage(value):
@@ -39,12 +44,26 @@ class AnalysisService:
                 use_model = bool(req.hypotheses and self.settings.allow_model_calls and self.settings.model_api_key and self.settings.model_name)
                 if req.hypotheses and self.settings.allow_model_calls:
                     self.settings.require_model()
-                collection = await self.provider.fetch(req.asin, req.marketplace, min(req.max_reviews, self.settings.max_reviews), stage, raw)
+                if imported is not None:
+                    from .provider import RawCollection
+                    rows = [{"asin": r.asin, "review_id": r.review_id, "review_header": r.title,
+                             "review_text": r.text, "rating": r.rating, "review_posted_date": r.published_at,
+                             "is_verified": r.verified_purchase, "helpful_count": r.helpful_votes,
+                             "url": r.source_url} for r in imported.reviews]
+                    collection = RawCollection([{"asin": req.asin, "title": imported.product_title}], rows, utcnow(), [f"browser-import:{task_id}"])
+                    raw("browser_import", collection.snapshot_ids[0], {"reviews": rows, "notice": "用户登录浏览器后导入；非 Bright Data 采集，来源归属需人工复核。"})
+                else:
+                    collection = await self.provider.fetch(req.asin, req.marketplace, min(req.max_reviews, self.settings.max_reviews), stage, raw)
                 stage("清洗评论与检查来源")
                 normalizer = AmazonDataNormalizer()
                 product = normalizer.product(collection.products, req.asin, req.marketplace, collection.retrieved_at)
                 reviews, stats = normalizer.reviews(collection.reviews, req.asin, req.marketplace, collection.retrieved_at, collection.snapshot_ids[-1])
                 stats.cache_hits = cache_hits
+                if imported is not None:
+                    product.source = "amazon_browser_import"
+                    for review in reviews:
+                        review.source = "amazon_browser_import"
+                    stats.warnings.append("来自登录浏览器的人工导入评论；未传输浏览器会话或账户信息。来源及 ASIN 归属需人工复核；小样本不代表市场整体。")
                 source_note = ""
                 blocked = bool(collection.reviews) and all(isinstance(row, dict) and row.get("error_code") == "blocked" for row in collection.reviews)
                 if blocked:
@@ -68,6 +87,9 @@ class AnalysisService:
                 stage("校验证据引用与整理结果")
                 label = "Amazon 美国站（US）" if req.marketplace == "US" else "Amazon 德国站（DE）"
                 task.result = AnalysisResponse(product=product, collection=stats, retrieved_at=collection.retrieved_at, applicability=f"采集站点为 {label}。评论者所在地与国籍未验证。下一步拟验证的市场为「{req.target_market}」。", results=results, collection_ids=collection.snapshot_ids, raw_reviews=reviews)
+                if imported is not None:
+                    task.result.source = "Amazon 登录浏览器评论导入（非 Bright Data 采集）"
+                    task.result.costs = {"actual_usd": None, "billing_verified": False, "note": "本次未调用 Bright Data；评论交由服务端配置的模型处理，模型用量与费用以供应商记录为准。"}
                 task.status, task.stage, task.updated_at = "complete", "分析完成", utcnow()
                 self.store.task(task)
             except PipelineError as error:
