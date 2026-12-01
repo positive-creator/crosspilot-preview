@@ -432,8 +432,14 @@ onMounted(async () => {
         <strong>演示模式 · Mock 数据</strong>所有评论均为模拟示例，仅用于体验证据验证流程。
       </p>
       <p v-else-if="route.query.task">
-        <strong>真实采集快照</strong
-        >本页只读取已保存结果，不触发新采集。商品详情已取得；评论来源受限，暂无可用评论。
+        <strong>{{
+          realData?.source.includes('浏览器') ? '真实评论分析 · 浏览器导入' : '真实采集快照'
+        }}</strong>
+        本页只读取已保存结果，不触发新采集。
+        <template v-if="realData">
+          本批有效评论 {{ realData.collection.usable }} 条；小样本不代表市场整体。
+          <span v-if="!realData.collection.usable">评论来源受限，暂无可用评论。</span>
+        </template>
       </p>
       <p v-else>
         <strong>真实分析模式</strong>使用后端 Amazon
@@ -650,11 +656,7 @@ onMounted(async () => {
           <p v-if="mode === 'live' && taskId" class="task-id">
             任务：{{ taskId }}。重新提交前请先核对该任务。
           </p>
-          <button
-            v-if="mode === 'demo'"
-            class="button primary small"
-            @click="switchToLive"
-          >
+          <button v-if="mode === 'demo'" class="button primary small" @click="switchToLive">
             保留输入，切换真实分析
           </button>
           <button v-if="mode === 'demo'" class="button secondary small" @click="reset">

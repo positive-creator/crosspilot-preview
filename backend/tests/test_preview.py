@@ -27,3 +27,30 @@ def test_public_preview_seeds_real_snapshot_and_blocks_spending(settings):
         assert client.post('/api/amazon/search', json={'keyword': 'uncached', 'limit': 2}).status_code == 503
     # Loading the bundled snapshot twice does not mutate the result or run jobs.
     assert create_app(settings).state.store.get_task(health['preview_task_id']).status == 'complete'
+
+
+def test_completed_browser_analysis_survives_preview_boot_without_paid_calls(settings, request_data, tmp_path):
+    import base64
+    import gzip
+    from pydantic import SecretStr
+    from .test_review_import import ForbiddenProvider, payload
+    from .conftest import SyntheticModel
+    # All records in the test are synthetic; no real review is committed.
+    with TestClient(create_app(settings, ForbiddenProvider(), SyntheticModel())) as client:
+        response = client.post('/api/analysis/import', json=payload(request_data))
+        task_id = response.json()['id']
+        saved = client.get('/api/analysis/' + task_id).content
+    settings.database_path = tmp_path / 'restarted.sqlite'
+    settings.browser_analysis_snapshot = SecretStr(base64.b64encode(gzip.compress(saved)).decode())
+    settings.preview_snapshot_enabled = True
+    app = create_app(settings)
+    with TestClient(app) as client:
+        task = client.get('/api/analysis/' + task_id).json()
+        assert task['status'] == 'complete'
+        assert task['result']['collection']['usable'] == 2
+        assert all(r['source'] == 'amazon_browser_import' for r in task['result']['raw_reviews'])
+        assert all(r['status'] == 'INSUFFICIENT' for r in task['result']['results'])
+        for result in task['result']['results']:
+            for evidence in result['evidence']:
+                if evidence['judgment']['quote']:
+                    assert evidence['judgment']['quote'] in evidence['review']['text']

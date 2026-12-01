@@ -9,6 +9,7 @@ playwright-report
 __pycache__/
 .pytest_cache/
 backend/data/
+backend/app/browser_analysis_snapshot.json
 .env
 .env.*
 !.env.example
