@@ -8,6 +8,7 @@ test('full demo workflow, history persistence and custom input guard', async ({
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /你的出海卖点/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /隔层越多越好/ })).toBeEnabled()
   await page.screenshot({ path: `test-results/${info.project.name}-home.png`, fullPage: true })
   await page.getByRole('link', { name: '查看演示案例', exact: true }).click()
   await expect(page.getByText('有人喜欢分区，也有人只想快速取物。')).toHaveCount(1)

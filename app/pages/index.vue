@@ -14,25 +14,27 @@ import {
 </script>
 <template>
   <div class="home-page">
+    <!-- A working research desk: the question leads, the interactive evidence answers.
+         Preserve neutral surfaces, restrained teal, honest demo labels and source boundaries. -->
     <section class="hero">
-      <h1>你的出海卖点，<br />真的符合<span>海外用户需求吗？</span></h1>
-      <p>
-        把企业的卖点假设，放到消费者的真实反馈中检验。<br
-          class="desktop-break"
-        />看清支持、分歧与未知，再决定下一步。
-      </p>
-      <div class="hero-actions">
-        <NuxtLink class="button primary" to="/workspace"
-          >开始验证 <ArrowRight :size="16" /></NuxtLink
-        ><NuxtLink class="button secondary" to="/workspace?demo=1"
-          >查看演示案例 <ArrowUpRight :size="16"
-        /></NuxtLink>
-      </div>
-      <div class="hero-disclosure">
-        <span class="demo-dot"></span>当前为 Mock 演示 · 无需登录 · 未配置真实数据
+      <h1>你的出海卖点，<br />先听听<span>消费者怎么说。</span></h1>
+      <div class="hero-introduction">
+        <p>
+          写下一个卖点，对照支持与反对的原话。<br />哪些有依据，哪些还要问清楚，一起放到工作台上。
+        </p>
+        <div class="hero-actions">
+          <NuxtLink class="button primary" to="/workspace"
+            >开始验证 <ArrowRight :size="16" /></NuxtLink
+          ><NuxtLink class="button secondary" to="/workspace?demo=1"
+            >查看演示案例 <ArrowUpRight :size="16"
+          /></NuxtLink>
+        </div>
+        <div class="hero-disclosure">
+          <span class="demo-dot"></span>模拟案例可直接体验 · 无需登录
+        </div>
       </div>
     </section>
-    <section class="home-preview"><WorkbenchPreview /></section>
+    <section class="home-preview" aria-label="交互式卖点验证演示"><WorkbenchPreview /></section>
     <section class="workflow-section">
       <div class="section-heading">
         <h2>从一个假设，走向有依据的下一步。</h2>

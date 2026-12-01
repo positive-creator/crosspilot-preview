@@ -31,7 +31,6 @@ const copyAll = () =>
                 : '确认偏好，也确认边界。'
         }}
       </h3>
-      <p>把当前发现，变成一次可以执行的验证。</p>
     </div>
     <div class="plan-gap">
       <span>这次要验证</span>

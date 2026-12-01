@@ -378,7 +378,6 @@ onMounted(async () => {
     <div class="page-title-row">
       <div>
         <h1>卖点验证工作台</h1>
-        <p>看见消费者的真实需求，让每一个卖点有据可依。</p>
       </div>
       <div class="mode-controls">
         <div class="mode-switch" role="group" aria-label="分析模式">
@@ -603,7 +602,12 @@ onMounted(async () => {
         </div>
         <div class="research-boundary">
           <Info :size="15" />
-          <p>验证的是卖点假设，<br />不是替市场下结论。</p>
+          <div>
+            <p>验证卖点假设，保留判断边界。</p>
+            <NuxtLink to="/research" class="text-button"
+              >查找中文经验与监管资料 <ArrowRight :size="14"
+            /></NuxtLink>
+          </div>
         </div>
       </section>
       <section

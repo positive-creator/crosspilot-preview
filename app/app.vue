@@ -27,6 +27,7 @@ watch(
           :key="link.to"
           :to="link.to"
           :class="{ active: route.path === link.to }"
+          :aria-current="route.path === link.to ? 'page' : undefined"
           >{{ link.label }}</NuxtLink
         >
       </nav>
@@ -57,6 +58,7 @@ watch(
         :key="link.to"
         :to="link.to"
         :class="{ active: route.path === link.to }"
+        :aria-current="route.path === link.to ? 'page' : undefined"
         >{{ link.label }}<ChevronRight :size="16"
       /></NuxtLink>
     </nav>
