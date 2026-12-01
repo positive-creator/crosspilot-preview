@@ -165,6 +165,10 @@ function startAnalysis() {
   mobileTab.value = 'evidence'
   void analyze()
 }
+function switchToLive() {
+  mode.value = 'live'
+  mobileTab.value = 'product'
+}
 async function analyze() {
   const runMode = mode.value
   archivedProject.value = null
@@ -646,7 +650,15 @@ onMounted(async () => {
           <p v-if="mode === 'live' && taskId" class="task-id">
             任务：{{ taskId }}。重新提交前请先核对该任务。
           </p>
-          <button class="button secondary small" @click="reset">恢复演示资料</button
+          <button
+            v-if="mode === 'demo'"
+            class="button primary small"
+            @click="switchToLive"
+          >
+            保留输入，切换真实分析
+          </button>
+          <button v-if="mode === 'demo'" class="button secondary small" @click="reset">
+            恢复演示资料</button
           ><NuxtLink to="/projects" class="text-link"
             >查看历史项目 <ArrowRight :size="14"
           /></NuxtLink>

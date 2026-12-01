@@ -1,4 +1,5 @@
 import asyncio
+import secrets
 from fastapi import BackgroundTasks, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,7 +19,8 @@ from .prompts import PROMPT_VERSION
 
 def create_app(settings=None, provider=None, model=None):
     settings = settings or Settings()
-    if settings.preview_snapshot_enabled:
+    access_token = settings.live_access_token.get_secret_value().strip() if settings.live_access_token else ""
+    if settings.preview_snapshot_enabled and not access_token:
         settings.allow_data_collection = False
         settings.allow_model_calls = False
         settings.monthly_credit_budget = 0
@@ -37,6 +39,11 @@ def create_app(settings=None, provider=None, model=None):
 
     @app.middleware("http")
     async def origin_guard(request: Request, call_next):
+        # Public snapshots stay readable; paid operations require the owner's code.
+        if request.method == "POST" and access_token:
+            supplied = request.headers.get("authorization", "").removeprefix("Bearer ")
+            if not secrets.compare_digest(supplied.encode(), access_token.encode()):
+                return JSONResponse(status_code=401, content={"error": {"code": "LIVE_ACCESS_REQUIRED", "message": "请输入正确的真实分析访问码。访问码由网站所有者保管，不是 Amazon 或通义千问 API Key。"}})
         # Local MVP has no user authentication. Reject browser cross-origin writes.
         origin = request.headers.get("origin")
         if request.method == "POST" and origin and origin not in settings.cors_origins:
@@ -54,8 +61,19 @@ def create_app(settings=None, provider=None, model=None):
     @app.get("/api/health")
     def health():
         # Public diagnostics never contain API keys or request/response text.
-        model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id}
+        model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id, "live_access_required": bool(access_token)}
         return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
+
+    @app.post("/api/model/check")
+    async def check_model():
+        # A fixed, tiny request tests the configured model, not a market claim.
+        # The same access guard as analysis protects this potentially billed call.
+        settings.require_model()
+        probe = settings.model_copy(update={"model_max_tokens": 512})
+        output = await ConfigurableModel(probe).analyze({"connection_check": True, "hypotheses": [], "reviews": [], "instruction": "连接检查：没有假设和评论，只返回 {\"hypotheses\":[]}。"})
+        if output.hypotheses:
+            raise PipelineError("MODEL_OUTPUT_INVALID", "模型连接成功，但未按连接检查要求返回空结果。")
+        return {"status": "ok", "model_name": settings.model_name, "message": "模型已完成真实接口调用；此检查不代表市场分析结果。"}
 
     @app.get("/api/amazon/products/{asin}")
     def product(asin: str, marketplace: Marketplace = Marketplace.US):

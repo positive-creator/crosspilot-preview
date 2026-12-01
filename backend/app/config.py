@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     brightdata_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("BRIGHTDATA_API_KEY", "BRIGHTDATA_API_TOKEN"))
     allow_data_collection: bool = False
     allow_model_calls: bool = False
+    live_access_token: SecretStr | None = None
     preview_snapshot_enabled: bool = False
     model_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("MODEL_API_KEY", "LLM_API_KEY", "DASHSCOPE_API_KEY"))
     model_base_url: str = Field(default="https://api.openai.com/v1", validation_alias=AliasChoices("MODEL_BASE_URL", "LLM_API_BASE", "LLM_API_URL"))

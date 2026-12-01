@@ -12,11 +12,19 @@ export class ApiError extends Error {
 }
 // Relative URL through Nuxt's server proxy; no API keys are exposed to the browser.
 const API = '/api'
+let liveAccessCode = ''
+// Keep the owner's code in memory only, never in URLs, history or local storage.
+export function setLiveAccessCode(value: string) {
+  liveAccessCode = value.trim()
+}
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 20000): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(API + path, { ...init, signal: controller.signal })
+    const headers = new Headers(init.headers)
+    if (init.method === 'POST' && liveAccessCode)
+      headers.set('Authorization', `Bearer ${liveAccessCode}`)
+    const response = await fetch(API + path, { ...init, headers, signal: controller.signal })
     const payload = await response.json().catch(() => null)
     if (!response.ok)
       throw new ApiError(
@@ -37,6 +45,8 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 2000
   }
 }
 export const fetchHealth = () => request<ApiHealth>('/health')
+export const checkModelConnection = () =>
+  request<{ message: string }>('/model/check', { method: 'POST' }, 100000)
 export const fetchAnalysisTask = (id: string) =>
   request<ApiTask>(`/analysis/${encodeURIComponent(id)}`)
 export interface AmazonSearchResult {

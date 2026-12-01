@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { ApiHealth } from '~/types/api'
-import { searchAmazon, type AmazonSearchResult } from '~/services/api'
+import {
+  searchAmazon,
+  setLiveAccessCode,
+  checkModelConnection,
+  type AmazonSearchResult,
+} from '~/services/api'
 const props = defineProps<{
   modelValue: string
   marketplace: 'US' | 'DE'
@@ -15,6 +20,19 @@ const emit = defineEmits<{
   check: []
 }>()
 const keyword = ref('')
+const checkingModel = ref(false)
+const modelMessage = ref('')
+async function checkModel() {
+  checkingModel.value = true
+  modelMessage.value = ''
+  try {
+    modelMessage.value = (await checkModelConnection()).message
+  } catch (error) {
+    modelMessage.value = error instanceof Error ? error.message : '模型连接失败。'
+  } finally {
+    checkingModel.value = false
+  }
+}
 const searching = ref(false)
 const searchError = ref('')
 const found = ref<AmazonSearchResult | null>(null)
@@ -50,6 +68,17 @@ async function search() {
       <h3>Amazon 商品来源</h3>
       <button type="button" class="text-button" @click="$emit('check')">检查连接</button>
     </div>
+    <template v-if="health?.live_access_required">
+      <label class="field-label" for="live-access-code">真实分析访问码 *</label>
+      <input
+        id="live-access-code"
+        type="password"
+        autocomplete="off"
+        placeholder="输入网站所有者的访问码"
+        @input="setLiveAccessCode(($event.target as HTMLInputElement).value)"
+      />
+      <p class="field-hint">访问码仅在当前页面内存中使用。无需填写 Amazon 或通义千问 API Key。</p>
+    </template>
     <label class="field-label" for="amazon-keyword">按关键词找商品</label>
     <input
       id="amazon-keyword"
@@ -129,6 +158,16 @@ async function search() {
         </p></template
       >
       <p v-else>正在检查后端连接…</p>
+      <button
+        v-if="health?.model_authorized"
+        type="button"
+        class="text-button"
+        :disabled="checkingModel"
+        @click="checkModel"
+      >
+        {{ checkingModel ? '正在验证模型…' : '验证通义千问连接（少量 Token）' }}
+      </button>
+      <p v-if="modelMessage" role="status">{{ modelMessage }}</p>
     </div>
   </div>
 </template>

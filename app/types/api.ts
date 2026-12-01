@@ -1,4 +1,5 @@
 export interface ApiHealth {
+  live_access_required?: boolean
   preview_task_id?: string | null
   status: string
   provider_configured: boolean

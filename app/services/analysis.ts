@@ -16,7 +16,7 @@ export function matchesDemo(product: Product, hypotheses: Hypothesis[]) {
 }
 export class UnsupportedDemoError extends Error {
   constructor() {
-    super('当前演示模式尚不支持真实分析。请恢复演示资料，或等待接入真实分析服务。')
+    super('当前演示模式尚不支持真实分析：只能使用预设案例。自定义商品或卖点请保留输入并切换真实分析，再填写 Amazon 商品来源。')
   }
 }
 export const mockAnalysisService: AnalysisService = {
