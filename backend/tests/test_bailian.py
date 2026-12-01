@@ -59,6 +59,28 @@ def test_dashscope_key_alias(monkeypatch):
     assert Settings(_env_file=None).model_api_key.get_secret_value() == "SYNTHETIC-BAILIAN-KEY"
 
 
+def test_qwen4_uses_strict_schema_and_still_validates_quotes(settings, request_data):
+    req, reviews, expected = prepare(request_data, TEXTS)
+    settings.model_name = 'qwen4-max'
+    settings.model_base_url = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+    settings.model_token_limit_field = 'max_completion_tokens'
+    payload = {'hypotheses': [h.model_dump() for h in req.hypotheses],
+               'reviews': [{'evidence_id': r.evidence_id, 'text': r.text} for r in reviews]}
+    def respond(request):
+        body = json.loads(request.content)
+        assert 'max_tokens' not in body and body['max_completion_tokens'] == 12000
+        mode = body['response_format']
+        assert mode['type'] == 'json_schema' and mode['json_schema']['strict'] is True
+        schema = mode['json_schema']['schema']
+        assert schema['properties']['hypotheses']['minItems'] == 3
+        assert schema['$defs']['ModelHypothesis']['properties']['hypothesis_id']['enum'] == [h.id for h in req.hypotheses]
+        assert schema['$defs']['ModelHypothesis']['properties']['judgments']['maxItems'] == len(reviews)
+        assert schema['$defs']['Judgment']['properties']['evidence_id']['enum'] == [r.evidence_id for r in reviews]
+        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': expected.model_dump_json()}}]})
+    output = asyncio.run(ConfigurableModel(settings, httpx.MockTransport(respond)).analyze(payload))
+    assert len(EvidenceAnalyzer().analyze(req.hypotheses, reviews, output)) == 3
+
+
 @pytest.mark.parametrize("body,expected", [
     ({"error": {"code": "AccessDenied.Unpurchased", "message": "SECRET-DO-NOT-ECHO"}}, "AccessDenied.Unpurchased"),
     ({"code": "Arrearage", "message": "SECRET-DO-NOT-ECHO"}, "Arrearage"),

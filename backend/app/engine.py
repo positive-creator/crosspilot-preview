@@ -37,6 +37,19 @@ class ConfigurableModel:
             "response_format": {"type": "json_object"},
             "stream": False,
         }
+        # Qwen4 supports constrained JSON Schema generation. JSON Object mode
+        # only guarantees valid JSON, not our required field names and lengths.
+        if self.settings.model_name == "qwen4-max" and endpoint.hostname and endpoint.hostname.endswith(".aliyuncs.com"):
+            schema = ModelOutput.model_json_schema()
+            hypotheses = payload.get("hypotheses", [])
+            reviews = payload.get("reviews", [])
+            schema["properties"]["hypotheses"].update(minItems=len(hypotheses), maxItems=len(hypotheses))
+            if hypotheses:
+                schema["$defs"]["ModelHypothesis"]["properties"]["hypothesis_id"]["enum"] = [h["id"] for h in hypotheses]
+            schema["$defs"]["ModelHypothesis"]["properties"]["judgments"].update(minItems=len(reviews), maxItems=len(reviews))
+            if reviews:
+                schema["$defs"]["Judgment"]["properties"]["evidence_id"]["enum"] = [r["evidence_id"] for r in reviews]
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "crosspilot_evidence", "strict": True, "schema": schema}}
         # Top-level HTTP fields: extra_body is an SDK-only wrapper.
         if self.settings.model_enable_thinking is not None:
             body["enable_thinking"] = self.settings.model_enable_thinking
@@ -100,7 +113,12 @@ class ConfigurableModel:
             raise PipelineError("MODEL_TIMEOUT", "模型响应超时，评论数据已保留；未自动重复调用。") from None
         except httpx.HTTPError:
             raise PipelineError("MODEL_NETWORK_ERROR", "模型网络连接失败，评论数据已保留。") from None
-        except (ValidationError, ValueError, KeyError, IndexError, TypeError):
+        except ValidationError as error:
+            # Only our schema's field names and error kinds; never values or raw output.
+            allowed = {"hypotheses", "hypothesis_id", "judgments", "evidence_id", "stance", "reason", "quote", "translation_zh", "summary", "gaps", "questions", "copy_a", "copy_b", "actions"}
+            paths = [".".join(str(v) if isinstance(v, int) or v in allowed else "field" for v in item["loc"]) or "JSON" for item in error.errors(include_input=False, include_context=False)[:3]]
+            raise PipelineError("MODEL_OUTPUT_INVALID", "模型输出未通过结构校验（" + "、".join(paths) + "）；未展示不可靠分析。") from None
+        except (ValueError, KeyError, IndexError, TypeError):
             raise PipelineError("MODEL_OUTPUT_INVALID", "模型输出未通过结构校验；未展示不可靠分析。") from None
 
 
