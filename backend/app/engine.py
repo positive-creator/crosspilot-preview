@@ -62,18 +62,29 @@ class ConfigurableModel:
                         "Throttling.AllocationQuota": "模型额度已用尽，请检查供应商控制台额度。",
                     }
                     provider_code = None
+                    provider_hint = ""
                     try:
                         error_body = response.json()
                         error_detail = error_body.get("error", error_body) if isinstance(error_body, dict) else {}
                         if isinstance(error_detail, dict):
-                            code = error_detail.get("code")
+                            code = error_detail.get("code") or error_detail.get("type")
                             if isinstance(code, str) and code in reasons:
                                 provider_code = code
+                            message = error_detail.get("message", "")
+                            if isinstance(message, str):
+                                lower = message.lower()
+                                if any(term in lower for term in ("arrearage", "good standing", "overdue")):
+                                    provider_hint = reasons["Arrearage"]
+                                elif "free quota" in lower or "allocation quota" in lower:
+                                    provider_hint = "该模型免费额度已耗尽或调用额度受限，请核对百炼额度及付费调用开关。"
+                                elif "access to model denied" in lower:
+                                    provider_hint = reasons["AccessDenied.Unpurchased"]
                     except ValueError:
                         pass
-                    reason = reasons[provider_code] if provider_code else hints.get(response.status_code, '')
+                    reason = provider_hint or (reasons[provider_code] if provider_code else hints.get(response.status_code, ''))
                     detail = f"，{provider_code}" if provider_code else ""
-                    raise PipelineError("MODEL_HTTP_ERROR", f"模型接口调用失败（HTTP {response.status_code}{detail}）；{reason}未自动重试，未生成替代结论。")
+                    response_kind = "JSON" if "json" in response.headers.get("content-type", "").lower() else "非 JSON"
+                    raise PipelineError("MODEL_HTTP_ERROR", f"模型接口调用失败（HTTP {response.status_code}{detail}，{response_kind} 响应；接口 {endpoint.scheme}://{endpoint.hostname}）；{reason}未自动重试，未生成替代结论。")
                 if len(response.content) > 3_000_000:
                     raise PipelineError("MODEL_OUTPUT_INVALID", "模型输出过大，已拒绝该结果。")
                 data = response.json()

@@ -65,6 +65,8 @@ def test_dashscope_key_alias(monkeypatch):
     ({"error": {"code": "SECRET-DO-NOT-ECHO", "message": "SECRET-DO-NOT-ECHO"}}, "请核对业务空间"),
     ({"error": "SECRET-DO-NOT-ECHO"}, "请核对业务空间"),
     (["SECRET-DO-NOT-ECHO"], "请核对业务空间"),
+    ({"error": {"code": None, "type": "AccessDenied", "message": "Access denied, please make sure your account is in good standing."}}, "账户余额"),
+    ({"error": {"code": None, "message": "Free quota exhausted."}}, "免费额度已耗尽"),
 ])
 def test_provider_errors_are_actionable_without_echoing_secrets(settings, body, expected):
     calls = []
