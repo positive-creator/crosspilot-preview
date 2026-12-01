@@ -60,6 +60,7 @@ class ConfigurableModel:
                         "model_not_found": "当前地域未找到所配置的模型，请核对模型名称和接口地址。",
                         "Throttling.RateQuota": "模型调用频率已达限制，请稍后再试。",
                         "Throttling.AllocationQuota": "模型额度已用尽，请检查供应商控制台额度。",
+                        "AllocationQuota.FreeTierOnly": "该模型免费额度已耗尽，且开启了免费额度用完即停。请在百炼控制台核对当前模型的免费额度及付费设置。",
                     }
                     provider_code = None
                     provider_hint = ""

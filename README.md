@@ -1,6 +1,6 @@
 # CrossPilot 2.0
 
-线上真实采集快照：[直接查看商品与评论受限状态](https://crosspilot-preview.onrender.com/workspace?task=e521b638-a372-4c6d-9da4-b3f6740b8da9)。Docker 预览启动时恢复不含密钥的规范化快照，强制关闭数据采集/模型调用并设新增预算为 0；Free 实例重启后仍可查看，不会重新调用 Bright Data。
+线上真实采集快照：[直接查看商品与评论受限状态](https://crosspilot-preview.onrender.com/workspace?task=e521b638-a372-4c6d-9da4-b3f6740b8da9)。Docker 预览启动时恢复不含密钥的规范化快照；未配置独立访问码时强制关闭采集/模型调用并设新增预算为0。配置访问码且显式启用服务后，可以受保护地提交真实任务。Free 实例重启后仍可查看内置快照，不会因此重新调用 Bright Data。
 
 > 2026-11-26 Bright Data 接入更新：[本地密钥填写、三类 API、5 Credits 首测与安全机制](docs/research/brightdata-integration.md)。当前 Key 已配置；搜索 2 条、商品详情 1 条真实验收成功，评论 API 返回登录限制（0 条可用评论）。真实缓存的桌面/手机流程与历史保存已通过，新增采集已锁定。下文较早的 20/30 条测试建议已由本地默认 2 条、预算 5 Credits 覆盖。
 
