@@ -127,6 +127,7 @@ def test_blocked_reviews_show_real_product_and_explicit_gap_without_model(settin
         assert result['product']['asin'] == ASIN
         assert result['collection']['usable'] == 0
         assert result['collection']['invalid'] == 1
+        assert result['collection']['review_access'] == 'login_required'
         assert '要求登录' in result['collection']['warnings'][0]
         assert result['results'][0]['evidence'] == []
         assert '未取得可用评论' in result['results'][0]['ai_summary']

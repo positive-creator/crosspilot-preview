@@ -187,6 +187,7 @@ class Review(DTO):
 
 
 class CollectionStats(DTO):
+    review_access: Literal['available', 'login_required', 'blocked', 'empty'] | None = None
     warnings: list[str] = []
     returned: int = 0
     usable: int = 0

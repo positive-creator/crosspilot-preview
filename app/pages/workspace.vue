@@ -76,6 +76,23 @@ const collectionSummary = computed(
 const applicability = computed(
   () => realData.value?.applicability || archivedProject.value?.applicability,
 )
+const needsReviewRecovery = computed(
+  () => mode.value === 'live' && results.value.length > 0 && collectionSummary.value?.usable === 0,
+)
+const amazonReviewsUrl = computed(() => {
+  const asin =
+    realData.value?.product.asin || archivedProject.value?.sourceAsin || amazonInput.value.trim()
+  return /^[A-Z0-9]{10}$/.test(asin)
+    ? `https://${marketplace.value === 'DE' ? 'www.amazon.de' : 'www.amazon.com'}/product-reviews/${asin}`
+    : ''
+})
+async function recoverReviews() {
+  const title = realData.value?.product.title || product.value.name
+  sourceMode.value = 'import'
+  importDraft.value = { ...emptyReviewImport(), productTitle: title }
+  storageMessage.value = ''
+  await openImportEditor()
+}
 const evidenceFilter = ref<'related' | 'irrelevant'>('related')
 const product = ref<Product>(structuredClone(demoProduct))
 const hypotheses = ref<Hypothesis[]>(structuredClone(demoHypotheses))
@@ -496,7 +513,13 @@ onMounted(async () => {
       ><span>{{ hypotheses.length }} 条卖点假设</span
       ><span class="context-save"
         ><Check v-if="results.length && savedLocally" :size="14" />{{
-          results.length ? (savedLocally ? '分析完成 · 本地保存' : '分析完成 · 未保存') : '准备验证'
+          needsReviewRecovery
+            ? '等待导入真实评论'
+            : results.length
+              ? savedLocally
+                ? '分析完成 · 本地保存'
+                : '分析完成 · 未保存'
+              : '准备验证'
         }}</span
       >
     </div>
@@ -505,6 +528,10 @@ onMounted(async () => {
       <p v-if="mode === 'demo'">
         <strong>演示模式 · Mock 数据</strong>所有评论均为模拟示例，仅用于体验证据验证流程。
       </p>
+      <p v-else-if="editingImport">
+        <strong>浏览器评论导入</strong>读取、编辑和预览不调用
+        AI。核对后点击“分析已导入评论”，才会提交选定评论；本次不调用远端采集接口。
+      </p>
       <p v-else-if="route.query.task">
         <strong>{{
           realData?.source.includes('浏览器') ? '真实评论分析 · 浏览器导入' : '真实采集快照'
@@ -512,7 +539,7 @@ onMounted(async () => {
         本页只读取已保存结果，不触发新采集。
         <template v-if="realData">
           本批有效评论 {{ realData.collection.usable }} 条；小样本不代表市场整体。
-          <span v-if="!realData.collection.usable">评论来源受限，暂无可用评论。</span>
+          <span v-if="!realData.collection.usable">本次尚未取得可用评论。</span>
         </template>
       </p>
       <p v-else>
@@ -520,6 +547,34 @@ onMounted(async () => {
         数据与模型；未配置或失败时，不展示模拟结论。站点不证明评论者国籍。
       </p>
     </div>
+    <section v-if="needsReviewRecovery" class="review-recovery" aria-label="评论采集恢复">
+      <h2>商品资料已保留，补上真实评论就能继续</h2>
+      <p>
+        {{
+          collectionSummary?.review_access === 'login_required'
+            ? 'Amazon 要求登录后查看评论，远端采集未能取得正文。'
+            : collectionSummary?.review_access === 'blocked'
+              ? 'Amazon 阻止了本次远端评论访问。'
+              : '本次尚未取得可用评论。'
+        }}
+        你可以在本机浏览器打开该商品，看到评论正文后保存页面并在导入区读取，或直接粘贴评论。浏览器登录不会同步给采集服务器。
+      </p>
+      <div>
+        <a
+          v-if="amazonReviewsUrl"
+          :href="amazonReviewsUrl"
+          class="button secondary small"
+          target="_blank"
+          rel="noopener noreferrer"
+          >打开这个商品的 Amazon 评论页 ↗</a
+        ><button class="button primary small" @click="recoverReviews">
+          保留商品，改用浏览器评论
+        </button>
+      </div>
+      <p class="field-hint">
+        这一步不重新采集、不调用 AI，也不要求提供 Amazon 密码或 Cookie。商品、站点和卖点假设会保留。
+      </p>
+    </section>
     <div class="mobile-tabs" role="tablist" aria-label="工作台区域">
       <button
         v-for="tab in [
@@ -827,7 +882,7 @@ onMounted(async () => {
                     : '演示分析 · Mock 数据'
               }}</span>
             </div>
-            <h3>{{ current.summary }}</h3>
+            <h3>{{ needsReviewRecovery ? '评论尚未就绪，先补上原文。' : current.summary }}</h3>
             <div
               v-if="current.evidence.some((e) => e.judgment !== 'irrelevant')"
               class="citation-line"
@@ -983,6 +1038,29 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.review-recovery {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #c3d5d0;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.review-recovery h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.review-recovery p {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 85ch;
+}
+.review-recovery > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .import-entry {
   margin-top: 16px;
 }

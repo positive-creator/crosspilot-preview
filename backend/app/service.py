@@ -65,9 +65,12 @@ class AnalysisService:
                         review.source = "amazon_browser_import"
                     stats.warnings.append("来自登录浏览器的人工导入评论；未传输浏览器会话或账户信息。来源及 ASIN 归属需人工复核；小样本不代表市场整体。")
                 source_note = ""
-                blocked = bool(collection.reviews) and all(isinstance(row, dict) and row.get("error_code") == "blocked" for row in collection.reviews)
+                from .provider import review_access_issue
+                issue = review_access_issue(collection.reviews)
+                blocked = bool(issue)
+                stats.review_access = issue or ('available' if reviews else 'empty')
                 if blocked:
-                    source_note = "评论采集受限：Amazon 要求登录后查看评论。本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。"
+                    source_note = ("评论采集受限：Amazon 要求登录后查看评论。" if issue == 'login_required' else "评论采集受限：Amazon 阻止了本次远端评论访问。") + "本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。请保留商品与假设，改用已登录浏览器的评论导入；网站服务器不会接收你的 Amazon 密码或登录会话。"
                     stats.warnings.append(source_note)
                 self.store.save_collection(product, reviews, stats)
                 if collection.reviews and stats.usable == 0 and not blocked:
@@ -90,7 +93,7 @@ class AnalysisService:
                 if imported is not None:
                     task.result.source = "Amazon 登录浏览器评论导入（非 Bright Data 采集）"
                     task.result.costs = {"actual_usd": None, "billing_verified": False, "note": "本次未调用 Bright Data；评论交由服务端配置的模型处理，模型用量与费用以供应商记录为准。"}
-                task.status, task.stage, task.updated_at = "complete", "分析完成", utcnow()
+                task.status, task.stage, task.updated_at = "complete", "分析完成" if reviews else "等待导入真实评论", utcnow()
                 self.store.task(task)
             except PipelineError as error:
                 task.status, task.stage, task.updated_at = "failed", "任务未完成", utcnow()

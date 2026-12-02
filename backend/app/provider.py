@@ -24,6 +24,12 @@ class RawCollection:
     snapshot_ids: list[str]
 
 
+def review_access_issue(rows):
+    if not rows or not all(isinstance(row, dict) and row.get('error_code') == 'blocked' for row in rows):
+        return None
+    return 'login_required' if any(re.search(r'sign.?in|log.?in|登录', str(row.get('error', '')), re.I) for row in rows) else 'blocked'
+
+
 class AmazonDataProvider:
     """Bright Data REST only. Never retries a billed POST or removes a failed cap.
 
@@ -38,6 +44,12 @@ class AmazonDataProvider:
                     stage: Callable, raw: Callable, search_snapshot_id: str | None = None) -> RawCollection:
         self.settings.require_provider()
         limit = min(limit, self.settings.max_reviews, 50)
+        scope = f'{marketplace}:{asin}'
+        blocked = self.budget.review_block(scope)
+        if blocked:
+            stage('该商品评论来源仍在受限冷却期，读取已有商品资料；未重新采集')
+            raw('reviews_cache', blocked['snapshot_ids'][-1], {'review_access_block': True})
+            return RawCollection(**blocked)
         url = f"https://{DOMAINS[marketplace]}/dp/{asin}"
         async with self._client() as client:
             stage("采集商品资料（优先缓存）")
@@ -50,7 +62,11 @@ class AmazonDataProvider:
             reviews, review_id = await self._run(client, REVIEWS, {"url": url, "max_reviews": limit}, "reviews", stage, raw, limit_per_input=limit)
             if len(reviews) > limit:
                 raise PipelineError("REVIEW_LIMIT_EXCEEDED", "数据源未遵守评论上限；已停止，请核对账单。")
-            return RawCollection(products, reviews, min(self.budget.snapshot_time(product_id), self.budget.snapshot_time(review_id)), [product_id, review_id])
+            result = RawCollection(products, reviews, min(self.budget.snapshot_time(product_id), self.budget.snapshot_time(review_id)), [product_id, review_id])
+            if review_access_issue(reviews):
+                from dataclasses import asdict
+                self.budget.save_review_block(scope, asdict(result))
+            return result
 
     def _client(self):
         return httpx.AsyncClient(base_url="https://api.brightdata.com", headers={"Authorization": f"Bearer {self.settings.brightdata_api_key.get_secret_value()}"}, timeout=30, transport=self.transport, follow_redirects=False)

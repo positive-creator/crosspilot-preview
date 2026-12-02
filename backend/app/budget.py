@@ -29,6 +29,7 @@ class BudgetLedger:
                 CREATE TABLE IF NOT EXISTS collection_reservations(id TEXT PRIMARY KEY, month TEXT NOT NULL, records INTEGER NOT NULL, created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS remote_snapshots(id TEXT PRIMARY KEY, dataset_id TEXT NOT NULL, dataset_size INTEGER NOT NULL, created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS provider_requests(key TEXT PRIMARY KEY, status TEXT NOT NULL, snapshot TEXT, payload TEXT, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS review_access_blocks(scope TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL);
             """)
 
     def reserve(self, records):
@@ -111,3 +112,18 @@ class BudgetLedger:
         with self._connect() as db:
             row = db.execute('SELECT created_at FROM remote_snapshots WHERE id=?', (snapshot_id,)).fetchone()
         return row[0] if row else utcnow()
+
+    def review_block(self, scope, ttl=86400):
+        import json
+        self._initialize()
+        with self._connect() as db:
+            row = db.execute('SELECT payload,created_at FROM review_access_blocks WHERE scope=?', (scope,)).fetchone()
+        if row and (datetime.now(timezone.utc) - datetime.fromisoformat(row['created_at'])).total_seconds() < ttl:
+            return json.loads(row['payload'])
+        return None
+
+    def save_review_block(self, scope, payload):
+        import json
+        self._initialize()
+        with self._connect() as db:
+            db.execute('INSERT OR REPLACE INTO review_access_blocks VALUES (?,?,?)', (scope, json.dumps(payload, ensure_ascii=False), utcnow()))

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ReviewImportPayload } from '~/types/api'
 import { emptyReview, prepareReviewImport, type ReviewImportDraft } from '~/services/reviewImport'
+import { readAmazonReviewPage } from '~/services/reviewPageImport'
 
 const props = defineProps<{
   modelValue: ReviewImportDraft
@@ -16,6 +17,41 @@ const showPreview = ref(false)
 const confirmed = ref(false)
 const sameProduct = ref(false)
 const attempted = ref(false)
+const pageMessage = ref('')
+const pageError = ref('')
+const readingPage = ref(false)
+async function importPage(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  pageMessage.value = ''
+  pageError.value = ''
+  readingPage.value = true
+  const asinAtStart = props.asin,
+    siteAtStart = props.marketplace
+  const draftAtStart = props.modelValue
+  try {
+    if (file.size > 2_000_000) throw new Error('页面超过 2 MB，请改为粘贴所需评论。')
+    const html = await file.text()
+    if (
+      props.asin !== asinAtStart ||
+      props.marketplace !== siteAtStart ||
+      props.modelValue !== draftAtStart
+    )
+      throw new Error('商品、站点或评论内容已改变，请重新选择页面。')
+    const result = readAmazonReviewPage(html, asinAtStart.trim(), siteAtStart, cap.value)
+    emit('update:modelValue', {
+      ...result.draft,
+      productTitle: props.modelValue.productTitle || result.draft.productTitle,
+    })
+    pageMessage.value = `页面发现 ${result.found} 条可读评论，本次载入前 ${result.draft.reviews.length} 条。请核对商品规格、原文与来源，再预览确认；页面精选顺序不代表市场偏好。`
+  } catch (e) {
+    pageError.value = e instanceof Error ? e.message : '页面读取失败，请改为粘贴评论。'
+  } finally {
+    readingPage.value = false
+    input.value = ''
+  }
+}
 const cap = computed(() => Math.max(1, Math.min(50, props.maxReviews)))
 const prepared = computed(() =>
   prepareReviewImport(props.modelValue, props.asin, props.marketplace, cap.value),
@@ -86,6 +122,25 @@ function backToEdit() {
     <h3>粘贴真实评论</h3>
     <p class="field-hint">本次最多 {{ cap }} 条。只需评论原文和来源链接，预览不会调用 AI。</p>
     <template v-if="!showPreview">
+      <details class="review-page-import">
+        <summary>从已登录浏览器保存的页面读取评论</summary>
+        <p class="field-hint">
+          先在电脑浏览器登录 Amazon 并打开这个商品的评论，看到正文后按 Ctrl+S 保存为
+          HTML，再选择该文件。仅在本机提取评论原文与评论 ID；不会上传整个网页、密码或
+          Cookie。当前只支持 HTML 页面，无法读取时仍可手动粘贴。
+        </p>
+        <label class="field-label" for="saved-review-page">选择已保存的 Amazon 评论页面</label>
+        <input
+          id="saved-review-page"
+          type="file"
+          accept=".html,.htm,text/html"
+          :disabled="readingPage"
+          @change="importPage"
+        />
+        <p v-if="readingPage" class="field-hint" role="status">正在本机读取评论…</p>
+        <p v-if="pageMessage" class="field-hint" role="status">{{ pageMessage }}</p>
+        <p v-if="pageError" class="import-page-error" role="alert">{{ pageError }}</p>
+      </details>
       <label class="field-label" for="import-product-title">商品名称 *</label>
       <input
         id="import-product-title"
@@ -230,6 +285,25 @@ function backToEdit() {
 </template>
 
 <style scoped>
+.review-page-import {
+  margin: 16px 0 24px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+.review-page-import summary {
+  cursor: pointer;
+  color: var(--teal-dark);
+  font-size: 14px;
+}
+.review-page-import .field-hint {
+  margin-top: 12px;
+}
+.import-page-error {
+  color: #973b3b;
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
 .review-import {
   min-width: 0;
 }
