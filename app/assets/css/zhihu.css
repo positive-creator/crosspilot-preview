@@ -1,0 +1,333 @@
+.zhihu-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px 64px;
+}
+.zhihu-heading {
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: end;
+  gap: 32px;
+}
+.zhihu-heading h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+.zhihu-heading p {
+  color: var(--muted);
+  line-height: 1.9;
+  padding-bottom: 5px;
+}
+.zhihu-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 64px;
+  align-items: start;
+}
+.zhihu-source {
+  min-width: 0;
+}
+.zhihu-source h2,
+.zhihu-guide h2,
+.zhihu-context h2,
+.zhihu-draft h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.zhihu-modes {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0 24px;
+}
+.zhihu-modes button {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.zhihu-modes button.active {
+  border-bottom-color: var(--teal);
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+.zhihu-page label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.zhihu-page input,
+.zhihu-page textarea,
+.zhihu-draft textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b5bfc7;
+  background: var(--paper);
+  border-radius: 6px;
+  padding: 11px 12px;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 8px;
+  color: var(--ink);
+}
+.zhihu-page input::placeholder {
+  color: #626d77;
+}
+.zhihu-search > div {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.zhihu-search > div input {
+  flex: 1;
+  margin: 0;
+}
+.zhihu-search .button {
+  flex-shrink: 0;
+}
+.zhihu-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 12px;
+}
+.zhihu-notice {
+  background: #edf3f1;
+  color: #405a54;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 24px 0 4px;
+}
+.zhihu-record {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.zhihu-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.zhihu-record h3 {
+  font-size: 16px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.zhihu-record blockquote {
+  margin: 12px 0 20px;
+  line-height: 1.9;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.zhihu-record-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.zhihu-record a,
+.zhihu-context a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--teal-dark);
+  overflow-wrap: anywhere;
+}
+.zhihu-record.chosen h3 {
+  color: var(--teal-dark);
+}
+.zhihu-manual {
+  margin: 24px 0;
+}
+.zhihu-manual summary,
+.zhihu-draft summary {
+  cursor: pointer;
+  color: var(--teal-dark);
+  font-size: 14px;
+  padding: 8px 0;
+}
+.zhihu-manual form {
+  padding: 8px 0 16px;
+}
+.zhihu-manual .button {
+  margin-top: 16px;
+}
+.zhihu-selection {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid #b2cbc5;
+  border-radius: 12px;
+  background: var(--paper);
+  scroll-margin-top: 90px;
+}
+.zhihu-selection > p {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.zhihu-selection .button {
+  margin-top: 12px;
+}
+.zhihu-error {
+  color: #973b3b;
+  background: #fceeee;
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+.zhihu-guide {
+  padding-top: 4px;
+}
+.zhihu-guide ol {
+  padding-left: 20px;
+  margin: 24px 0;
+}
+.zhihu-guide li {
+  padding-left: 6px;
+  margin-bottom: 24px;
+}
+.zhihu-guide li p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.8;
+}
+.zhihu-guide .text-link {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.compact-shell {
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--paper);
+}
+.zhihu-embed {
+  max-width: 380px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0 auto;
+}
+.zhihu-embed-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+.zhihu-embed h1 {
+  font-size: 24px;
+  line-height: 1.5;
+  margin: 24px 0 12px;
+}
+.zhihu-embed p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+.zhihu-embed .button {
+  width: 100%;
+  margin-top: 24px;
+}
+.zhihu-embed small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+.zhihu-context {
+  padding: 20px 24px;
+  border: 1px solid #c3d5d0;
+  border-radius: 12px;
+  background: #f7faf9;
+  margin: 20px 0;
+}
+.zhihu-context > div,
+.zhihu-draft > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.zhihu-context span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.zhihu-context blockquote {
+  margin: 14px 0;
+  line-height: 1.9;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  max-width: 90ch;
+}
+.zhihu-draft {
+  background: var(--paper);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 24px 0;
+}
+.zhihu-draft p {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.zhihu-draft textarea {
+  font-size: 14px;
+}
+@media (max-width: 1000px) {
+  .zhihu-layout {
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+}
+@media (max-width: 767px) {
+  .zhihu-page {
+    padding: 28px 20px 40px;
+  }
+  .zhihu-heading,
+  .zhihu-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .zhihu-heading {
+    margin-bottom: 28px;
+  }
+  .zhihu-heading p br {
+    display: none;
+  }
+  .zhihu-guide {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .zhihu-record-actions {
+    align-items: start;
+    flex-direction: column;
+  }
+  .zhihu-selection,
+  .zhihu-context,
+  .zhihu-draft {
+    padding: 20px;
+  }
+  .zhihu-search > div {
+    gap: 8px;
+  }
+  .zhihu-search .button {
+    padding: 10px 12px;
+  }
+}

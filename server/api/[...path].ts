@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   const path = event.path.replace(/^\/api\/?/, '')
   const allowed =
-    /^(?:health|evidence|model\/check|analysis(?:\/(?:import|[a-f0-9-]+))?|amazon\/(?:search|budget)|amazon\/products\/[A-Za-z0-9]{10}(?:\/reviews)?)(?:\?.*)?$/
+    /^(?:health|evidence|zhihu\/(?:status|search)|model\/check|analysis(?:\/(?:import|[a-f0-9-]+))?|amazon\/(?:search|budget)|amazon\/products\/[A-Za-z0-9]{10}(?:\/reviews)?)(?:\?.*)?$/
   if (!allowed.test(path))
     throw createError({ statusCode: 404, statusMessage: 'API route not found' })
   const origin = getHeader(event, 'origin')

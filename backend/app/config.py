@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     allow_data_collection: bool = False
     allow_model_calls: bool = False
     live_access_token: SecretStr | None = None
+    zhihu_access_secret: SecretStr | None = None
+    allow_zhihu_search: bool = False
+    zhihu_daily_search_limit: int = Field(default=3, ge=0, le=100)
     browser_analysis_snapshot: SecretStr | None = None
     preview_snapshot_enabled: bool = False
     model_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("MODEL_API_KEY", "LLM_API_KEY", "DASHSCOPE_API_KEY"))

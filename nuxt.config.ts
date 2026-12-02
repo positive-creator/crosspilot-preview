@@ -4,7 +4,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-11-20',
   devtools: { enabled: false },
   runtimeConfig: { apiBase: 'http://127.0.0.1:8000' },
-  css: ['~/assets/css/main.css'],
+  routeRules: {
+    '/embed': {
+      headers: {
+        'Content-Security-Policy': "frame-ancestors 'self' https://*.zhihu.com https://zhihu.com",
+      },
+    },
+  },
+  css: ['~/assets/css/main.css', '~/assets/css/zhihu.css'],
   vite: { plugins: [tailwindcss()], optimizeDeps: { include: ['lucide-vue-next'] } },
   app: {
     head: {

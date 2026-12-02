@@ -20,11 +20,11 @@ import {
       <h1>你的出海卖点，<br />先听听<span>消费者怎么说。</span></h1>
       <div class="hero-introduction">
         <p>
-          写下一个卖点，对照支持与反对的原话。<br />哪些有依据，哪些还要问清楚，一起放到工作台上。
+          从知乎的一条讨论出发，对照海外消费者的原话。<br />哪些有依据，哪些还要问清楚，带着发现回知乎继续聊。
         </p>
         <div class="hero-actions">
-          <NuxtLink class="button primary" to="/workspace"
-            >开始验证 <ArrowRight :size="16" /></NuxtLink
+          <NuxtLink class="button primary" to="/zhihu"
+            >从知乎讨论开始 <ArrowRight :size="16" /></NuxtLink
           ><NuxtLink class="button secondary" to="/workspace?demo=1"
             >查看演示案例 <ArrowUpRight :size="16"
           /></NuxtLink>
@@ -43,8 +43,8 @@ import {
       <div class="workflow">
         <div>
           <span>01</span>
-          <h3>提出卖点假设</h3>
-          <p>写下你认为用户在意的产品优势</p>
+          <h3>从知乎找到观点</h3>
+          <p>保留来源，写下想验证的卖点</p>
         </div>
         <ArrowRight :size="18" />
         <div>
@@ -61,8 +61,8 @@ import {
         <ArrowRight :size="18" />
         <div>
           <span>04</span>
-          <h3>开展下一轮验证</h3>
-          <p>带着问题和测试文案回到消费者</p>
+          <h3>回知乎继续讨论</h3>
+          <p>带上证据边界与下一步问题</p>
         </div>
       </div>
     </section>

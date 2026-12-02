@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Literal
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from .decision import DecisionTrace
 
@@ -48,12 +48,46 @@ class Hypothesis(DTO):
         return v.strip()
 
 
+def zhihu_content_url(value: str) -> str:
+    p = urlparse(value.strip())
+    paths = r"^/(?:question/\d+(?:/answer/\d+)?|answer/\d+|pin/\d+)/?$"
+    valid_path = re.fullmatch(r"/p/\d+/?", p.path) if p.hostname == 'zhuanlan.zhihu.com' else re.fullmatch(paths, p.path)
+    if p.scheme != 'https' or p.hostname not in ('www.zhihu.com', 'zhihu.com', 'zhuanlan.zhihu.com') or p.username or p.password or p.port not in (None, 443) or not valid_path:
+        raise ValueError('请提供知乎问题、回答、文章或想法的 HTTPS 内容链接。')
+    # Preserve API attribution, never carry login or session parameters.
+    query = urlencode([(k, v) for k, v in parse_qsl(p.query) if k in ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')])
+    return urlunparse(('https', p.hostname, p.path, '', query, ''))
+
+
+class ZhihuContext(DTO):
+    title: str = Field(min_length=1, max_length=200)
+    excerpt: str = Field(min_length=1, max_length=300)
+    source_url: str = Field(max_length=1000)
+    origin: Literal['live', 'snapshot', 'manual']
+    retrieved_at: str | None = Field(default=None, max_length=60)
+    author: str | None = Field(default=None, max_length=100)
+    content_id: str | None = Field(default=None, max_length=100)
+
+    @field_validator('source_url')
+    @classmethod
+    def content_url(cls, value):
+        return zhihu_content_url(value)
+
+    @field_validator('title', 'excerpt')
+    @classmethod
+    def nonempty(cls, value):
+        if not value.strip():
+            raise ValueError('知乎标题与观点摘录不能为空。')
+        return value.strip()
+
+
 class AnalysisRequest(DTO):
     asin_or_url: str = Field(min_length=10, max_length=500)
     marketplace: Marketplace = Marketplace.US
     target_market: str = Field(min_length=1, max_length=200)
     hypotheses: list[Hypothesis] = Field(min_length=3, max_length=5)
     max_reviews: int = Field(default=30, ge=1, le=50)
+    zhihu_context: ZhihuContext | None = None
 
     @model_validator(mode="after")
     def validate_request(self):

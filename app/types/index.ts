@@ -73,6 +73,7 @@ export interface AnalysisResult {
   decision?: DecisionTrace | null
 }
 export interface Project {
+  zhihuContext?: import('./zhihu').ZhihuContext | null
   id: string
   name: string
   product: Product

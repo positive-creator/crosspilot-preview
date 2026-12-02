@@ -31,7 +31,14 @@ import {
 } from '~/services/api'
 import type { ApiHealth, ApiResult, ReviewImportPayload } from '~/types/api'
 import { emptyReviewImport } from '~/services/reviewImport'
+import type { ZhihuContext } from '~/types/zhihu'
+import { checkedContext } from '~/services/zhihu'
 const route = useRoute()
+const zhihuContext = ref<ZhihuContext | null>(null)
+const pendingZhihu = useState<{ context: ZhihuContext; claim: string } | null>(
+  'pending-zhihu-context',
+  () => null,
+)
 const productOpen = ref(true)
 const focusedEvidence = ref('')
 async function revealEvidence(id: string) {
@@ -158,6 +165,7 @@ watch(
 )
 onBeforeUnmount(() => clearInterval(timer))
 function reset() {
+  zhihuContext.value = null
   sourceMode.value = 'collect'
   importDraft.value = emptyReviewImport()
   preparedImport.value = null
@@ -253,6 +261,7 @@ async function analyze() {
             sourceMode.value === 'import'
               ? preparedImport.value!.reviews.length
               : reviewLimit.value,
+          zhihu_context: zhihuContext.value ? snapshotDto(zhihuContext.value) : null,
         },
         (update) => {
           realStage.value = update.stage
@@ -280,6 +289,7 @@ async function analyze() {
     projectId.value = projectId.value || crypto.randomUUID()
     projectCreatedAt.value = projectCreatedAt.value || new Date().toISOString()
     const project: Project = {
+      zhihuContext: runMode === 'live' ? snapshotDto(zhihuContext.value) : null,
       id: projectId.value,
       name: `${product.value.name} · 卖点验证`,
       product: snapshotDto(product.value),
@@ -331,6 +341,7 @@ onMounted(async () => {
       if (task.status !== 'complete' || !task.result || !task.request)
         throw new Error('该采集结果尚未完成，请先核对任务状态。')
       const data = task.result
+      zhihuContext.value = checkedContext(task.request.zhihu_context)
       product.value = {
         ...product.value,
         name: data.product.title || data.product.asin,
@@ -351,6 +362,7 @@ onMounted(async () => {
       projectCreatedAt.value = task.created_at
       dirty.value = false
       const project: Project = {
+        zhihuContext: snapshotDto(zhihuContext.value),
         id: task.id,
         name: `${product.value.name} · 真实采集快照`,
         product: snapshotDto(product.value),
@@ -384,6 +396,7 @@ onMounted(async () => {
       }
       product.value = p.product
       hypotheses.value = p.hypotheses
+      zhihuContext.value = checkedContext(p.zhihuContext)
       mode.value = p.mode || 'demo'
       if (p.sourceAsin) amazonInput.value = p.sourceAsin
       if (p.marketplace) marketplace.value = p.marketplace
@@ -400,6 +413,25 @@ onMounted(async () => {
     } catch (e) {
       error.value = e instanceof Error ? e.message : '无法读取项目，请在历史项目中重试。'
     }
+  } else if (route.query.from === 'zhihu') {
+    const pending = pendingZhihu.value
+    if (pending && checkedContext(pending.context)) {
+      mode.value = 'live'
+      await nextTick()
+      zhihuContext.value = checkedContext(pending.context)
+      sourceMode.value = 'import'
+      amazonInput.value = ''
+      importDraft.value = emptyReviewImport()
+      product.value = { ...product.value, name: '待填写商品', description: '' }
+      hypotheses.value = [
+        { id: 'zhihu-claim', text: pending.claim },
+        { id: 'additional-1', text: '' },
+        { id: 'additional-2', text: '' },
+      ]
+      selected.value = 'zhihu-claim'
+      mobileTab.value = 'product'
+      pendingZhihu.value = null
+    } else error.value = '本次知乎来源未保留。请返回“知乎观点入口”重新选择；未自动恢复其他观点。'
   } else if (route.query.demo) {
     mode.value = 'demo'
     selected.value = 'compartments'
@@ -504,6 +536,7 @@ onMounted(async () => {
         {{ tab.label }}
       </button>
     </div>
+    <ZhihuContextPanel v-if="zhihuContext && mode === 'live'" :context="zhihuContext" />
     <div class="workbench">
       <section
         class="work-panel product-panel"
@@ -904,7 +937,9 @@ onMounted(async () => {
               这是用途分类，不是权威性排名。{{
                 mode === 'demo'
                   ? '当前仅含模拟 L1，未采集知乎或官方统计。'
-                  : '当前仅使用 Amazon L1 评论，不含知乎数据。'
+                  : zhihuContext
+                    ? '当前判定仅使用 Amazon L1 评论；上方知乎观点只作为问题背景。'
+                    : '当前仅使用 Amazon L1 评论，不含知乎数据。'
               }}
             </p>
           </details>
@@ -932,6 +967,13 @@ onMounted(async () => {
         </div>
       </section>
     </div>
+    <ZhihuDiscussionDraft
+      v-if="zhihuContext && mode === 'live' && results.length && !busy"
+      :context="zhihuContext"
+      :hypotheses="hypotheses"
+      :results="results"
+      :product="product.name"
+    />
     <p class="workspace-bottom">
       <Info :size="13" />{{
         mode === 'demo' ? '模拟示例不构成市场结论。' : '单商品小样本不代表市场整体偏好。'

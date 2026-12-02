@@ -15,6 +15,19 @@ from .service import AnalysisService
 from .storage import Store
 from .reference import router as reference_router
 from .prompts import PROMPT_VERSION
+from .zhihu import ZhihuSearchService
+from pydantic import BaseModel, Field, field_validator
+
+
+class ZhihuSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=120)
+
+    @field_validator('query')
+    @classmethod
+    def nonempty(cls, value):
+        if not value.strip():
+            raise ValueError('检索词不能为空')
+        return value.strip()
 
 
 def create_app(settings=None, provider=None, model=None):
@@ -34,6 +47,7 @@ def create_app(settings=None, provider=None, model=None):
     app = FastAPI(title="CrossPilot 证据分析 API", version="0.2.0")
     app.include_router(reference_router)
     app.state.service, app.state.store = service, store
+    zhihu = ZhihuSearchService(settings, store)
     search_lock = asyncio.Lock()
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"], allow_credentials=False)
 
@@ -74,6 +88,20 @@ def create_app(settings=None, provider=None, model=None):
         if output.hypotheses:
             raise PipelineError("MODEL_OUTPUT_INVALID", "模型连接成功，但未按连接检查要求返回空结果。")
         return {"status": "ok", "model_name": settings.model_name, "message": "模型已完成真实接口调用；此检查不代表市场分析结果。"}
+
+    @app.get('/api/zhihu/status')
+    def zhihu_status():
+        return zhihu.status()
+
+    @app.get('/api/zhihu/search')
+    def zhihu_snapshot(query: str = Query(default='旅行收纳包', min_length=1, max_length=120)):
+        if not query.strip():
+            raise PipelineError('INVALID_INPUT', '检索词不能为空。', 422)
+        return zhihu.snapshot(query.strip())
+
+    @app.post('/api/zhihu/search')
+    async def zhihu_search(request: ZhihuSearchRequest):
+        return await zhihu.search(request.query)
 
     @app.get("/api/amazon/products/{asin}")
     def product(asin: str, marketplace: Marketplace = Marketplace.US):

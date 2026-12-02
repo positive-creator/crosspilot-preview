@@ -1,5 +1,6 @@
 import type { AnalysisResult, Hypothesis } from '../types'
 import type { ApiHealth, ApiResult, ApiTask, ReviewImportPayload } from '../types/api'
+import type { ZhihuContext, ZhihuSearchResponse, ZhihuStatus } from '../types/zhihu'
 
 export class ApiError extends Error {
   constructor(
@@ -45,6 +46,19 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 2000
   }
 }
 export const fetchHealth = () => request<ApiHealth>('/health')
+export const fetchZhihuStatus = () => request<ZhihuStatus>('/zhihu/status')
+export const searchZhihuSnapshot = (query: string) =>
+  request<ZhihuSearchResponse>(`/zhihu/search?query=${encodeURIComponent(query)}`)
+export const searchZhihuLive = (query: string) =>
+  request<ZhihuSearchResponse>(
+    '/zhihu/search',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query }),
+    },
+    30000,
+  )
 export const checkModelConnection = () =>
   request<{ message: string }>('/model/check', { method: 'POST' }, 100000)
 export const fetchAnalysisTask = (id: string) =>
@@ -70,6 +84,7 @@ export async function analyzeAmazon(
     target_market: string
     hypotheses: Hypothesis[]
     max_reviews: number
+    zhihu_context?: ZhihuContext | null
   },
   progress: (task: ApiTask) => void,
   imported?: ReviewImportPayload | null,

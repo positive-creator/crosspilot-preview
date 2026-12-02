@@ -92,6 +92,7 @@ export interface ApiTask {
     marketplace: 'US' | 'DE'
     target_market: string
     max_reviews: number
+    zhihu_context?: import('./zhihu').ZhihuContext | null
     hypotheses: Array<{ id: string; text: string }>
   }
   id: string
