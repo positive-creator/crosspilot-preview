@@ -15,8 +15,10 @@ const items = ref<ZhihuContext[]>([])
 const selected = ref<ZhihuContext | null>(null)
 const claim = ref('')
 const busy = ref(false)
+const initializing = ref(true)
 const error = ref('')
 const notice = ref('')
+const searched = ref(false)
 const title = ref('')
 const url = ref('')
 const quote = ref('')
@@ -25,6 +27,7 @@ const pending = useState<{ context: ZhihuContext; claim: string } | null>(
   () => null,
 )
 watch(searchMode, () => {
+  searched.value = false
   items.value = []
   selected.value = null
   notice.value = ''
@@ -41,6 +44,7 @@ async function search() {
   items.value = []
   notice.value = ''
   busy.value = true
+  searched.value = false
   try {
     const response = await (searchMode.value === 'live'
       ? searchZhihuLive(query.value.trim())
@@ -49,6 +53,7 @@ async function search() {
     notice.value =
       response.notice +
       (response.mode === 'live' && response.cached ? ' 本次读取 12 小时内的缓存。' : '')
+    searched.value = true
   } catch (e) {
     error.value = e instanceof Error ? e.message : '检索失败，请改用手动来源。'
   } finally {
@@ -91,15 +96,21 @@ async function continueToWorkspace() {
   pending.value = { context: { ...selected.value }, claim: claim.value.trim() }
   await navigateTo('/workspace?from=zhihu')
 }
-onMounted(() => {
-  void fetchZhihuStatus()
-    .then((value) => {
-      status.value = value
-    })
-    .catch(() => {
-      /* Manual sources remain usable. */
-    })
-  void search()
+onMounted(async () => {
+  try {
+    status.value = await fetchZhihuStatus()
+    if (status.value.enabled) {
+      searchMode.value = 'live'
+      await nextTick()
+      notice.value =
+        '知乎实时检索已接入。填写网站所有者访问码后，点击“检索知乎”获取来源。打开页面不会自动调用接口。'
+    } else await search()
+  } catch {
+    await search()
+    error.value = '暂时无法检查实时接口状态。当前仅展示历史摘录，可稍后刷新，或手动填写知乎来源。'
+  } finally {
+    initializing.value = false
+  }
 })
 </script>
 <template>
@@ -108,14 +119,14 @@ onMounted(() => {
     <div class="zhihu-modes" role="group" aria-label="知乎资料来源">
       <button
         :class="{ active: searchMode === 'snapshot' }"
-        :disabled="busy"
+        :disabled="busy || initializing"
         @click="searchMode = 'snapshot'"
       >
         历史摘录
       </button>
       <button
         :class="{ active: searchMode === 'live' }"
-        :disabled="busy"
+        :disabled="busy || initializing"
         @click="searchMode = 'live'"
       >
         知乎实时检索
@@ -132,7 +143,7 @@ onMounted(() => {
           placeholder="例如：旅行收纳包"
         /><button
           class="button primary"
-          :disabled="busy || (searchMode === 'live' && !status?.enabled)"
+          :disabled="busy || initializing || (searchMode === 'live' && !status?.enabled)"
         >
           <LoaderCircle v-if="busy" class="spin" :size="16" /><Search v-else :size="16" />{{
             busy ? '查找中' : searchMode === 'live' ? '检索知乎' : '查找摘录'
@@ -180,7 +191,7 @@ onMounted(() => {
           </button>
         </div>
       </article>
-      <p v-if="!busy && notice && !items.length" class="zhihu-note">
+      <p v-if="searched && !busy && !items.length" class="zhihu-note">
         没有可用摘录，可以换个关键词，或手动添加一条知乎来源。
       </p>
     </div>

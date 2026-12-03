@@ -33,6 +33,53 @@ test.beforeEach(async ({ page }) => {
     }),
   )
 })
+test('enabled integration defaults to real search and only calls it on explicit submit', async ({
+  page,
+}, info) => {
+  let writes = 0,
+    snapshots = 0
+  await page.route('**/api/zhihu/status', (route) =>
+    route.fulfill({ json: { configured: true, enabled: true, daily_limit: 3 } }),
+  )
+  await page.route('**/api/zhihu/search**', (route) => {
+    if (route.request().method() === 'GET') {
+      snapshots++
+      return route.fulfill({ json: { items: [source], mode: 'snapshot', notice: '历史资料' } })
+    }
+    writes++
+    expect(route.request().headers().authorization).toBe('Bearer SYNTHETIC-OWNER')
+    return route.fulfill({
+      json: {
+        items: [{ ...source, origin: 'live', author: '合成测试作者' }],
+        mode: 'live',
+        cached: false,
+        notice: '合成实时检索摘要',
+      },
+    })
+  })
+  await page.goto('/zhihu')
+  await expect(page.getByRole('button', { name: '知乎实时检索', exact: true })).toHaveClass(
+    /active/,
+  )
+  await expect(page.getByText(/知乎实时检索已接入/)).toBeVisible()
+  await expect(page.getByText(/没有可用摘录/)).toHaveCount(0)
+  expect(writes).toBe(0)
+  expect(snapshots).toBe(0)
+  await page.screenshot({
+    path: `backend/data/zhihu-ui/${info.project.name}-live-ready.png`,
+    fullPage: true,
+  })
+  await page.getByLabel('网站所有者访问码', { exact: true }).fill('SYNTHETIC-OWNER')
+  await page.getByRole('button', { name: '检索知乎', exact: true }).click()
+  await expect(page.getByText('合成测试作者', { exact: true })).toBeVisible()
+  await expect(page.getByText('知乎 API 摘要', { exact: true })).toBeVisible()
+  expect(writes).toBe(1)
+  expect(snapshots).toBe(0)
+  await page.screenshot({
+    path: `backend/data/zhihu-ui/${info.project.name}-live-result.png`,
+    fullPage: true,
+  })
+})
 test('source selection enters real import without running analysis; compact entry is honest', async ({
   page,
 }, info) => {
