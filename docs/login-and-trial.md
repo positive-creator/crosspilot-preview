@@ -1,6 +1,6 @@
 # 登录、公开体验与出海主题
 
-更新：2026-12-04。本轮实现已在本机验证，当前尚未部署，线上验收待验证。既有真实模型分析、知乎检索与结果回看能力保留。
+更新：2026-12-04。本轮实现已上线，正式环境登录、刷新保持会话、权限控制与退出均已验收通过。既有真实模型分析、知乎检索与结果回看能力保留。
 
 ## 页面与体验流程
 
@@ -26,8 +26,8 @@
 
 ## 验证与复核记录
 
-新增6项后端认证安全测试，加上既有94项，共100项通过；桌面与移动端共16项登录、知乎、真实入口流程通过；TypeScript 检查通过，生产构建此前通过，最终收尾构建进行中。独立 finish reviewer 已通过，无 material finding。
+新增6项后端认证安全测试，加上既有94项，共100项通过；桌面与移动端共16项登录、知乎、真实入口流程通过；TypeScript 检查通过，最终生产构建通过。独立 finish reviewer 已通过，无 material finding。
 
-另在本机通过 Nuxt 与 FastAPI、未使用 mock 的实际 UI 验证登录 → HttpOnly cookie → `role=demo` → 退出，全程0次供应商调用。该验证覆盖实际会话流程，不代表部署后的线上验收完成。
+另在本机通过 Nuxt 与 FastAPI、未使用 mock 的实际 UI 验证登录 → HttpOnly cookie → `role=demo` → 退出，全程0次供应商调用。部署后还在正式站点完成无 mock 浏览器登录、刷新与退出验证，Secure/HttpOnly cookie 有效，登录后访问码字段不再显示；测试账号自动采集请求返回403，导入接口先通过会话鉴权再执行输入校验，既有真实 AI 结果 GET 返回200，全程未调用供应商。
 
-本轮界面截图位于 `backend/data/login-ui/desktop-login.png`、`mobile-login.png`、`desktop-signed-in.png`、`mobile-signed-in.png`。当前剩余事项为收尾构建、部署与线上会话复核；不将本机通过写作已线上验收。
+本轮界面截图位于 `backend/data/login-ui/desktop-login.png`、`mobile-login.png`、`desktop-signed-in.png`、`mobile-signed-in.png`。代码提交2d0f411已部署为 live，运行错误日志为空。
