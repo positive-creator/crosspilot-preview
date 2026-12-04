@@ -10,6 +10,8 @@ import {
   CircleCheck,
   CircleDashed,
   Link2,
+  Globe2,
+  Ship,
 } from 'lucide-vue-next'
 </script>
 <template>
@@ -23,8 +25,8 @@ import {
           从知乎的一条讨论出发，对照海外消费者的原话。<br />哪些有依据，哪些还要问清楚，带着发现回知乎继续聊。
         </p>
         <div class="hero-actions">
-          <NuxtLink class="button primary" to="/zhihu"
-            >从知乎讨论开始 <ArrowRight :size="16" /></NuxtLink
+          <NuxtLink class="button primary" to="/login?next=/zhihu"
+            >登录并开始验证 <ArrowRight :size="16" /></NuxtLink
           ><NuxtLink class="button secondary" to="/workspace?demo=1"
             >查看演示案例 <ArrowUpRight :size="16"
           /></NuxtLink>
@@ -34,6 +36,11 @@ import {
         </div>
       </div>
     </section>
+    <div class="overseas-context" aria-label="出海研究场景">
+      <span><Ship :size="18" />中国品牌出发</span><ArrowRight :size="16" /><span
+        ><Globe2 :size="18" />海外市场的真实反馈</span
+      ><span>把“我觉得好卖”，变成“有原文可核对”。</span>
+    </div>
     <section class="home-preview" aria-label="交互式卖点验证演示"><WorkbenchPreview /></section>
     <section class="workflow-section">
       <div class="section-heading">

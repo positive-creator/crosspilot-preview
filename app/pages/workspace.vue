@@ -34,6 +34,7 @@ import { emptyReviewImport } from '~/services/reviewImport'
 import type { ZhihuContext } from '~/types/zhihu'
 import { checkedContext } from '~/services/zhihu'
 const route = useRoute()
+const auth = useBrowserAuth()
 const zhihuContext = ref<ZhihuContext | null>(null)
 const pendingZhihu = useState<{ context: ZhihuContext; claim: string } | null>(
   'pending-zhihu-context',
@@ -348,6 +349,7 @@ async function analyze() {
   } finally {
     clearInterval(timer)
     busy.value = false
+    if (auth.session.value.authenticated) void auth.refresh()
   }
 }
 onMounted(async () => {

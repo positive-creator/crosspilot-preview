@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { Compass, FlaskConical, Menu, X, ChevronRight } from 'lucide-vue-next'
+import { setLiveAccessCode } from '~/services/api'
 const route = useRoute()
 const compact = computed(() => route.path === '/embed')
+const loginPage = computed(() => route.path === '/login')
+const auth = useBrowserAuth()
+onMounted(() => {
+  void auth.refresh()
+})
+async function signOut() {
+  await auth.logout()
+  setLiveAccessCode('')
+  await navigateTo('/login')
+}
 const analysisMode = useState<'demo' | 'live'>('analysis-mode', () => 'live')
 const menu = ref(false)
 const links = [
@@ -18,7 +29,7 @@ watch(
 </script>
 <template>
   <div class="app-shell">
-    <header v-if="!compact" class="app-header">
+    <header v-if="!compact && !loginPage" class="app-header">
       <NuxtLink to="/" class="brand" aria-label="CrossPilot 首页"
         ><span class="brand-symbol"><Compass :size="22" /></span
         ><span>CrossPilot<span class="brand-version">2.0</span></span></NuxtLink
@@ -45,8 +56,19 @@ watch(
                   ? '真实接口模式'
                   : '演示模式 · Mock 数据'
           }}</span
-        ><span class="user-avatar" aria-label="本地个人空间">我</span
-        ><button
+        >
+        <div class="account-controls">
+          <template v-if="auth.session.value.authenticated"
+            ><span>{{ auth.session.value.role === 'demo' ? '测试空间' : '所有者' }}</span
+            ><button @click="signOut">退出</button></template
+          ><NuxtLink
+            v-else
+            class="account-login"
+            :to="`/login?next=${encodeURIComponent(route.path === '/workspace' ? '/workspace' : '/zhihu')}`"
+            >登录</NuxtLink
+          >
+        </div>
+        <button
           class="icon-button mobile-menu"
           :aria-label="menu ? '关闭导航' : '打开导航'"
           :aria-expanded="menu"
@@ -66,8 +88,10 @@ watch(
         >{{ link.label }}<ChevronRight :size="16"
       /></NuxtLink>
     </nav>
-    <main :class="compact ? 'compact-shell' : 'main-shell'"><NuxtPage /></main>
-    <footer v-if="!compact" class="global-footer">
+    <main :class="loginPage ? 'login-shell' : compact ? 'compact-shell' : 'main-shell'">
+      <NuxtPage />
+    </main>
+    <footer v-if="!compact && !loginPage" class="global-footer">
       <NuxtLink to="/" class="footer-brand"><Compass :size="17" />CrossPilot 2.0</NuxtLink
       ><span>以证据为起点，以验证为下一步。</span
       ><span class="footer-note"><FlaskConical :size="13" />黑客松 MVP · 你的本地研究空间</span>

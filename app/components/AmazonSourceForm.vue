@@ -25,6 +25,7 @@ const emit = defineEmits<{
   'update:sourceMode': [value: 'collect' | 'import']
 }>()
 const keyword = ref('')
+const auth = useBrowserAuth()
 const checkingModel = ref(false)
 const modelMessage = ref('')
 async function checkModel() {
@@ -73,7 +74,18 @@ async function search() {
       <h3>Amazon 商品来源</h3>
       <button type="button" class="text-button" @click="$emit('check')">检查连接</button>
     </div>
-    <template v-if="health?.live_access_required">
+    <p v-if="auth.session.value.authenticated" class="trial-access-note">
+      {{
+        auth.session.value.role === 'demo'
+          ? `已登录测试账号 · 今日共享 AI 剩余 ${auth.session.value.demo_model_remaining} 次。可导入真实评论分析，无需填写访问码。`
+          : '已登录项目所有者，无需重复填写访问码。'
+      }}
+    </p>
+    <template v-if="health?.live_access_required && !auth.session.value.authenticated">
+      <p class="trial-access-note">
+        <NuxtLink to="/login?next=/workspace">使用公开测试账号登录</NuxtLink
+        >，登录后无需填写访问码。以下入口供已有访问码的项目所有者使用。
+      </p>
       <label class="field-label" for="live-access-code">真实分析访问码 *</label>
       <input
         id="live-access-code"
@@ -203,7 +215,7 @@ async function search() {
       >
       <p v-else>正在检查后端连接…</p>
       <button
-        v-if="health?.model_authorized"
+        v-if="health?.model_authorized && auth.session.value.role !== 'demo'"
         type="button"
         class="text-button"
         :disabled="checkingModel"

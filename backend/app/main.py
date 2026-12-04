@@ -17,6 +17,7 @@ from .reference import router as reference_router
 from .prompts import PROMPT_VERSION
 from .zhihu import ZhihuSearchService
 from pydantic import BaseModel, Field, field_validator
+from .auth import BrowserAuth, COOKIE
 
 
 class ZhihuSearchRequest(BaseModel):
@@ -28,6 +29,11 @@ class ZhihuSearchRequest(BaseModel):
         if not value.strip():
             raise ValueError('检索词不能为空')
         return value.strip()
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
 
 
 def create_app(settings=None, provider=None, model=None):
@@ -48,21 +54,44 @@ def create_app(settings=None, provider=None, model=None):
     app.include_router(reference_router)
     app.state.service, app.state.store = service, store
     zhihu = ZhihuSearchService(settings, store)
+    auth = BrowserAuth(settings, store)
     search_lock = asyncio.Lock()
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"], allow_credentials=False)
 
     @app.middleware("http")
     async def origin_guard(request: Request, call_next):
         # Public snapshots stay readable; paid operations require the owner's code.
-        if request.method == "POST" and access_token:
+        if request.method == "POST" and request.url.path not in ('/api/session/login', '/api/session/logout'):
             supplied = request.headers.get("authorization", "").removeprefix("Bearer ")
-            if not secrets.compare_digest(supplied.encode(), access_token.encode()):
+            session = auth.read(request.cookies.get(COOKIE, ''))
+            role = 'owner' if access_token and secrets.compare_digest(supplied.encode(), access_token.encode()) else session['role'] if session else None
+            if access_token and not role:
                 return JSONResponse(status_code=401, content={"error": {"code": "LIVE_ACCESS_REQUIRED", "message": "请输入正确的真实分析访问码。访问码由网站所有者保管，不是 Amazon 或通义千问 API Key。"}})
+            if role == 'demo':
+                if request.url.path not in ('/api/analysis/import', '/api/zhihu/search', '/api/model/check'):
+                    return JSONResponse(status_code=403, content={'error': {'code': 'TRIAL_SCOPE', 'message': '测试账号支持评论导入分析、知乎检索和结果回看；自动采集仅供项目所有者使用。'}})
         # Local MVP has no user authentication. Reject browser cross-origin writes.
         origin = request.headers.get("origin")
         if request.method == "POST" and origin and origin not in settings.cors_origins:
             return JSONResponse(status_code=403, content={"error": {"code": "ORIGIN_REJECTED", "message": "该来源不允许提交分析任务。"}})
         return await call_next(request)
+
+    @app.get('/api/session')
+    def current_session(request: Request):
+        return auth.describe(request.cookies.get(COOKIE, ''))
+
+    @app.post('/api/session/login')
+    def login(request: LoginRequest):
+        token = auth.login(request.username.strip(), request.password)
+        response = JSONResponse(auth.describe(token))
+        response.set_cookie(COOKIE, token, max_age=8*3600, httponly=True, secure=settings.preview_snapshot_enabled, samesite='lax', path='/')
+        return response
+
+    @app.post('/api/session/logout')
+    def logout():
+        response = JSONResponse({'authenticated': False})
+        response.delete_cookie(COOKIE, httponly=True, secure=settings.preview_snapshot_enabled, samesite='lax', path='/')
+        return response
 
     @app.exception_handler(PipelineError)
     async def pipeline_error(request, error):
@@ -70,6 +99,8 @@ def create_app(settings=None, provider=None, model=None):
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, error):
+        if request.url.path.startswith('/api/session'):
+            return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_LOGIN_INPUT', 'message': '请填写用户名和密码。'}})
         return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、3–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
 
     @app.get("/api/health")
@@ -81,10 +112,12 @@ def create_app(settings=None, provider=None, model=None):
         return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
 
     @app.post("/api/model/check")
-    async def check_model():
+    async def check_model(request: Request):
         # A fixed, tiny request tests the configured model, not a market claim.
         # The same access guard as analysis protects this potentially billed call.
         settings.require_model()
+        if (auth.read(request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo':
+            auth.reserve_model()
         probe = settings.model_copy(update={"model_max_tokens": 512})
         output = await ConfigurableModel(probe).analyze({"connection_check": True, "hypotheses": [], "reviews": [], "instruction": "连接检查：没有假设和评论，只返回 {\"hypotheses\":[]}。"})
         if output.hypotheses:
@@ -148,7 +181,13 @@ def create_app(settings=None, provider=None, model=None):
         return task
 
     @app.post("/api/analysis/import", status_code=202)
-    def import_reviews(request: ReviewImportRequest, background: BackgroundTasks):
+    def import_reviews(request: ReviewImportRequest, background: BackgroundTasks, browser_request: Request):
+        # Reserve only after all input and service checks, before background work.
+        settings.require_model()
+        if len(request.reviews) > min(request.max_reviews, settings.max_reviews):
+            raise PipelineError('IMPORT_LIMIT_EXCEEDED', '导入评论数量超过本次或服务端上限。', 422)
+        if (auth.read(browser_request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo':
+            auth.reserve_model()
         task = service.create(request, imported=True)
         background.add_task(service.run, task.id, imported=request)
         return task

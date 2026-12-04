@@ -9,6 +9,7 @@ import {
 import { checkedContext, safeZhihuUrl, sourceLabels } from '~/services/zhihu'
 import type { ZhihuContext, ZhihuStatus } from '~/types/zhihu'
 const query = ref('旅行收纳包')
+const auth = useBrowserAuth()
 const searchMode = ref<'snapshot' | 'live'>('snapshot')
 const status = ref<ZhihuStatus | null>(null)
 const items = ref<ZhihuContext[]>([])
@@ -103,7 +104,7 @@ onMounted(async () => {
       searchMode.value = 'live'
       await nextTick()
       notice.value =
-        '知乎实时检索已接入。填写网站所有者访问码后，点击“检索知乎”获取来源。打开页面不会自动调用接口。'
+        '知乎实时检索已接入。登录后点击“检索知乎”获取来源；项目所有者也可使用访问码。打开页面不会自动调用接口。'
     } else await search()
   } catch {
     await search()
@@ -154,11 +155,16 @@ onMounted(async () => {
         <p class="zhihu-note">
           {{
             status?.enabled
-              ? `需所有者访问码；本服务每日最多 ${status.daily_limit} 次新检索，同词优先使用缓存。`
+              ? auth.session.value.authenticated
+                ? `已登录，可以检索；本服务每日最多 ${status.daily_limit} 次新检索，同词优先使用缓存。`
+                : `登录后可直接检索，或使用所有者访问码；本服务每日最多 ${status.daily_limit} 次新检索。`
               : '实时检索尚未启用。服务端需配置知乎 Access Secret；可以先使用历史摘录或下方手动来源。'
           }}
         </p>
-        <label v-if="status?.enabled" for="zhihu-access"
+        <p v-if="status?.enabled && !auth.session.value.authenticated" class="trial-access-note">
+          <NuxtLink to="/login?next=/zhihu">使用测试账号登录</NuxtLink>，无需寻找访问码。
+        </p>
+        <label v-if="status?.enabled && !auth.session.value.authenticated" for="zhihu-access"
           >网站所有者访问码<input
             id="zhihu-access"
             type="password"
