@@ -104,6 +104,7 @@ test('paste, preview, confirm and analyze comments without triggering collection
   await page.getByRole('button', { name: '添加卖点假设' }).click()
   await page.getByLabel('卖点 4 内容').fill('SYNTHETIC 轻便更重要')
   await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
+  await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
   await page.getByLabel('真实分析访问码').fill('SYNTHETIC-ACCESS')
   await page.getByRole('radio', { name: '粘贴真实评论' }).check()
   await page.getByRole('button', { name: '填写与预览评论', exact: true }).click()

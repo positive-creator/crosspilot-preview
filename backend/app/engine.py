@@ -16,6 +16,29 @@ class StructuredModel(Protocol):
 from .prompts import SYSTEM_PROMPT
 
 
+def quote_reference_payload(payload):
+    """All source text remains available; references resolve only within its review."""
+    lookup, reviews = {}, []
+    for index, review in enumerate(payload.get('reviews', [])):
+        body, choices, start = review['text'], [], 0
+        while start < len(body):
+            end = min(len(body), start + 320)
+            if end < len(body):
+                boundary = body.rfind(' ', start + 160, end)
+                if boundary > start:
+                    end = boundary
+            excerpt = body[start:end].strip()
+            if excerpt:
+                key = f'q{index}_{len(choices)}'
+                lookup[key] = (review['evidence_id'], excerpt)
+                choices.append({'id': key, 'text': excerpt})
+            if end == len(body):
+                break
+            start = max(start + 1, end - 80)
+        reviews.append({**review, 'quote_choices': choices})
+    return {**payload, 'reviews': reviews}, lookup
+
+
 class ConfigurableModel:
     """OpenAI-compatible Chat Completions, with no provider-specific SDK."""
     def __init__(self, settings: Settings, transport=None):
@@ -27,12 +50,14 @@ class ConfigurableModel:
         endpoint = urlparse(self.settings.model_base_url)
         if endpoint.scheme not in ("https", "http") or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment:
             raise PipelineError("MODEL_CONFIG_INVALID", "模型地址配置无效，请使用不含密钥的接口根地址。", 503)
+        use_references = self.settings.model_name == 'qwen4-max' and endpoint.hostname.endswith('.aliyuncs.com') and bool(payload.get('reviews'))
+        wire_payload, quote_lookup = quote_reference_payload(payload) if use_references else (payload, {})
         body = {
             "model": self.settings.model_name,
             self.settings.model_token_limit_field: self.settings.model_max_tokens,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": json.dumps({"schema": ModelOutput.model_json_schema(), "data": payload}, ensure_ascii=False)},
+                {"role": "user", "content": json.dumps({"schema": ModelOutput.model_json_schema(), "data": wire_payload}, ensure_ascii=False)},
             ],
             "response_format": {"type": "json_object"},
             "stream": False,
@@ -49,6 +74,8 @@ class ConfigurableModel:
             schema["$defs"]["ModelHypothesis"]["properties"]["judgments"].update(minItems=len(reviews), maxItems=len(reviews))
             if reviews:
                 schema["$defs"]["Judgment"]["properties"]["evidence_id"]["enum"] = [r["evidence_id"] for r in reviews]
+            if use_references:
+                schema['$defs']['Judgment']['properties']['quote']['enum'] = ['', *quote_lookup]
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "crosspilot_evidence", "strict": True, "schema": schema}}
         # Top-level HTTP fields: extra_body is an SDK-only wrapper.
         if self.settings.model_enable_thinking is not None:
@@ -108,7 +135,17 @@ class ConfigurableModel:
                 if choice.get("finish_reason") in ("content_filter", "tool_calls"):
                     raise PipelineError("MODEL_OUTPUT_INVALID", "模型未返回完整分析 JSON；未展示替代结果，未自动重试。")
                 content = choice["message"]["content"]
-                return ModelOutput.model_validate_json(content)
+                output = ModelOutput.model_validate_json(content)
+                if use_references:
+                    for finding in output.hypotheses:
+                        for judgment in finding.judgments:
+                            if not judgment.quote:
+                                continue
+                            source = quote_lookup.get(judgment.quote)
+                            if source is None or source[0] != judgment.evidence_id:
+                                raise PipelineError('MODEL_QUOTE_INVALID', '模型引用的原文片段与评论不匹配，结果已拒绝。')
+                            judgment.quote = source[1]
+                return output
         except httpx.TimeoutException:
             raise PipelineError("MODEL_TIMEOUT", "模型响应超时，评论数据已保留；未自动重复调用。") from None
         except httpx.HTTPError:

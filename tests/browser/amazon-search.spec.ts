@@ -36,6 +36,7 @@ test('SYNTHETIC search selection, empty and error states', async ({ page }, info
   await page.goto('/workspace')
   await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
+  await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
   await page.getByLabel('按关键词找商品').fill('synthetic')
   await page.getByRole('button', { name: '搜索商品（最多 2 条）', exact: true }).click()
   await page.getByRole('button', { name: /合成搜索样本 · 选择/ }).click()

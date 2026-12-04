@@ -31,4 +31,6 @@ def load_preview(store, browser_snapshot=None):
             raise ValueError('Browser analysis snapshot must contain a completed imported result')
         if store.get_task(browser_task.id) is None:
             store.task(browser_task)
+        if browser_task.result.collection.usable and any(r.analysis_kind == 'ai' for r in browser_task.result.results):
+            return browser_task.id
     return task.id

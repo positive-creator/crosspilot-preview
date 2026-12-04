@@ -2,7 +2,7 @@
 import { Compass, FlaskConical, Menu, X, ChevronRight } from 'lucide-vue-next'
 const route = useRoute()
 const compact = computed(() => route.path === '/embed')
-const analysisMode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
+const analysisMode = useState<'demo' | 'live'>('analysis-mode', () => 'live')
 const menu = ref(false)
 const links = [
   { to: '/', label: '产品概览' },

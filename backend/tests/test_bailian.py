@@ -76,7 +76,14 @@ def test_qwen4_uses_strict_schema_and_still_validates_quotes(settings, request_d
         assert schema['$defs']['ModelHypothesis']['properties']['hypothesis_id']['enum'] == [h.id for h in req.hypotheses]
         assert schema['$defs']['ModelHypothesis']['properties']['judgments']['maxItems'] == len(reviews)
         assert schema['$defs']['Judgment']['properties']['evidence_id']['enum'] == [r.evidence_id for r in reviews]
-        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': expected.model_dump_json()}}]})
+        wire = expected.model_copy(deep=True)
+        wire_reviews = json.loads(body['messages'][1]['content'])['data']['reviews']
+        choices = {r['evidence_id']: r['quote_choices'] for r in wire_reviews}
+        for h in wire.hypotheses:
+            for j in h.judgments:
+                if j.quote:
+                    j.quote = choices[j.evidence_id][0]['id']
+        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': wire.model_dump_json()}}]})
     output = asyncio.run(ConfigurableModel(settings, httpx.MockTransport(respond)).analyze(payload))
     assert len(EvidenceAnalyzer().analyze(req.hypotheses, reviews, output)) == 3
 

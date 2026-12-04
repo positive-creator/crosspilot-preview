@@ -113,6 +113,7 @@ test('local parser rejects saved login page and wrong ASIN without uploading HTM
   )
   await page.goto('/workspace')
   await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
+  await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
   await page.getByRole('radio', { name: '粘贴真实评论', exact: true }).check()
   if (await page.getByRole('tab', { name: '证据对照' }).isVisible())
     await page.getByRole('tab', { name: '证据对照' }).click()

@@ -187,7 +187,13 @@ async function search() {
         ><p v-if="sourceMode === 'collect'">
           数据源：{{ health.provider_configured ? '已配置' : '未配置' }}
         </p>
-        <p>模型：{{ health.model_configured ? '已配置' : '未配置' }}</p>
+        <p>
+          模型：{{
+            health.model_configured
+              ? '已配置' + (health.model_name ? ` · ${health.model_name}` : '')
+              : '未配置'
+          }}
+        </p>
         <p v-if="sourceMode === 'collect'">
           数据采集：{{ health.collection_authorized ? '已启用，受本地预算限制' : '未启用' }}
         </p>

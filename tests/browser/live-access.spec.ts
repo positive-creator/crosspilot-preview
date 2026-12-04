@@ -20,7 +20,7 @@ test('custom demo input switches intact to protected live analysis', async ({ pa
     receivedCode = route.request().headers().authorization || ''
     return route.fulfill({ json: { message: '合成测试：模型连接已验证。' } })
   })
-  await page.goto('/workspace')
+  await page.goto('/workspace?mode=demo')
   await expect(page.getByRole('button', { name: '开始模拟分析', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: '添加卖点假设' }).click()
   await page.getByLabel('卖点 4 内容').fill('很便宜')

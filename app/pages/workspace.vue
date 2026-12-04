@@ -54,11 +54,11 @@ async function revealEvidence(id: string) {
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 }
-const mode = useState<'demo' | 'live'>('analysis-mode', () => 'demo')
-const amazonInput = ref('B07PVFB73Y')
+const mode = useState<'demo' | 'live'>('analysis-mode', () => 'live')
+const amazonInput = ref('')
 const marketplace = ref<'US' | 'DE'>('US')
 const reviewLimit = ref(2)
-const sourceMode = ref<'collect' | 'import'>('collect')
+const sourceMode = ref<'collect' | 'import'>('import')
 const importDraft = ref(emptyReviewImport())
 const preparedImport = ref<ReviewImportPayload | null>(null)
 watch(sourceMode, () => {
@@ -183,7 +183,7 @@ watch(
 onBeforeUnmount(() => clearInterval(timer))
 function reset() {
   zhihuContext.value = null
-  sourceMode.value = 'collect'
+  sourceMode.value = 'import'
   importDraft.value = emptyReviewImport()
   preparedImport.value = null
   productOpen.value = true
@@ -223,6 +223,8 @@ function startAnalysis() {
 }
 function switchToLive() {
   mode.value = 'live'
+  sourceMode.value = 'import'
+  if (!importDraft.value.productTitle) importDraft.value.productTitle = product.value.name
   mobileTab.value = 'product'
 }
 async function analyze() {
@@ -449,10 +451,15 @@ onMounted(async () => {
       mobileTab.value = 'product'
       pendingZhihu.value = null
     } else error.value = '本次知乎来源未保留。请返回“知乎观点入口”重新选择；未自动恢复其他观点。'
-  } else if (route.query.demo) {
+  } else if (route.query.demo || route.query.mode === 'demo') {
     mode.value = 'demo'
-    selected.value = 'compartments'
-    await analyze()
+    if (route.query.demo) {
+      selected.value = 'compartments'
+      await analyze()
+    }
+  } else {
+    mode.value = 'live'
+    product.value = { ...product.value, name: '待填写商品', description: '' }
   }
   void checkConnection()
 })
@@ -494,7 +501,9 @@ onMounted(async () => {
           v-if="health?.preview_task_id"
           :href="`/workspace?task=${health.preview_task_id}`"
           class="text-button"
-          >查看真实采集结果</a
+          >{{
+            health.preview_ai_available ? '查看已保存的真实 AI 结果' : '查看已保存的采集资料'
+          }}</a
         >
         <button class="button secondary small reset-button" :disabled="busy" @click="reset">
           <RotateCcw :size="14" />恢复演示资料
@@ -744,6 +753,14 @@ onMounted(async () => {
                     : '开始真实分析'
                   : '开始模拟分析'
             }}
+          </button>
+          <button
+            v-if="mode === 'demo'"
+            class="button secondary full-width live-entry-button"
+            :disabled="busy || !hydrated"
+            @click="switchToLive"
+          >
+            改用真实 AI 分析 <ArrowRight :size="15" />
           </button>
           <p v-if="!editingImport" class="privacy-note">
             {{

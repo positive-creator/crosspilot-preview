@@ -3,10 +3,14 @@ import { test, expect } from '@playwright/test'
 test('real frontend and FastAPI report missing credentials without mock fallback', async ({
   page,
 }, info) => {
-  await page.goto('/workspace')
+  await page.goto('/workspace?mode=demo')
   await expect(page.getByRole('button', { name: '开始模拟分析', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
+  if (await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).isVisible()) {
+    await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
+    await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
+  }
   await expect(page.getByText('数据源：未配置')).toBeVisible()
   await expect(page.getByText('模型：未配置')).toBeVisible()
   await page.getByRole('button', { name: '开始真实分析', exact: true }).click()
@@ -19,6 +23,10 @@ test('real frontend and FastAPI report missing credentials without mock fallback
   })
   await page.getByRole('button', { name: '演示模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
+  if (await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).isVisible()) {
+    await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
+    await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
+  }
   await page.getByRole('button', { name: '开始模拟分析', exact: true }).click()
   await expect(page.getByText('与假设相关的证据')).toBeVisible()
 })
@@ -137,10 +145,14 @@ test('SYNTHETIC API contract fixture renders provenance and never relabels neutr
   await page.route(`**/api/analysis/${id}`, (route) =>
     route.fulfill({ json: { id, status: 'complete', stage: '合成联调完成', result, error: null } }),
   )
-  await page.goto('/workspace')
+  await page.goto('/workspace?mode=demo')
   await expect(page.getByRole('button', { name: '开始模拟分析', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
+  if (await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).isVisible()) {
+    await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
+    await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
+  }
   await page.getByRole('button', { name: '开始真实分析', exact: true }).click()
   await expect(page.getByText('尺寸尚可。', { exact: true })).toBeVisible()
   await page.locator('.decision-trace summary').click()

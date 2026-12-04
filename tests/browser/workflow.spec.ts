@@ -80,7 +80,7 @@ test('storage failure preserves results without claiming a local save', async ({
 
 test('editing, loading, supported scenario and history recovery', async ({ page }, info) => {
   const mobile = info.project.name === 'mobile'
-  await page.goto('/workspace')
+  await page.goto('/workspace?mode=demo')
   if (mobile)
     await expect(page.getByRole('tab', { name: '产品与假设' })).toHaveAttribute(
       'aria-selected',

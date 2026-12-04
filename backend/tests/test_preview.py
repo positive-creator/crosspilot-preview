@@ -49,6 +49,7 @@ def test_completed_browser_analysis_survives_preview_boot_without_paid_calls(set
         assert task['status'] == 'complete'
         assert task['result']['collection']['usable'] == 2
         assert all(r['source'] == 'amazon_browser_import' for r in task['result']['raw_reviews'])
+        assert client.get('/api/health').json()['preview_task_id'] == task_id
         assert all(r['status'] == 'INSUFFICIENT' for r in task['result']['results'])
         for result in task['result']['results']:
             for evidence in result['evidence']:

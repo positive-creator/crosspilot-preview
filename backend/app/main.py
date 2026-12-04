@@ -76,6 +76,8 @@ def create_app(settings=None, provider=None, model=None):
     def health():
         # Public diagnostics never contain API keys or request/response text.
         model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id, "live_access_required": bool(access_token)}
+        preview = store.get_task(preview_task_id) if preview_task_id else None
+        model_info['preview_ai_available'] = bool(preview and preview.result and preview.result.collection.usable and any(r.analysis_kind == 'ai' for r in preview.result.results))
         return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
 
     @app.post("/api/model/check")
