@@ -29,3 +29,7 @@
 已查看 `backend/data/real-console-ui/` 中桌面与手机的 import、result、overview、login，以及 mobile-plan 截图，核对分区、移动页签和登录入口。截图只用于界面复核，不将其当作部署后的服务状态或新增模型调用证明。此文不保存真实评论正文、模型原始响应、编码快照或密钥。
 
 实现定位：`app/pages/index.vue`、`app/pages/workspace.vue`、`app/assets/css/research-console.css`、`app/middleware/auth.global.ts`、`backend/app/main.py` 及项目历史读写服务。本轮持久规范同步 `PRODUCT.md`、`DESIGN.md` 和既有 `.impeccable/design.json`，不修改用户 briefs。
+
+## 线上验收
+
+2026-12-06，提交 `33a567f` 已通过 Render 部署 `dep-dca3ujs0916s73d7ikp0` 上线。匿名首页返回302到登录页，匿名研究结果API返回401；测试账号登录后进入研究总览，刷新保持会话，退出后结果读取再次401。新研究表单为空且无模拟入口或内容，真实资料页首次服务端加载及刷新正常，手机无横向溢出，浏览器运行错误为空。线上健康状态为 `qwen4-max` 已配置并启用，既有任务状态complete、4项AI分析可回看。本次上线验收未提交新的模型、采集或知乎检索请求。
