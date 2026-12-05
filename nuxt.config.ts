@@ -11,11 +11,16 @@ export default defineNuxtConfig({
       },
     },
   },
-  css: ['~/assets/css/main.css', '~/assets/css/zhihu.css', '~/assets/css/login.css'],
+  css: [
+    '~/assets/css/main.css',
+    '~/assets/css/zhihu.css',
+    '~/assets/css/login.css',
+    '~/assets/css/kanshan.css',
+  ],
   vite: { plugins: [tailwindcss()], optimizeDeps: { include: ['lucide-vue-next'] } },
   app: {
     head: {
-      title: 'CrossPilot · 跨境消费者认知差验证',
+      title: '看山出海 · 跨境消费者认知差验证',
       htmlAttrs: { lang: 'zh-CN' },
       meta: [
         {

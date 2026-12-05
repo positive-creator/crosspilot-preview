@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight } from 'lucide-vue-next'
-useHead({ title: '从知乎观点开始 · CrossPilot' })
+useHead({ title: '从知乎观点开始 · 看山出海' })
 </script>
 <template>
   <div class="zhihu-page">

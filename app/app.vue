@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Compass, FlaskConical, Menu, X, ChevronRight } from 'lucide-vue-next'
+import { FlaskConical, Menu, X, ChevronRight } from 'lucide-vue-next'
 import { setLiveAccessCode } from '~/services/api'
 const route = useRoute()
 const compact = computed(() => route.path === '/embed')
@@ -28,11 +28,10 @@ watch(
 )
 </script>
 <template>
-  <div class="app-shell">
+  <div :class="['app-shell', { 'kanshan-home-shell': route.path === '/' }]">
     <header v-if="!compact && !loginPage" class="app-header">
-      <NuxtLink to="/" class="brand" aria-label="CrossPilot 首页"
-        ><span class="brand-symbol"><Compass :size="22" /></span
-        ><span>CrossPilot<span class="brand-version">2.0</span></span></NuxtLink
+      <NuxtLink to="/" class="brand" aria-label="看山出海 首页"
+        ><span class="brand-symbol"><BrandMark /></span><span>看山出海</span></NuxtLink
       >
       <nav class="desktop-navigation" aria-label="主导航">
         <NuxtLink
@@ -48,13 +47,15 @@ watch(
         <span class="demo-badge"
           ><span class="demo-dot"></span
           >{{
-            route.path === '/zhihu'
-              ? '知乎观点 · 多源验证'
-              : route.path === '/research'
-                ? '历史资料 · 离线快照'
-                : analysisMode === 'live' && route.path === '/workspace'
-                  ? '真实接口模式'
-                  : '演示模式 · Mock 数据'
+            route.path === '/'
+              ? '知乎观点 · 海外验证'
+              : route.path === '/zhihu'
+                ? '知乎观点 · 多源验证'
+                : route.path === '/research'
+                  ? '历史资料 · 离线快照'
+                  : analysisMode === 'live' && route.path === '/workspace'
+                    ? '真实接口模式'
+                    : '演示模式 · Mock 数据'
           }}</span
         >
         <div class="account-controls">
@@ -92,7 +93,7 @@ watch(
       <NuxtPage />
     </main>
     <footer v-if="!compact && !loginPage" class="global-footer">
-      <NuxtLink to="/" class="footer-brand"><Compass :size="17" />CrossPilot 2.0</NuxtLink
+      <NuxtLink to="/" class="footer-brand"><BrandMark />看山出海</NuxtLink
       ><span>以证据为起点，以验证为下一步。</span
       ><span class="footer-note"><FlaskConical :size="13" />黑客松 MVP · 你的本地研究空间</span>
     </footer>

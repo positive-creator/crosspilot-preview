@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  Compass,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  LoaderCircle,
-  ArrowUpRight,
-  Globe2,
-  Ship,
-} from 'lucide-vue-next'
+import { ArrowRight, Eye, EyeOff, LoaderCircle, ArrowUpRight, Globe2, Ship } from 'lucide-vue-next'
 import worldLand from '~/assets/images/world-land.svg?url'
 import { setLiveAccessCode } from '~/services/api'
 const route = useRoute()
@@ -48,12 +39,12 @@ async function submit() {
     busy.value = false
   }
 }
-useHead({ title: '登录出海工作台 · CrossPilot' })
+useHead({ title: '登录出海工作台 · 看山出海' })
 </script>
 <template>
   <div class="login-page">
     <!-- THESIS: A direct test login framed by the overseas markets this product researches.
-    OWN-WORLD: Deep navy sea, teal routes, warm paper type; incumbent CrossPilot forms.
+    OWN-WORLD: Deep navy sea, teal routes, warm paper type; Kanshan brand forms.
     STORY: Read the public test credentials, sign in, start from a Zhihu viewpoint.
     FIRST VIEWPORT: Centered login card, visible demo credentials, geographic context around it.
     FORM: User-supplied centered-card login reference; established product extension.
@@ -69,13 +60,12 @@ useHead({ title: '登录出海工作台 · CrossPilot' })
       ><span class="market-us">美国市场 · US</span><span class="market-de">欧洲市场 · DE</span>
     </div>
     <header class="login-top">
-      <NuxtLink to="/" class="login-brand"
-        ><Compass :size="24" />CrossPilot<span>出海卖点验证</span></NuxtLink
+      <NuxtLink to="/" class="login-brand"><BrandMark />看山出海<span>出海卖点验证</span></NuxtLink
       ><NuxtLink to="/workspace?demo=1">先看演示 <ArrowUpRight :size="15" /></NuxtLink>
     </header>
     <div class="login-main">
       <section class="login-card" aria-labelledby="login-heading">
-        <div class="login-emblem"><Compass :size="31" /></div>
+        <div class="login-emblem"><BrandMark /></div>
         <h1 id="login-heading">登录出海工作台</h1>
         <p class="login-intro">从知乎的一条观点，<br />走向海外消费者的真实反馈。</p>
         <form @submit.prevent="submit">
@@ -135,7 +125,7 @@ useHead({ title: '登录出海工作台 · CrossPilot' })
       <p class="login-tagline"><Globe2 :size="17" />中国的好想法，值得听见世界的回答。</p>
     </div>
     <footer class="login-footer">
-      <span><Ship :size="16" />CrossPilot · 为出海决策寻找依据</span
+      <span><Ship :size="16" />看山出海 · 为出海决策寻找依据</span
       ><span>知乎讨论 → 消费者证据 → 下一步验证</span>
     </footer>
   </div>

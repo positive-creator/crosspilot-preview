@@ -2,44 +2,80 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Check,
   Quote,
-  ScanLine,
   GitCompareArrows,
   ListChecks,
-  CircleCheck,
-  CircleDashed,
   Link2,
   Globe2,
-  Ship,
 } from 'lucide-vue-next'
 </script>
 <template>
   <div class="home-page">
-    <!-- A working research desk: the question leads, the interactive evidence answers.
-         Preserve neutral surfaces, restrained teal, honest demo labels and source boundaries. -->
-    <section class="hero">
-      <h1>你的出海卖点，<br />先听听<span>消费者怎么说。</span></h1>
-      <div class="hero-introduction">
-        <p>
-          从知乎的一条讨论出发，对照海外消费者的原话。<br />哪些有依据，哪些还要问清楚，带着发现回知乎继续聊。
-        </p>
-        <div class="hero-actions">
-          <NuxtLink class="button primary" to="/login?next=/zhihu"
-            >登录并开始验证 <ArrowRight :size="16" /></NuxtLink
-          ><NuxtLink class="button secondary" to="/workspace?demo=1"
-            >查看演示案例 <ArrowUpRight :size="16"
-          /></NuxtLink>
+    <!-- THESIS: A Chinese viewpoint travels outward through checkable consumer evidence.
+    OWN-WORLD: Midnight navy, silver-blue sea, an original coastal photograph and a mountain-wave mark.
+    STORY: Understand the Zhihu-to-evidence loop, enter through test login or inspect a labeled demo.
+    FIRST VIEWPORT: Left editorial headline and actions; right ocean image with a compact evidence demonstration.
+    FORM: User-pinned split composition inspired by the supplied reference, independently authored visuals.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+    <section class="voyage-hero">
+      <div class="voyage-hero-inner">
+        <div class="voyage-copy">
+          <h1>看见山外，<br />再向世界出发。</h1>
+          <p class="voyage-purpose">从知乎观点，到海外市场验证。</p>
+          <p class="voyage-description">
+            一个好想法，到了海外还成立吗？<br />用消费者原话检验卖点，让 AI
+            帮你找到分歧、证据缺口和下一步。
+          </p>
+          <div class="hero-actions">
+            <NuxtLink class="button voyage-primary" to="/login?next=/zhihu"
+              >登录并开始验证 <ArrowRight :size="17"
+            /></NuxtLink>
+            <NuxtLink class="button voyage-secondary" to="/workspace?demo=1"
+              >查看演示案例 <ArrowUpRight :size="17"
+            /></NuxtLink>
+          </div>
+          <p class="voyage-trial">登录页附公开测试账号 · 模拟案例无需登录</p>
+          <div class="voyage-route">
+            <span>知乎的一条观点</span><ArrowRight :size="15" /><span>海外消费者原话</span
+            ><ArrowRight :size="15" /><span>验证行动</span>
+          </div>
         </div>
-        <div class="hero-disclosure">
-          <span class="demo-dot"></span>模拟案例可直接体验 · 无需登录
+        <div class="voyage-window">
+          <img
+            src="~/assets/images/kanshan-ocean.webp"
+            width="1672"
+            height="941"
+            alt="蓝色海面上，一艘货轮驶过层叠山峦环绕的海岸"
+            fetchpriority="high"
+          />
+          <div class="voyage-image-caption">
+            <BrandMark /><span>看山出海<span>让好想法，走得更有依据。</span></span>
+          </div>
+          <div class="voyage-evidence">
+            <div class="voyage-evidence-top">
+              <span>卖点验证 · 旅行收纳包</span><span>模拟示例</span>
+            </div>
+            <strong>“隔层越多，真的越好吗？”</strong>
+            <div class="voyage-voices">
+              <p><span>支持</span>独立口袋，找东西更方便。</p>
+              <p><span>反对</span>小隔层太多，反而占空间。</p>
+            </div>
+            <NuxtLink to="/workspace?demo=1"
+              >看看 AI 如何梳理分歧 <ArrowUpRight :size="15"
+            /></NuxtLink>
+          </div>
         </div>
       </div>
+      <div class="voyage-foundation">
+        <span><Quote :size="17" />从知乎讨论出发</span
+        ><span><Globe2 :size="17" />对照海外消费者反馈</span
+        ><span><GitCompareArrows :size="17" />支持与反对并排看</span
+        ><span><ListChecks :size="17" />带着证据回到讨论</span>
+      </div>
     </section>
-    <div class="overseas-context" aria-label="出海研究场景">
-      <span><Ship :size="18" />中国品牌出发</span><ArrowRight :size="16" /><span
-        ><Globe2 :size="18" />海外市场的真实反馈</span
-      ><span>把“我觉得好卖”，变成“有原文可核对”。</span>
+    <div class="voyage-preview-heading">
+      <h2>好卖点，经得起多看一眼。</h2>
+      <p>点选下面的假设，体验一条完整的证据链。这里是模拟演示。</p>
     </div>
     <section class="home-preview" aria-label="交互式卖点验证演示"><WorkbenchPreview /></section>
     <section class="workflow-section">
@@ -76,7 +112,7 @@ import {
     <section class="home-principles">
       <div class="principles-heading">
         <h2>好的判断，<br />经得起回看原文。</h2>
-        <p>CrossPilot 帮你建立一条可检查的判断路径。每个结论都有来源，每个未知都有下一步。</p>
+        <p>看山出海帮你建立一条可检查的判断路径。每个结论都有来源，每个未知都有下一步。</p>
         <NuxtLink class="text-link" to="/workspace?demo=1"
           >看看一条完整的证据链 <ArrowUpRight :size="16"
         /></NuxtLink>

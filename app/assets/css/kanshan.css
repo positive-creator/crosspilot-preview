@@ -1,0 +1,417 @@
+/* Brand expression belongs to discovery and login; evidence tools keep their reading canvas. */
+.kanshan-mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.brand {
+  letter-spacing: 0.02em;
+  font-size: 21px;
+}
+.brand-symbol {
+  background: #102f49;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+}
+.brand-symbol .kanshan-mark {
+  width: 28px;
+  height: 28px;
+}
+.footer-brand .kanshan-mark {
+  width: 23px;
+  height: 23px;
+}
+.zhihu-embed-brand .kanshan-mark {
+  width: 25px;
+  height: 25px;
+}
+.kanshan-home-shell {
+  background: #071827;
+}
+.kanshan-home-shell .app-header {
+  background: #071827;
+  color: #f3f6fb;
+  border-color: #20374b;
+  padding-inline: max(32px, calc((100% - 1320px) / 2));
+  gap: 28px;
+}
+.kanshan-home-shell .brand-symbol {
+  background: transparent;
+  color: #a8c9eb;
+}
+.kanshan-home-shell .desktop-navigation {
+  margin-left: 12px;
+  gap: 24px;
+}
+.kanshan-home-shell .desktop-navigation a {
+  color: #b5c6d7;
+}
+.kanshan-home-shell .desktop-navigation a.active,
+.kanshan-home-shell .desktop-navigation a:hover {
+  color: #fff;
+}
+.kanshan-home-shell .desktop-navigation a.active:after {
+  background: #98bce8;
+}
+.kanshan-home-shell .demo-badge {
+  color: #c5d6e5;
+  background: #122b40;
+}
+.kanshan-home-shell .demo-dot {
+  background: #a4c7eb;
+}
+.kanshan-home-shell .account-controls,
+.kanshan-home-shell .account-controls button {
+  color: #c5d6e5;
+}
+.kanshan-home-shell .account-login {
+  color: #ecf4ff;
+  border-color: #4e6a83;
+}
+.kanshan-home-shell .mobile-menu {
+  color: #e6f0ff;
+}
+.kanshan-home-shell .mobile-navigation {
+  background: #0c2032;
+  color: #dae8f7;
+  border-color: #30485e;
+}
+.kanshan-home-shell .mobile-navigation a.active {
+  background: #18344f;
+  color: #fff;
+}
+.voyage-hero {
+  color: #eef4fa;
+  background: #0b2035;
+}
+.voyage-hero-inner {
+  max-width: 1392px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  align-items: center;
+  gap: 58px;
+  padding: 72px 36px 64px;
+}
+.voyage-copy h1 {
+  font-size: clamp(38px, 4.1vw, 62px);
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  color: #f4f7fc;
+}
+.voyage-purpose {
+  font-size: 21px;
+  color: #bbd1ec;
+  margin-top: 24px;
+}
+.voyage-description {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #afc2d5;
+  margin-top: 16px;
+  max-width: 38ch;
+}
+.voyage-copy .hero-actions {
+  margin-top: 30px;
+  gap: 12px;
+}
+.voyage-primary {
+  background: #a9c9ef;
+  color: #09213b;
+  border: 1px solid transparent;
+  font-weight: 650;
+}
+.voyage-primary:hover {
+  background: #c4dcf7;
+}
+.voyage-secondary {
+  border: 1px solid #57728c;
+  color: #e4edf7;
+  background: transparent;
+}
+.voyage-secondary:hover {
+  background: #203e59;
+}
+.voyage-trial {
+  font-size: 12px;
+  color: #b0c3d8;
+  margin-top: 16px;
+}
+.voyage-route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 12px;
+  color: #b0c3d8;
+  margin-top: 38px;
+}
+.voyage-route svg {
+  color: #7596b7;
+}
+.voyage-window {
+  position: relative;
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #081a2d;
+  box-shadow: 0 24px 54px #020f1b70;
+}
+.voyage-window > img {
+  width: 100%;
+  height: 430px;
+  object-fit: cover;
+  object-position: 64% center;
+  display: block;
+}
+.voyage-image-caption {
+  position: absolute;
+  inset: 20px 22px auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5f8ff;
+  text-shadow: 0 2px 8px #061528;
+}
+.voyage-image-caption > span {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+.voyage-image-caption > span > span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  margin-top: 1px;
+}
+.voyage-evidence {
+  position: relative;
+  padding: 20px 24px;
+  background: #102b44;
+}
+.voyage-evidence-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: #bacde0;
+  font-size: 11px;
+}
+.voyage-evidence-top > span:last-child {
+  color: #cedff1;
+}
+.voyage-evidence > strong {
+  display: block;
+  margin: 12px 0;
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.voyage-voices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  font-size: 12px;
+  color: #dae7f4;
+}
+.voyage-voices span {
+  margin-right: 7px;
+  color: #afdbc9;
+}
+.voyage-voices p:last-child span {
+  color: #e8c89d;
+}
+.voyage-evidence > a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 15px;
+  color: #c3dcfb;
+  font-size: 12px;
+  text-underline-offset: 4px;
+}
+.voyage-evidence > a:hover {
+  text-decoration: underline;
+}
+.voyage-foundation {
+  border-top: 1px solid #2a4056;
+  padding: 22px 36px;
+  max-width: 1320px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.voyage-foundation > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #c0d1e2;
+  font-size: 13px;
+}
+.voyage-foundation svg {
+  color: #90b4db;
+}
+.voyage-preview-heading {
+  max-width: 1376px;
+  margin: auto;
+  padding: 64px 36px 28px;
+}
+.voyage-preview-heading h2 {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.voyage-preview-heading p {
+  margin-top: 10px;
+  color: #586674;
+}
+.home-page .home-principles {
+  background: #edf2f7;
+}
+.home-page .principles-list > article > svg {
+  color: #477696;
+}
+.home-page .workflow > div > span {
+  color: #406785;
+}
+.home-page .home-cta {
+  padding-block: 52px;
+}
+.kanshan-home-shell .global-footer {
+  background: #071827;
+  border-color: #263c50;
+  color: #acbfd0;
+}
+.kanshan-home-shell .footer-brand {
+  color: #d3e0ee;
+}
+.login-page {
+  background: #081c2d;
+}
+.login-brand > .kanshan-mark {
+  color: #b1d0f1;
+  width: 34px;
+  height: 34px;
+}
+.login-emblem .kanshan-mark {
+  width: 40px;
+  height: 40px;
+  color: #bad5f4;
+}
+.login-card {
+  background: #0c253b;
+  border-color: #3d5871;
+}
+.login-submit {
+  background: #b3cef0;
+  color: #0b243e;
+}
+.login-submit:hover {
+  background: #c6def9;
+}
+.login-test-account button {
+  color: #b4d7ff;
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .kanshan-home-shell .desktop-navigation {
+    gap: 15px;
+    margin-left: 0;
+  }
+  .kanshan-home-shell .app-header {
+    gap: 20px;
+    padding-inline: 24px;
+  }
+  .kanshan-home-shell .demo-badge {
+    display: none;
+  }
+  .voyage-hero-inner {
+    gap: 32px;
+    padding-block: 55px;
+  }
+  .voyage-window > img {
+    height: 370px;
+  }
+}
+@media (max-width: 760px) {
+  .kanshan-home-shell .demo-badge {
+    display: none;
+  }
+  .kanshan-home-shell .app-header {
+    padding-inline: 20px;
+    height: 64px;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .voyage-hero-inner {
+    grid-template-columns: 1fr;
+    padding: 42px 22px 32px;
+    gap: 32px;
+  }
+  .voyage-copy h1 {
+    font-size: 40px;
+  }
+  .voyage-purpose {
+    font-size: 18px;
+    margin-top: 20px;
+  }
+  .voyage-description {
+    font-size: 14px;
+  }
+  .voyage-copy .hero-actions {
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .voyage-copy .button {
+    font-size: 13px;
+    padding: 11px 12px;
+  }
+  .voyage-route {
+    margin-top: 24px;
+    font-size: 11px;
+    gap: 6px;
+  }
+  .voyage-route svg {
+    width: 12px;
+  }
+  .voyage-window > img {
+    height: 250px;
+    object-position: 66% center;
+  }
+  .voyage-image-caption {
+    inset: 16px 16px auto;
+  }
+  .voyage-evidence {
+    padding: 18px;
+  }
+  .voyage-evidence > strong {
+    font-size: 18px;
+  }
+  .voyage-voices {
+    gap: 8px;
+  }
+  .voyage-foundation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 22px;
+    gap: 16px 12px;
+  }
+  .voyage-foundation > span {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .voyage-preview-heading {
+    padding: 42px 22px 24px;
+  }
+  .voyage-preview-heading h2 {
+    font-size: 25px;
+  }
+  .voyage-preview-heading p {
+    font-size: 13px;
+  }
+}
