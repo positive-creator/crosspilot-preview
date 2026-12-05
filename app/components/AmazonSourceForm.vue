@@ -77,8 +77,8 @@ async function search() {
     <p v-if="auth.session.value.authenticated" class="trial-access-note">
       {{
         auth.session.value.role === 'demo'
-          ? `已登录测试账号 · 今日共享 AI 剩余 ${auth.session.value.demo_model_remaining} 次。可导入真实评论分析，无需填写访问码。`
-          : '已登录项目所有者，无需重复填写访问码。'
+          ? `测试账号 · 今日共享 AI 剩余 ${auth.session.value.demo_model_remaining} 次`
+          : '所有者研究空间'
       }}
     </p>
     <template v-if="health?.live_access_required && !auth.session.value.authenticated">
@@ -96,7 +96,7 @@ async function search() {
       />
       <p class="field-hint">访问码仅在当前页面内存中使用。无需填写 Amazon 或通义千问 API Key。</p>
     </template>
-    <fieldset class="source-method">
+    <fieldset v-if="auth.session.value.role === 'owner'" class="source-method">
       <legend>评论来源</legend>
       <label
         ><input

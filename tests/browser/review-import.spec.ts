@@ -3,6 +3,9 @@ import { test, expect } from '@playwright/test'
 test('paste, preview, confirm and analyze comments without triggering collection', async ({
   page,
 }, info) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'demo', password: 'CrossPilot2026!' },
+  })
   // Entire API contract is synthetic; no live data or model calls.
   const errors: string[] = []
   const writes: string[] = []
@@ -101,13 +104,13 @@ test('paste, preview, confirm and analyze comments without triggering collection
     }),
   )
   await page.goto('/workspace')
+  if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
   await page.getByRole('button', { name: '添加卖点假设' }).click()
   await page.getByLabel('卖点 4 内容').fill('SYNTHETIC 轻便更重要')
-  await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
+  for (let n = 1; n <= 3; n++) await page.getByLabel(`卖点 ${n} 内容`).fill(`SYNTHETIC claim ${n}`)
+  await page.getByLabel('目标市场 *', { exact: true }).fill('SYNTHETIC target')
   await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
-  await page.getByLabel('真实分析访问码').fill('SYNTHETIC-ACCESS')
-  await page.getByRole('radio', { name: '粘贴真实评论' }).check()
-  await page.getByRole('button', { name: '填写与预览评论', exact: true }).click()
+  await page.getByRole('button', { name: '进入评论编辑区', exact: true }).click()
   await expect(page.getByRole('button', { name: '搜索商品（最多 2 条）' })).toHaveCount(0)
   const analyze = page.getByRole('button', { name: '分析已导入评论', exact: true })
   await expect(analyze).toBeDisabled()
@@ -154,7 +157,7 @@ test('paste, preview, confirm and analyze comments without triggering collection
   await analyze.click()
   await expect(page.getByText('Amazon 消费者评论 · 登录浏览器导入').first()).toBeVisible()
   expect(writes).toEqual(['/api/analysis/import'])
-  expect(authorization).toBe('Bearer SYNTHETIC-ACCESS')
+  expect(authorization).toBe('')
   expect(submitted.reviews[0].text).toBe('SYNTHETIC: Edited original text.')
   expect(submitted.reviews[0].source_url).toBe(
     'https://www.amazon.com/gp/customer-reviews/RTESTONE123',
@@ -167,9 +170,8 @@ test('paste, preview, confirm and analyze comments without triggering collection
   )
   expect(errors).toEqual([])
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
-  await page.getByRole('button', { name: '编辑产品资料', exact: false }).click()
   await page.getByLabel('ASIN 或商品链接', { exact: false }).fill('B000000000')
-  await page.getByRole('button', { name: '填写与预览评论', exact: true }).click()
+  await page.getByRole('button', { name: '进入评论编辑区', exact: true }).click()
   await expect(analyze).toBeDisabled()
   await page.unroute(`**/api/analysis/${id}`)
   await page.route(`**/api/analysis/${id}`, (route) =>

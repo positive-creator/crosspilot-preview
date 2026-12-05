@@ -4,9 +4,10 @@ import type { ReferenceResponse } from '~/types/reference'
 import { validReferenceCard } from '~/types/reference'
 const query = ref('旅行收纳包')
 const submitted = ref('旅行收纳包')
+const requestFetch = useRequestFetch()
 const { data, status, error, refresh } = await useAsyncData(
   'reference-evidence',
-  () => $fetch<ReferenceResponse>('/api/evidence', { query: { query: submitted.value } }),
+  () => requestFetch<ReferenceResponse>('/api/evidence', { query: { query: submitted.value } }),
   { watch: [submitted] },
 )
 const l2 = computed(() => (data.value?.l2_cards || []).filter(validReferenceCard))

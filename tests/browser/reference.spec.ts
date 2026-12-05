@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test'
 test('historical reference search shows provenance and handles missing queries', async ({
   page,
 }, info) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'demo', password: 'CrossPilot2026!' },
+  })
   await page.goto('/research')
   await expect(page.getByRole('heading', { name: '中文经验与德国监管资料' })).toBeVisible()
   await expect(page.getByText('原始 API 响应缺失', { exact: false })).toBeVisible()

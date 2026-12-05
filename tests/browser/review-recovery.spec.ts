@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test'
 const asin = 'B07PVFB73Y'
+test.beforeEach(async ({ page }) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'demo', password: 'CrossPilot2026!' },
+  })
+})
 test('login-blocked task continues through local saved-page review import', async ({
   page,
 }, info) => {
@@ -60,9 +65,9 @@ test('login-blocked task continues through local saved-page review import', asyn
   )
   await page.goto('/workspace?task=00000000-0000-4000-8000-000000000010')
   await expect(
-    page.getByRole('heading', { name: '商品资料已保留，补上真实评论就能继续' }),
+    page.getByRole('heading', { name: '商品资料已保留，补上评论就能继续' }),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: '打开这个商品的 Amazon 评论页 ↗' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: '打开原评论页' })).toHaveAttribute(
     'href',
     `https://www.amazon.com/product-reviews/${asin}`,
   )
@@ -96,7 +101,7 @@ test('login-blocked task continues through local saved-page review import', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   access = 'empty'
   await page.reload()
-  await expect(page.locator('.review-recovery')).toContainText('本次尚未取得可用评论。')
+  await expect(page.locator('.review-recovery')).toContainText('本次未取得可用评论。')
   await expect(page.locator('.review-recovery')).not.toContainText('要求登录')
   await expect(page.locator('.review-recovery')).not.toContainText('阻止了')
   await page.screenshot({
@@ -112,11 +117,11 @@ test('local parser rejects saved login page and wrong ASIN without uploading HTM
     route.fulfill({ json: { status: 'ok', max_reviews: 2 } }),
   )
   await page.goto('/workspace')
-  await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
+  if (await page.getByRole('tab', { name: '产品与假设' }).isVisible())
+    await page.getByRole('tab', { name: '产品与假设' }).click()
   await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
-  await page.getByRole('radio', { name: '粘贴真实评论', exact: true }).check()
-  if (await page.getByRole('tab', { name: '证据对照' }).isVisible())
-    await page.getByRole('tab', { name: '证据对照' }).click()
+  if (await page.getByRole('tab', { name: '评论与证据' }).isVisible())
+    await page.getByRole('tab', { name: '评论与证据' }).click()
   await page.getByText('从已登录浏览器保存的页面读取评论', { exact: true }).click()
   const upload = page.getByLabel('选择已保存的 Amazon 评论页面')
   await upload.setInputFiles({

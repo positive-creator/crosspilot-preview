@@ -74,9 +74,20 @@ export function readProjects(): Project[] {
   }
   if (!Array.isArray(parsed) || !parsed.every(validProject))
     throw new Error('本地项目记录格式异常，请清除损坏记录后重试。')
-  return parsed as Project[]
+  const real = (parsed as Project[]).filter(
+    (p) =>
+      p.mode === 'live' &&
+      p.results.every((r) => r.mode === 'live' && r.evidence.every((e) => !e.simulated)),
+  )
+  if (real.length !== parsed.length) localStorage.setItem(KEY, JSON.stringify(real))
+  return real
 }
 export function saveProject(project: Project) {
+  if (
+    project.mode !== 'live' ||
+    project.results.some((r) => r.mode !== 'live' || r.evidence.some((e) => e.simulated))
+  )
+    throw new Error('只能保存真实来源的分析项目。')
   const projects = readProjects()
   localStorage.setItem(
     KEY,

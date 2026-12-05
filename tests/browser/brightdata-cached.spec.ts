@@ -9,6 +9,9 @@ test('real Bright Data cached search to evidence and history without additional 
     process.env.BRIGHTDATA_CACHED_ACCEPTANCE !== 'true',
     'Requires a completed small real collection and a zero-budget backend.',
   )
+  await page.request.post('/api/session/login', {
+    data: { username: 'owner', password: process.env.E2E_OWNER_PASSWORD || 'LOCAL-UI-CHECK' },
+  })
   const report = JSON.parse(readFileSync('backend/data/brightdata-smoke.json', 'utf8'))
   expect(['complete', 'partial']).toContain(report.status)
   const before = await (await request.get('/api/amazon/budget')).json()
@@ -17,7 +20,6 @@ test('real Bright Data cached search to evidence and history without additional 
   const firstText = cached.reviews[0]?.text
   await page.goto('/workspace?mode=demo')
   await expect(page.getByRole('button', { name: '开始模拟分析', exact: true })).toBeEnabled()
-  await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
   if (await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).isVisible()) {
     await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
@@ -30,7 +32,7 @@ test('real Bright Data cached search to evidence and history without additional 
   await expect(page.getByLabel('ASIN 或商品链接 *')).toHaveValue(report.asin)
   await page.getByRole('button', { name: '开始真实分析', exact: true }).click()
   await expect(page.getByText('分析完成 · 本地保存', { exact: true })).toBeAttached()
-  if (info.project.name === 'mobile') await page.getByRole('tab', { name: '证据对照' }).click()
+  if (info.project.name === 'mobile') await page.getByRole('tab', { name: '评论与证据' }).click()
   await expect(page.locator('.evidence-card')).toHaveCount(cached.reviews.length)
   if (firstText)
     await expect(page.locator('.evidence-card .translation').first()).toHaveText(firstText)
@@ -50,7 +52,7 @@ test('real Bright Data cached search to evidence and history without additional 
   await expect(page.getByRole('link', { name: '查看项目' })).toHaveCount(1)
   await page.reload()
   await page.getByRole('link', { name: '查看项目' }).click()
-  if (info.project.name === 'mobile') await page.getByRole('tab', { name: '证据对照' }).click()
+  if (info.project.name === 'mobile') await page.getByRole('tab', { name: '评论与证据' }).click()
   if (firstText)
     await expect(page.locator('.evidence-card .translation').first()).toHaveText(firstText)
   else await expect(page.getByText(/评论采集受限：Amazon 要求登录/).first()).toBeVisible()

@@ -60,7 +60,14 @@ def create_app(settings=None, provider=None, model=None):
 
     @app.middleware("http")
     async def origin_guard(request: Request, call_next):
-        # Public snapshots stay readable; paid operations require the owner's code.
+        # Research data is available only after authentication; health remains public.
+        public_paths = ('/api/health', '/api/session', '/api/session/login', '/api/session/logout')
+        if access_token and request.url.path.startswith('/api/') and request.url.path not in public_paths:
+            supplied = request.headers.get('authorization', '').removeprefix('Bearer ')
+            session = auth.read(request.cookies.get(COOKIE, ''))
+            owner = bool(supplied and secrets.compare_digest(supplied.encode(), access_token.encode()))
+            if not session and not owner:
+                return JSONResponse(status_code=401, content={'error': {'code': 'LOGIN_REQUIRED', 'message': '请先登录，再访问研究资料。'}})
         if request.method == "POST" and request.url.path not in ('/api/session/login', '/api/session/logout'):
             supplied = request.headers.get("authorization", "").removeprefix("Bearer ")
             session = auth.read(request.cookies.get(COOKIE, ''))
@@ -70,7 +77,7 @@ def create_app(settings=None, provider=None, model=None):
             if role == 'demo':
                 if request.url.path not in ('/api/analysis/import', '/api/zhihu/search', '/api/model/check'):
                     return JSONResponse(status_code=403, content={'error': {'code': 'TRIAL_SCOPE', 'message': '测试账号支持评论导入分析、知乎检索和结果回看；自动采集仅供项目所有者使用。'}})
-        # Local MVP has no user authentication. Reject browser cross-origin writes.
+        # Reject browser cross-origin writes.
         origin = request.headers.get("origin")
         if request.method == "POST" and origin and origin not in settings.cors_origins:
             return JSONResponse(status_code=403, content={"error": {"code": "ORIGIN_REJECTED", "message": "该来源不允许提交分析任务。"}})

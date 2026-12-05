@@ -65,7 +65,7 @@ onMounted(load)
     <div class="demo-banner">
       <FlaskConical :size="17" />
       <p>
-        这里保存当前浏览器的演示与真实分析摘要。原始采集数据保存在后端；更换设备或清除浏览器数据后，本地历史不会保留。
+        这里保存当前浏览器的真实分析摘要。原始采集数据保存在后端；更换设备或清除浏览器数据后，本地历史不会保留。
       </p>
     </div>
     <div class="history-surface">
@@ -100,12 +100,12 @@ onMounted(load)
           {{
             query
               ? '试试其他项目名称，或清空搜索条件。'
-              : '完成一次模拟分析后，产品资料、假设和证据将自动保存在这里。'
+              : '完成一次真实分析后，产品资料、假设和证据将自动保存在这里。'
           }}
         </p>
         <button v-if="query" class="button secondary" @click="query = ''">清空搜索</button
-        ><NuxtLink v-else to="/workspace?demo=1" class="button primary"
-          >体验并保存演示项目 <ArrowUpRight :size="16"
+        ><NuxtLink v-else to="/workspace" class="button primary"
+          >开始第一份研究 <ArrowUpRight :size="16"
         /></NuxtLink>
       </div>
       <div v-else class="project-table-wrap">
@@ -134,9 +134,7 @@ onMounted(load)
               <td>{{ project.product.market }}</td>
               <td class="date-cell">{{ date(project.createdAt) }}</td>
               <td>
-                <span class="status-badge supported">{{
-                  project.mode === 'live' ? '真实分析完成' : '演示分析完成'
-                }}</span>
+                <span class="status-badge supported">{{ '分析完成' }}</span>
               </td>
               <td>
                 <NuxtLink

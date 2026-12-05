@@ -7,6 +7,9 @@ const source = {
   author: null,
 }
 test.beforeEach(async ({ page }) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'demo', password: 'CrossPilot2026!' },
+  })
   await page.route('**/api/health', (route) =>
     route.fulfill({
       json: {
@@ -47,7 +50,7 @@ test('enabled integration defaults to real search and only calls it on explicit 
       return route.fulfill({ json: { items: [source], mode: 'snapshot', notice: '历史资料' } })
     }
     writes++
-    expect(route.request().headers().authorization).toBe('Bearer SYNTHETIC-OWNER')
+    expect(route.request().headers().authorization).toBeUndefined()
     return route.fulfill({
       json: {
         items: [{ ...source, origin: 'live', author: '合成测试作者' }],
@@ -69,7 +72,6 @@ test('enabled integration defaults to real search and only calls it on explicit 
     path: `backend/data/zhihu-ui/${info.project.name}-live-ready.png`,
     fullPage: true,
   })
-  await page.getByLabel('网站所有者访问码', { exact: true }).fill('SYNTHETIC-OWNER')
   await page.getByRole('button', { name: '检索知乎', exact: true }).click()
   await expect(page.getByText('合成测试作者', { exact: true })).toBeVisible()
   await expect(page.getByText('知乎 API 摘要', { exact: true })).toBeVisible()
@@ -112,9 +114,7 @@ test('source selection enters real import without running analysis; compact entr
   await expect(page).toHaveURL(/workspace\?from=zhihu/)
   await expect(page.getByRole('heading', { name: '这次验证从一个知乎观点开始' })).toBeVisible()
   await expect(page.locator('.zhihu-context blockquote')).toHaveText(source.excerpt)
-  await expect(page.getByRole('button', { name: '真实分析模式', exact: true })).toHaveClass(
-    /active/,
-  )
+  await expect(page.getByRole('button', { name: '演示模式', exact: true })).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: '卖点 1 内容', exact: true })).toHaveValue(
     '隔层越多越好用',
   )

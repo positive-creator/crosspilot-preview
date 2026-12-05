@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 test('SYNTHETIC search selection, empty and error states', async ({ page }, info) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'owner', password: process.env.E2E_OWNER_PASSWORD || 'LOCAL-UI-CHECK' },
+  })
   let calls = 0
   await page.route('**/api/amazon/search', async (route) => {
     calls++
@@ -34,7 +37,6 @@ test('SYNTHETIC search selection, empty and error states', async ({ page }, info
     )
   })
   await page.goto('/workspace')
-  await page.getByRole('button', { name: '真实分析模式', exact: true }).click()
   if (info.project.name === 'mobile') await page.getByRole('tab', { name: '产品与假设' }).click()
   await page.getByRole('radio', { name: '自动采集 Amazon', exact: true }).check()
   await page.getByLabel('按关键词找商品').fill('synthetic')

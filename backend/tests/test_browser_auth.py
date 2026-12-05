@@ -88,3 +88,17 @@ def test_production_cookie_secure(settings):
         response=login(client)
         assert 'secure' in response.headers['set-cookie'].lower()
         assert client.get('/api/session').json()['authenticated'] is True
+
+
+def test_research_reads_require_login_and_logout_revokes_access(settings, request_data):
+    with TestClient(app_for(settings)) as client:
+        for path in ['/api/analysis/not-found', '/api/zhihu/search?query=bag', '/api/zhihu/status', '/api/amazon/budget']:
+            assert client.get(path).status_code == 401
+        assert client.get('/api/health').status_code == 200
+        login(client)
+        assert client.get('/api/zhihu/status').status_code == 200
+        response = client.post('/api/analysis/import',json=payload(request_data))
+        path = '/api/analysis/' + response.json()['id']
+        assert client.get(path).status_code == 200
+        client.post('/api/session/logout')
+        assert client.get(path).status_code == 401

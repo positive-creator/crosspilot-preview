@@ -1,4 +1,4 @@
-import type { Product, Hypothesis, AnalysisResult, Evidence } from '../types'
+import type { Product, Hypothesis, AnalysisResult, Evidence } from '../../app/types'
 export const demoProduct: Product = {
   name: '旅行收纳包',
   description: '适用于短途出行的轻量旅行收纳包，提供大容量与多隔层设计，帮助整理衣物和随身物品。',

@@ -29,7 +29,7 @@ def test_import_runs_model_without_provider_and_discloses_provenance(settings, r
         assert client.post('/api/analysis/import', json=body).status_code == 401
         response = client.post('/api/analysis/import', json=body, headers={'authorization': 'Bearer SYNTHETIC-ACCESS'})
         assert response.status_code == 202
-        task = client.get('/api/analysis/' + response.json()['id']).json()
+        task = client.get('/api/analysis/' + response.json()['id'], headers={'authorization': 'Bearer SYNTHETIC-ACCESS'}).json()
         assert task['status'] == 'complete'
         result = task['result']
         assert result['collection']['usable'] == 2

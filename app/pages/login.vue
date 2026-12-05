@@ -15,9 +15,10 @@ onMounted(() => {
 const error = ref('')
 const destination = computed(() => {
   const value = route.query.next
-  return typeof value === 'string' && /^\/(?:workspace|zhihu|projects)(?:[?][^\\]*)?$/.test(value)
+  return typeof value === 'string' &&
+    /^\/(?:workspace|zhihu|projects|research)?(?:[?][^\\]*)?$/.test(value)
     ? value
-    : '/zhihu'
+    : '/'
 })
 function fillDemo() {
   username.value = 'demo'
@@ -61,7 +62,7 @@ useHead({ title: '登录出海工作台 · 看山出海' })
     </div>
     <header class="login-top">
       <NuxtLink to="/" class="login-brand"><BrandMark />看山出海<span>出海卖点验证</span></NuxtLink
-      ><NuxtLink to="/workspace?demo=1">先看演示 <ArrowUpRight :size="15" /></NuxtLink>
+      ><span class="login-entry-label">出海研究工作台</span>
     </header>
     <div class="login-main">
       <section class="login-card" aria-labelledby="login-heading">

@@ -38,7 +38,7 @@ watch(
     <p class="translation">{{ evidence.translation || evidence.original }}</p>
     <div class="quote-language">
       {{ evidence.translation ? '中文译文' : '评论原文'
-      }}<span class="mock-label">{{ evidence.simulated ? '模拟示例' : '真实来源记录' }}</span>
+      }}<span class="source-record-label">来源记录</span>
     </div>
     <button
       class="text-button original-toggle"

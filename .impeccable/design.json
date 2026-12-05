@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T00:00:00+08:00",
+  "generatedAt": "2026-12-06T12:00:00+08:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
@@ -258,6 +258,31 @@
         "canonical": "#081c2d",
         "displayName": "登录深蓝",
         "role": "secondary"
+      },
+      "research-ink": {
+        "displayName": "研究正文",
+        "role": "neutral",
+        "canonical": "#e5edf8"
+      },
+      "research-canvas": {
+        "displayName": "研究深蓝画布",
+        "role": "neutral",
+        "canonical": "#081424"
+      },
+      "research-paper": {
+        "displayName": "研究面板",
+        "role": "neutral",
+        "canonical": "#102238"
+      },
+      "research-muted": {
+        "displayName": "研究辅助文字",
+        "role": "neutral",
+        "canonical": "#adbed2"
+      },
+      "research-line": {
+        "displayName": "研究分隔",
+        "role": "neutral",
+        "canonical": "#293e57"
       }
     },
     "typographyMeta": {
@@ -348,7 +373,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "主要验证动作；平面青绿，不叠加抬升阴影。",
-      "html": "<button class=\"ds-primary\">开始模拟分析</button>",
+      "html": "<button class=\"ds-primary\">分析导入评论</button>",
       "css": ".ds-primary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:var(--teal,#087f75);color:#fff}.ds-primary:hover{background:var(--teal-dark,#07695f)}.ds-primary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}"
     },
     {
@@ -371,8 +396,8 @@
       "name": "水平全局导航",
       "kind": "nav",
       "description": "深灰激活文字与底部青绿细线，替代固定全局侧栏。",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\">产品概览</a><a href=\"#\" class=\"ds-active\" aria-current=\"page\">卖点验证工作台</a><a href=\"#\">历史验证项目</a></nav>",
-      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:68px;background:#fff;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#727b87;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:var(--ink,#202731)}.ds-nav .ds-active{color:var(--ink,#202731);font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:var(--teal,#087f75)}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">研究总览</a><a href=\"#\" class=\"ds-active\" aria-current=\"page\">卖点验证工作台</a><a href=\"#\">历史验证项目</a></nav>",
+      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:72px;background:#071827;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#b5c6d7;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:#e5edf8}.ds-nav .ds-active{color:#e5edf8;font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:#98bce8}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
     },
     {
       "name": "证据状态",
@@ -381,14 +406,6 @@
       "description": "四种研究状态保留图标和中文标签；反对状态限定为本批样本。",
       "html": "<div class=\"ds-statuses\"><span class=\"ds-status ds-supported\">✓ 有一定证据支持</span><span class=\"ds-status ds-conflict\">⇄ 证据冲突</span><span class=\"ds-status ds-insufficient\">◌ 证据不足</span><span class=\"ds-status ds-refuted\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 9 6 6m0-6-6 6\"/></svg>本批样本反对占优</span></div>",
       "css": ".ds-statuses{display:flex;gap:8px;flex-wrap:wrap}.ds-status{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;gap:5px;align-items:center;padding:4px 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;line-height:1.45}.ds-supported{color:#287252;background:#edf6ef}.ds-conflict{color:#a36826;background:#faf2e6}.ds-insufficient{color:#6a7084;background:#eff0f6}.ds-refuted{color:#973b3b;background:#fceeee}"
-    },
-    {
-      "name": "证据卡片",
-      "kind": "card",
-      "refersTo": "evidence-card",
-      "description": "深灰引文、原文开关与展开记录详情。",
-      "html": "<article class=\"ds-evidence\"><header><span>证据 01</span><span class=\"ds-support\">支持</span></header><p class=\"ds-quote\">独立口袋让我能把线材和洗漱用品分开。</p><div class=\"ds-meta\">中文译文 <span class=\"ds-mock\">模拟示例</span></div><details class=\"ds-original\"><summary>展开英文原文</summary><blockquote>The separate pockets keep my cables and toiletries organized.</blockquote></details><footer>L1 · 消费者评论 · 暂无原始记录</footer><div class=\"ds-meta\">英语（地区未知） · 模拟日期</div><p class=\"ds-sample\">样本范围：1 条预设模拟评论</p><details class=\"ds-record\"><summary>记录详情</summary><p>示例记录标识：MOCK-DIV-01</p></details></article>",
-      "css": ".ds-evidence{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:360px;border:1px solid #e2e7e4;border-radius:10px;background:#fff;padding:16px;color:var(--ink,#202731)}.ds-evidence header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#8a978f}.ds-support{padding:3px 7px;font-size:11px;border-radius:4px;line-height:1.5;color:#287252;background:#edf6f0}.ds-quote{font-size:15px;line-height:1.9;margin:16px 0 11px;color:var(--ink,#202731)}.ds-meta{font-size:11px;color:#6b7682;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.ds-mock{font-size:10px;color:#7d7562;background:#f7f4ec;padding:1px 5px;border-radius:3px}.ds-original{margin-top:8px;font-size:11px;color:#548268}.ds-original summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.ds-original summary:hover{color:#315d48}.ds-original summary:focus-visible,.ds-record summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-original blockquote{background:#f5f8f4;padding:12px;margin:8px 0 15px;border-radius:5px;font-size:12px;color:#6b7682;line-height:1.9}.ds-evidence footer{font-size:11px;color:#6b7682;padding-top:13px;border-top:1px solid #edf0eb;margin:9px 0 10px}.ds-sample{font-size:11px;line-height:1.8;color:#6b7682;margin:8px 0 0}.ds-record{font-size:11px;color:#6b7682;border-top:1px solid #edf0eb;padding-top:8px;margin-top:13px}.ds-record summary{cursor:pointer;padding:3px 0}.ds-record p{line-height:1.9}@media(max-width:760px){.ds-original summary{min-height:44px}}"
     },
     {
       "name": "关联引用",
@@ -425,15 +442,23 @@
       "name": "山海入口按钮",
       "description": "深蓝品牌入口的银蓝主操作；研究区仍使用青绿。",
       "css": ".ds-voyage{background:#a9c9ef;color:#09213b;border:1px solid transparent;border-radius:7px;padding:11px 18px;font:650 13px/1.5 sans-serif;cursor:pointer}.ds-voyage:hover{background:#c4dcf7}.ds-voyage:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-voyage:disabled{opacity:.48;cursor:not-allowed}"
+    },
+    {
+      "refersTo": "research-panel",
+      "css": ".ds-research-empty{padding:32px;border:1px solid #293e57;border-radius:14px;background:#102238;color:#e5edf8;font:14px/1.65 sans-serif}.ds-research-empty p{color:#adbed2}.ds-research-empty a{color:#a8d0f6}.ds-research-empty a:hover{text-decoration:underline}.ds-research-empty a:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}",
+      "kind": "card",
+      "name": "真实研究空态",
+      "html": "<section class=\"ds-research-empty\"><h3>研究，从一个具体问题开始。</h3><p>创建研究，导入真实评论，完成后就可以继续查看。</p><a href=\"/workspace\">创建第一份研究</a></section>",
+      "description": "无实际项目时显示创建入口，不填充示例数据。"
     }
   ],
   "narrative": {
     "northStar": "判断与证据相邻",
-    "overview": "看山出海以深蓝与银蓝建立首页和登录的品牌入口，山浪标识与原创山海图表达从中国观点走向海外验证。研究工作台仍以中性浅灰画布、白色研究表面和深灰文字承载高密度内容；青绿色集中在主要操作、选中状态和证据关联处。色彩帮助定位，完整文字与来源承担判断依据。\n\n水平全局导航释放中央研究区域。企业假设、证据画布、验证计划形成稳定的操作关系；首页用可切换假设的交互预览展示同一机制。用户批准的参考提供研究组织、引用关联、实验计划和电商场景的方向，实际视觉保持克制与统一。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
+    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。知乎与参考资料页保持浅色阅读区及青绿操作，导航统一深蓝。完整原文、来源与样本边界承担判断依据。\n\n登录后研究总览只呈现实际项目、空态与真实服务状态。工作台左侧研究设置，右侧评论导入与证据判断，结果后展示验证计划；运行时模拟内容与示例入口已移除，首次打开不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
     "keyCharacteristics": [
-      "首页和登录以深蓝、银蓝、山浪标识建立品牌，研究区保持浅色阅读。",
-      "中性灰白表面与深灰正文，青绿色只作精确强调。",
-      "水平全局导航、中央证据画布、右侧验证计划。",
+      "登录、总览、工作台和历史采用深蓝与银蓝，知乎与参考资料保留浅色阅读区。",
+      "真实项目与空态明确，不以示例填充缺失数据。",
+      "水平导航、左侧设置、右侧证据与其下方验证计划。",
       "发现可以定位到引用，原文和来源信息可继续展开。",
       "支持、反对占优、冲突、不足均为明确的研究状态。"
     ],
@@ -460,9 +485,9 @@
       }
     ],
     "dos": [
-      "Do 使用中性灰白组织内容，以青绿色精确标记交互和关联。",
+      "Do 按页面主题使用深蓝研究分区或浅色来源阅读面，确保正文与状态可读。",
       "Do 让发现、引用、原文、来源与验证计划保持可追溯关系。",
-      "Do 保留模拟模式、来源、样本范围和适用市场边界。",
+      "Do 只展示真实项目与来源，保留样本范围、缺失信息和适用市场边界。",
       "Do 只在保存成功时显示已保存，失败时明确显示未保存。"
     ],
     "donts": [

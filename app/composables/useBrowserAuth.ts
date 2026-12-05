@@ -13,12 +13,13 @@ const anonymous = (): BrowserSession => ({
   demo_model_remaining: 3,
 })
 export function useBrowserAuth() {
+  const sessionFetch = import.meta.server ? useRequestFetch() : $fetch
   const session = useState<BrowserSession>('browser-session', anonymous)
   const revision = useState<number>('browser-session-revision', () => 0)
   async function refresh() {
     const started = revision.value
     try {
-      const value = await $fetch<BrowserSession>('/api/session', { timeout: 5000 })
+      const value = await sessionFetch<BrowserSession>('/api/session', { timeout: 5000 })
       if (started === revision.value) session.value = value
     } catch {
       if (started === revision.value) session.value = anonymous()

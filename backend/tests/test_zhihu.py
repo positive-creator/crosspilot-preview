@@ -85,12 +85,12 @@ def test_source_persists_without_entering_consumer_model_input(settings, request
             return await super().analyze(payload)
     settings.live_access_token = SecretStr('SYNTHETIC-OWNER')
     with TestClient(create_app(settings, SyntheticProvider(), IsolatedModel())) as client:
-        assert client.get('/api/zhihu/status').json()['configured'] is False
+        assert client.get('/api/zhihu/status', headers={'authorization': 'Bearer SYNTHETIC-OWNER'}).json()['configured'] is False
         assert client.post('/api/zhihu/search', json={'query': 'test'}).status_code == 401
-        assert client.get('/api/zhihu/search?query=%20%20').status_code == 422
+        assert client.get('/api/zhihu/search?query=%20%20', headers={'authorization': 'Bearer SYNTHETIC-OWNER'}).status_code == 422
         response = client.post('/api/analysis', json={**request_data, 'zhihu_context': CONTEXT}, headers={'authorization': 'Bearer SYNTHETIC-OWNER'})
         assert response.status_code == 202
-        task = client.get('/api/analysis/' + response.json()['id']).json()
+        task = client.get('/api/analysis/' + response.json()['id'], headers={'authorization': 'Bearer SYNTHETIC-OWNER'}).json()
         assert task['status'] == 'complete'
         assert task['request']['zhihu_context']['source_url'].endswith('?utm_source=api')
         assert all(result['counts']['SUPPORT'] <= 1 for result in task['result']['results'])
