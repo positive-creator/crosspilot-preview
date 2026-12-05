@@ -27,3 +27,5 @@
 已查看 `backend/data/kanshan-ui/desktop-home.png`、`mobile-home.png`、`desktop-login.png`、`mobile-login.png`，与当前代码核对桌面分栏、手机堆叠、登录品牌及模拟标识。独立视觉评审结论为 pass；旧品牌设计文档已在本轮同步更新。本文不将本地截图或视觉评审等同于部署后的线上功能验收。
 
 规范保存在 `PRODUCT.md`、`DESIGN.md` 和既有 `.impeccable/design.json`；没有修改用户 briefs 或其他 sidecar。实现入口为 `app/pages/index.vue`、`app/pages/login.vue`、`app/app.vue`、`app/components/BrandMark.vue` 与 `app/assets/css/kanshan.css`。
+
+2026-12-06 上线验收：代码提交 `d01c313`，Render 部署 `dep-dca3gm29lscs73a5l2dg` 已为 live。类型检查、正式构建与16项双端浏览器回归通过；最终评审判定手机导航及文档同步均 resolved，其余 pass，无遗留项。线上首页新标题及134 KB主图正常，1440和390宽度无横向溢出；公开测试账号登录、刷新保持、退出通过，浏览器运行错误为空。健康检查确认 `qwen4-max` 已配置且授权，原真实 AI 快照可用。本轮未新增模型或知乎检索调用，未消耗共享试用分析额度。

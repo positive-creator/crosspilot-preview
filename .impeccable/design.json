@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-26T01:13:53.911572+00:00",
-  "title": "Design System: CrossPilot 2.0",
+  "generatedAt": "2026-12-06T00:00:00+08:00",
+  "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -52,17 +52,7 @@
       "muted": {
         "role": "neutral",
         "displayName": "中性辅助灰",
-        "canonical": "#66717f",
-        "tonalRamp": [
-          "oklch(15% 0.0256 254.50)",
-          "oklch(27% 0.0256 254.50)",
-          "oklch(38% 0.0256 254.50)",
-          "oklch(50% 0.0256 254.50)",
-          "oklch(61% 0.0256 254.50)",
-          "oklch(73% 0.0256 254.50)",
-          "oklch(84% 0.0256 254.50)",
-          "oklch(95% 0.0256 254.50)"
-        ]
+        "canonical": "#586674"
       },
       "secondary-text": {
         "role": "neutral",
@@ -82,17 +72,7 @@
       "canvas": {
         "role": "neutral",
         "displayName": "浅灰画布",
-        "canonical": "#f7f8fa",
-        "tonalRamp": [
-          "oklch(15% 0.0029 264.54)",
-          "oklch(27% 0.0029 264.54)",
-          "oklch(38% 0.0029 264.54)",
-          "oklch(50% 0.0029 264.54)",
-          "oklch(61% 0.0029 264.54)",
-          "oklch(73% 0.0029 264.54)",
-          "oklch(84% 0.0029 264.54)",
-          "oklch(95% 0.0029 264.54)"
-        ]
+        "canonical": "#f4f6f7"
       },
       "paper": {
         "role": "neutral",
@@ -243,12 +223,47 @@
           "oklch(84% 0.0152 17.42)",
           "oklch(95% 0.0152 17.42)"
         ]
+      },
+      "silver-blue-hover": {
+        "canonical": "#c4dcf7",
+        "displayName": "银蓝悬停",
+        "role": "secondary"
+      },
+      "voyage-ink": {
+        "canonical": "#09213b",
+        "displayName": "品牌按钮深蓝文字",
+        "role": "secondary"
+      },
+      "voyage-navy": {
+        "canonical": "#0b2035",
+        "displayName": "山海深蓝",
+        "role": "secondary"
+      },
+      "login-card": {
+        "canonical": "#0c253b",
+        "displayName": "登录卡片深蓝",
+        "role": "secondary"
+      },
+      "navigation-navy": {
+        "canonical": "#071827",
+        "displayName": "导航深蓝",
+        "role": "secondary"
+      },
+      "silver-blue": {
+        "canonical": "#a9c9ef",
+        "displayName": "银蓝",
+        "role": "secondary"
+      },
+      "login-navy": {
+        "canonical": "#081c2d",
+        "displayName": "登录深蓝",
+        "role": "secondary"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "首页展示",
-        "purpose": "居中主张；手机32px。"
+        "purpose": "首页左文右图主张；手机40px，近白色文字。"
       },
       "headline": {
         "displayName": "业务页标题",
@@ -289,6 +304,11 @@
         "name": "mode-selected",
         "value": "0 1px 3px #20322912",
         "purpose": "模式切换选中项。"
+      },
+      {
+        "value": "0 24px 54px #020f1b70",
+        "name": "voyage-window",
+        "purpose": "首页山海图像窗口。"
       }
     ],
     "motion": [
@@ -352,7 +372,7 @@
       "kind": "nav",
       "description": "深灰激活文字与底部青绿细线，替代固定全局侧栏。",
       "html": "<nav class=\"ds-nav\"><a href=\"#\">产品概览</a><a href=\"#\" class=\"ds-active\" aria-current=\"page\">卖点验证工作台</a><a href=\"#\">历史验证项目</a></nav>",
-      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:74px;background:#fff;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#727b87;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:var(--ink,#202731)}.ds-nav .ds-active{color:var(--ink,#202731);font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:var(--teal,#087f75)}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
+      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:68px;background:#fff;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#727b87;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:var(--ink,#202731)}.ds-nav .ds-active{color:var(--ink,#202731);font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:var(--teal,#087f75)}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
     },
     {
       "name": "证据状态",
@@ -397,12 +417,21 @@
       "description": "摘要保留有效样本量，展开查看去重、门禁、区间及样本限制。",
       "html": "<details class=\"ds-decision\"><summary>查看判定依据 · 去重后 0 条有明确立场的样本</summary><p>原始记录 2 条 · 合并近重复 0 条 · 保留 2 簇</p><p>有明确立场的样本低于30条门禁，当前证据不足。</p><p>区间仅描述本批非随机样本，不能证明目标市场整体偏好。</p></details>",
       "css": ".ds-decision{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#202731);padding:14px 16px;background:#f3f6f5;border-radius:8px;font-size:13px;line-height:1.65}.ds-decision summary{cursor:pointer;font-weight:600}.ds-decision summary:hover{color:var(--teal,#087f75)}.ds-decision summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-decision p{margin:12px 0 0}"
+    },
+    {
+      "kind": "button",
+      "html": "<button class=\"ds-voyage\">登录并开始验证</button>",
+      "refersTo": "button-voyage",
+      "name": "山海入口按钮",
+      "description": "深蓝品牌入口的银蓝主操作；研究区仍使用青绿。",
+      "css": ".ds-voyage{background:#a9c9ef;color:#09213b;border:1px solid transparent;border-radius:7px;padding:11px 18px;font:650 13px/1.5 sans-serif;cursor:pointer}.ds-voyage:hover{background:#c4dcf7}.ds-voyage:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-voyage:disabled{opacity:.48;cursor:not-allowed}"
     }
   ],
   "narrative": {
     "northStar": "判断与证据相邻",
-    "overview": "CrossPilot 以中性浅灰画布、白色研究表面和深灰文字承载高密度内容。青绿色集中在主要操作、选中状态和证据关联处；色彩帮助定位，完整文字与来源承担判断依据。\n\n水平全局导航释放中央研究区域。企业假设、证据画布、验证计划形成稳定的操作关系；首页用可切换假设的交互预览展示同一机制。用户批准的参考提供研究组织、引用关联、实验计划和电商场景的方向，实际视觉保持克制与统一。",
+    "overview": "看山出海以深蓝与银蓝建立首页和登录的品牌入口，山浪标识与原创山海图表达从中国观点走向海外验证。研究工作台仍以中性浅灰画布、白色研究表面和深灰文字承载高密度内容；青绿色集中在主要操作、选中状态和证据关联处。色彩帮助定位，完整文字与来源承担判断依据。\n\n水平全局导航释放中央研究区域。企业假设、证据画布、验证计划形成稳定的操作关系；首页用可切换假设的交互预览展示同一机制。用户批准的参考提供研究组织、引用关联、实验计划和电商场景的方向，实际视觉保持克制与统一。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
     "keyCharacteristics": [
+      "首页和登录以深蓝、银蓝、山浪标识建立品牌，研究区保持浅色阅读。",
       "中性灰白表面与深灰正文，青绿色只作精确强调。",
       "水平全局导航、中央证据画布、右侧验证计划。",
       "发现可以定位到引用，原文和来源信息可继续展开。",
