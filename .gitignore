@@ -14,3 +14,7 @@ backend/app/browser_analysis_snapshot.json
 .env.*
 !.env.example
 !backend/.env.example
+/.qa_shot.png
+/dbg_tmp.py
+/image-*.webp
+/deliverables/

@@ -49,6 +49,20 @@ def test_blocked_or_empty_collection_never_erases_positive_review_cache(settings
     assert saved_reviews(store, saved.product.asin, 'US').reviews == saved.reviews
 
 
+def test_saved_sister_reviews_retain_actual_scope(settings, request_data):
+    app = create_app(settings, ForbiddenProvider(), SyntheticModel())
+    with TestClient(app) as client:
+        client.post('/api/analysis/import', json=payload(request_data))
+    store = app.state.store
+    saved = saved_reviews(store, request_data['asin_or_url'], 'US')
+    saved.reviews[0].review_domain = 'www.amazon.ca'
+    store.save_collection(saved.product, saved.reviews, saved.stats)
+    reused = saved_reviews(store, saved.product.asin, 'US')
+    assert reused.stats.review_access == 'cached'
+    assert reused.stats.review_source_domain == 'www.amazon.ca'
+    assert reused.reviews[0].review_domain == 'www.amazon.ca'
+
+
 def test_cache_rejects_stale_wrong_product_or_missing_provenance(settings, request_data):
     app = create_app(settings, ForbiddenProvider(), SyntheticModel())
     with TestClient(app) as client:

@@ -24,6 +24,16 @@ def test_a_explicit_support_and_sample_limit(request_data):
     assert any("所在地或国籍" in gap for gap in result.gaps)
 
 
+def test_sister_storefront_never_claims_target_market_support(request_data):
+    req, reviews, out = prepare(request_data, [TEXTS[0]])
+    reviews[0].review_domain = 'www.amazon.ca'
+    result = EvidenceAnalyzer().analyze(req.hypotheses, reviews, out, marketplace='US')[0]
+    assert result.status == 'INSUFFICIENT'
+    assert result.decision.gate_status == 'review_storefront_mismatch'
+    assert result.counts['SUPPORT'] == 1
+    assert any('其他站点' in gap for gap in result.gaps)
+
+
 def test_b_explicit_opposition_is_retained(request_data):
     req, reviews, out = prepare(request_data, [TEXTS[1]])
     result = EvidenceAnalyzer().analyze(req.hypotheses,reviews,out)[0]

@@ -22,6 +22,23 @@ class Marketplace(StrEnum):
 
 DOMAINS = {Marketplace.US: "www.amazon.com", Marketplace.DE: "www.amazon.de"}
 
+# Amazon gates /product-reviews and the on-page review medley behind a sign-in for
+# anonymous clients on some storefronts (observed on amazon.com: the Reviews dataset
+# returns error_code=blocked with 'Sign in to see customer reviews.'). The same ASIN
+# is often listed on sister storefronts that still serve review text anonymously.
+# Reading a public page on another storefront is a different request scope, not a
+# login bypass: no credentials, cookies or sessions are used anywhere in this path.
+REVIEW_FALLBACK_DOMAINS: dict[Marketplace, tuple[str, ...]] = {
+    Marketplace.US: ("www.amazon.ca", "www.amazon.com.au", "www.amazon.in"),
+    Marketplace.DE: ("www.amazon.co.uk", "www.amazon.nl", "www.amazon.se"),
+}
+
+# Every storefront whose review text may legitimately enter the pipeline, so the
+# normalizer can tell 'wrong product' apart from 'same product, sister storefront'.
+REVIEW_DOMAINS: dict[Marketplace, tuple[str, ...]] = {
+    site: (domain, *REVIEW_FALLBACK_DOMAINS.get(site, ())) for site, domain in DOMAINS.items()
+}
+
 
 def parse_product(value: str, marketplace: Marketplace) -> str:
     value = value.strip()
@@ -186,12 +203,18 @@ class Review(DTO):
     source_url: str | None = None
     retrieved_at: str
     source: Literal["brightdata_amazon", "amazon_browser_import"] = "brightdata_amazon"
+    # Storefront the review text was actually read from. Equals `marketplace` for a
+    # direct read; differs when the review came from a sister storefront because the
+    # requested storefront gated reviews behind a sign-in. Never inferred.
+    review_domain: str | None = None
     record_locator: str
     missing_fields: list[str] = []
 
 
 class CollectionStats(DTO):
-    review_access: Literal['available', 'login_required', 'blocked', 'empty', 'cached'] | None = None
+    review_access: Literal['available', 'login_required', 'blocked', 'empty', 'cached', 'sister_marketplace'] | None = None
+    # Storefront that actually served the reviews, when it is not the requested one.
+    review_source_domain: str | None = None
     warnings: list[str] = []
     returned: int = 0
     usable: int = 0

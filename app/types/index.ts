@@ -45,6 +45,7 @@ export interface Evidence {
   judgment: 'support' | 'oppose' | 'neutral' | 'irrelevant'
   simulated: boolean
   marketplace?: 'US' | 'DE'
+  reviewDomain?: string | null
   rating?: number | null
   verifiedPurchase?: boolean | null
   helpfulVotes?: number | null
@@ -91,7 +92,16 @@ export interface Project {
   taskId?: string
   applicability?: string
   collection?: {
-    review_access?: 'available' | 'login_required' | 'blocked' | 'empty' | 'cached' | null
+    review_access?:
+      | 'available'
+      | 'login_required'
+      | 'blocked'
+      | 'empty'
+      | 'cached'
+      | 'sister_marketplace'
+      | null
+    /** Storefront that actually served the reviews when the requested one was gated. */
+    review_source_domain?: string | null
     returned: number
     usable: number
     duplicates: number

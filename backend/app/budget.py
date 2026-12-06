@@ -72,6 +72,15 @@ class BudgetLedger:
         spent = row[0] if row else 0
         return {"month": month, "reserved_or_delivered_credits": spent, "remaining_local_budget": max(0, self.monthly_limit - spent), "monthly_limit": self.monthly_limit, "remote_delivered_records": snapshots, "note": "本地预算是保守上限；实际 Credits 以 Bright Data 账单为准。"}
 
+    def remaining(self, records):
+        """Read-only check that `records` more credits would still fit this month.
+
+        Used before an optional extra attempt (such as a sister-storefront review
+        read) so the caller can stop instead of triggering a reserve() that raises.
+        This reserves nothing and never changes the ledger.
+        """
+        return self.summary()["remaining_local_budget"] >= records
+
     def cached_request(self, key, ttl):
         import json
         self._initialize()

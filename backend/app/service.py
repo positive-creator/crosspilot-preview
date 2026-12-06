@@ -1,7 +1,7 @@
 import asyncio
 from uuid import uuid4
 from .errors import PipelineError
-from .models import AnalysisResponse, EvidenceRecord, Task, utcnow
+from .models import AnalysisResponse, DOMAINS, EvidenceRecord, Task, utcnow
 from .normalizer import AmazonDataNormalizer
 from .engine import EvidenceAnalyzer, EvidenceExtractor
 
@@ -75,10 +75,15 @@ class AnalysisService:
                 from .provider import review_access_issue
                 issue = review_access_issue(collection.reviews)
                 blocked = bool(issue)
-                stats.review_access = 'cached' if cached is not None else issue or ('available' if reviews else 'empty')
+                stats.review_access = 'cached' if cached is not None else issue or stats.review_access or ('available' if reviews else 'empty')
                 if blocked:
                     source_note = ("评论采集受限：Amazon 要求登录后查看评论。" if issue == 'login_required' else "评论采集受限：Amazon 阻止了本次远端评论访问。") + "本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。请保留商品与假设，改用已登录浏览器的评论导入；网站服务器不会接收你的 Amazon 密码或登录会话。"
                     stats.warnings.append(source_note)
+                elif stats.review_source_domain:
+                    stats.warnings.append(
+                        f"本批评论来自同一 ASIN 在 {stats.review_source_domain} 的公开页面（{stats.usable} 条），请求站点为 {DOMAINS[req.marketplace]}。"
+                        "这些是真实消费者评论，但站点与评论者所在地不同，不能直接等同于目标站点的评论分布；来源链接已保留，样本量不代表市场整体。"
+                    )
                 self.store.save_collection(product, reviews, stats)
                 if collection.reviews and stats.usable == 0 and not blocked:
                     raise PipelineError("NO_USABLE_REVIEWS", "数据源返回的记录均为空、错误或与商品及采集站点不符。清洗统计已保存。")

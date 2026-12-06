@@ -37,6 +37,7 @@ def saved_reviews(store, asin, marketplace, limit=2):
                 missing[field] = missing.get(field, 0) + 1
         stats = CollectionStats(returned=len(reviews), usable=len(reviews), cache_hits=1,
             review_access='cached', missing_fields=missing,
+            review_source_domain=', '.join(sorted({r.review_domain for r in reviews if r.review_domain})) or None,
             warnings=[f'使用已保存的真实评论；原始采集时间 {retrieved_at}。本次未重新采集最新评论，原始来源与缺失信息保留。'])
         return SavedReviews(product, reviews, stats, retrieved_at)
     except (ValueError, TypeError, KeyError):

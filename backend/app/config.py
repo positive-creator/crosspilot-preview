@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     monthly_credit_budget: int = Field(default=5, ge=0, le=50)
     provider_poll_seconds: float = 3
     provider_timeout_seconds: float = 240
+    # Review jobs that only resolve to a sign-in wall can take ~9 minutes upstream
+    # while still returning zero records. Waiting the full timeout makes the user
+    # stare at 'waiting for reviews' and then fail, so review attempts get their own
+    # shorter deadline and the sister-storefront fallback starts sooner. Product
+    # collection keeps the longer timeout.
+    review_timeout_seconds: float = Field(default=150, gt=0, le=240)
     model_timeout_seconds: float = 90
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 

@@ -825,6 +825,9 @@
   margin-bottom: 24px;
   border-bottom: 1px solid var(--line);
 }
+.flow-context > .flow-context-toggle {
+  display: none;
+}
 .judge-quick-bar strong {
   font-size: 16px;
   color: var(--ink);
@@ -888,9 +891,44 @@
 }
 @media (max-width: 760px) {
   .judge-quick-bar {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    margin-bottom: 18px;
+  }
+  .judge-quick-bar strong {
+    font-size: 13px;
+  }
+  .judge-quick-bar p {
+    display: none;
+  }
+  .judge-quick-bar a {
+    font-size: 11px;
+  }
+  .flow-context {
+    position: relative;
+  }
+  .flow-context > h2 {
+    padding-right: 96px;
+  }
+  .flow-context > .flow-context-toggle {
+    display: inline-flex;
+    position: absolute;
+    right: 16px;
+    top: 8px;
+    min-height: 44px;
+    margin: 0;
+    align-items: center;
+  }
+  .flow-context.context-collapsible:not(.context-expanded)
+    > :not(h2):not(.flow-context-toggle):not(.flow-current-question):not(.flow-market) {
+    display: none;
+  }
+  .flow-context.context-collapsible:not(.context-expanded) .flow-current-question {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 

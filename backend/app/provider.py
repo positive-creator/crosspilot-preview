@@ -7,7 +7,7 @@ from typing import Callable
 import httpx
 from .config import Settings
 from .errors import PipelineError
-from .models import DOMAINS, Marketplace, utcnow
+from .models import DOMAINS, Marketplace, REVIEW_FALLBACK_DOMAINS, utcnow
 from .budget import BudgetLedger
 
 PRODUCTS_US = "gd_l7q7dkf244hwjntr0"
@@ -59,10 +59,53 @@ class AmazonDataProvider:
             if not products or not any(isinstance(p, dict) and str(p.get("asin", "")).upper() == asin and not p.get("error") for p in products):
                 raise PipelineError("PRODUCT_NOT_FOUND", "数据源未返回匹配的商品；未继续触发评论采集。", 404)
             stage(f"采集评论（请求上限 {limit} 条，优先缓存）")
-            reviews, review_id = await self._run(client, REVIEWS, {"url": url, "max_reviews": limit}, "reviews", stage, raw, limit_per_input=limit)
+            # A sign-in wall can also surface as a job that never reaches 'ready'.
+            # Treat a review timeout as 'no reviews from this storefront' so the
+            # fallback below still runs, instead of stranding the user on an error.
+            reviews, review_id, timed_out = [], None, False
+            try:
+                reviews, review_id = await self._run(client, REVIEWS, {"url": url, "max_reviews": limit}, "reviews", stage, raw, limit_per_input=limit, timeout=self.settings.review_timeout_seconds)
+            except PipelineError as error:
+                if error.code != "PROVIDER_JOB_TIMEOUT":
+                    raise
+                timed_out = True
+                stage("该站点评论任务未完成，改读其他站点的公开评论")
             if len(reviews) > limit:
                 raise PipelineError("REVIEW_LIMIT_EXCEEDED", "数据源未遵守评论上限；已停止，请核对账单。")
-            result = RawCollection(products, reviews, min(self.budget.snapshot_time(product_id), self.budget.snapshot_time(review_id)), [product_id, review_id])
+            snapshots = [product_id] + ([review_id] if review_id else [])
+            # Amazon gates review text behind a sign-in on some storefronts. Read the
+            # same ASIN on an allowed sister storefront that still serves reviews
+            # anonymously. This is a different public page, not a login bypass: no
+            # credentials, cookies or sessions are involved. Each attempt is a
+            # separate billed job, so stop at the first storefront that returns text.
+            if review_access_issue(reviews) or timed_out:
+                for domain in REVIEW_FALLBACK_DOMAINS.get(marketplace, ()):
+                    if not self.budget.remaining(limit):
+                        stage("评论受限且本月采集预算不足，停止尝试其他站点")
+                        break
+                    stage(f"{DOMAINS[marketplace]} 评论需登录，改读同一商品在 {domain} 的公开评论")
+                    try:
+                        rows, snapshot_id = await self._run(
+                            client, REVIEWS, {"url": f"https://{domain}/dp/{asin}", "max_reviews": limit},
+                            "reviews", stage, raw, limit_per_input=limit,
+                            timeout=self.settings.review_timeout_seconds)
+                    except PipelineError as error:
+                        if error.code != "PROVIDER_JOB_TIMEOUT":
+                            raise
+                        stage(f"{domain} 评论任务也未完成，继续尝试下一个站点")
+                        continue
+                    snapshots.append(snapshot_id)
+                    if len(rows) > limit:
+                        raise PipelineError("REVIEW_LIMIT_EXCEEDED", "数据源未遵守评论上限；已停止，请核对账单。")
+                    if rows and not review_access_issue(rows):
+                        # Keep collection scope even when Amazon returns a cross-site permalink.
+                        reviews = [{**row, '_collection_domain': domain} if isinstance(row, dict) else row for row in rows]
+                        review_id = snapshot_id
+                        break
+            if not reviews and timed_out:
+                raise PipelineError("PROVIDER_JOB_TIMEOUT", "评论采集未在时限内完成；快照已保存，远端任务可能仍在运行，请先核对，勿重复提交。")
+            review_time = self.budget.snapshot_time(review_id) if review_id else self.budget.snapshot_time(product_id)
+            result = RawCollection(products, reviews, min(self.budget.snapshot_time(product_id), review_time), snapshots)
             if review_access_issue(reviews):
                 from dataclasses import asdict
                 self.budget.save_review_block(scope, asdict(result))
@@ -104,7 +147,7 @@ class AmazonDataProvider:
         except (ValueError, TypeError):
             raise PipelineError("PROVIDER_INVALID_RESPONSE", "数据源未返回有效 JSON。") from None
 
-    async def _run(self, client, dataset, item, kind, stage, raw, limit_per_input=None):
+    async def _run(self, client, dataset, item, kind, stage, raw, limit_per_input=None, timeout=None):
         # Bare array is the Amazon collect_by_url documented wire format.
         # The cap remains server-side in query parameters, never a local slice.
         body = [item]
@@ -135,7 +178,7 @@ class AmazonDataProvider:
         self.budget.attach_snapshot(key, snapshot)
         # Save the remote ID before polling, including when polling later fails.
         raw(f"{kind}_trigger", snapshot, {"dataset_id": dataset, "input": [item], "snapshot_id": snapshot})
-        deadline = time.monotonic() + self.settings.provider_timeout_seconds
+        deadline = time.monotonic() + (timeout or self.settings.provider_timeout_seconds)
         while time.monotonic() < deadline:
             progress = await self._json(client, "GET", f"/datasets/v3/progress/{snapshot}")
             status = progress.get("status") if isinstance(progress, dict) else None

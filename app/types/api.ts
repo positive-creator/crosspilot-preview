@@ -27,6 +27,7 @@ export interface ReviewImportPayload {
   reviews: ImportedReview[]
 }
 export interface ApiReview {
+  review_domain?: string | null
   source?: 'brightdata_amazon' | 'amazon_browser_import'
   evidence_id: string
   review_id: string | null

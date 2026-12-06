@@ -82,7 +82,7 @@ watch(
     </div>
     <p v-if="!evidence.simulated" class="evidence-sample">
       采集站点：{{
-        evidence.marketplace === 'US' ? '美国站（US）' : '德国站（DE）'
+        evidence.reviewDomain || (evidence.marketplace === 'US' ? '美国站（US）' : '德国站（DE）')
       }}。评论者所在地与国籍未验证。
     </p>
     <p class="evidence-sample">样本范围：{{ evidence.sample }}</p>

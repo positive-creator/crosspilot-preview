@@ -97,11 +97,20 @@ const applicability = computed(
 const needsReviewRecovery = computed(
   () => mode.value === 'live' && results.value.length > 0 && collectionSummary.value?.usable === 0,
 )
+// Amazon gates review text behind a sign-in on some storefronts. When the same ASIN
+// was read on a sister storefront instead, say so plainly rather than implying a
+// direct read of the requested marketplace.
+const sisterStorefrontNote = computed(() => {
+  const domain = collectionSummary.value?.review_source_domain
+  if (!domain || !collectionSummary.value?.usable) return ''
+  return `本批评论来自 ${domain}，仅作探索线索，不作为目标站点的偏好结论。`
+})
+const contextExpanded = ref(false)
 const amazonReviewsUrl = computed(() => {
   const asin =
     realData.value?.product.asin || archivedProject.value?.sourceAsin || amazonInput.value.trim()
   return /^[A-Z0-9]{10}$/.test(asin)
-    ? `https://${marketplace.value === 'DE' ? 'www.amazon.de' : 'www.amazon.com'}/product-reviews/${asin}`
+    ? `https://${collectionSummary.value?.review_source_domain?.split(', ')[0] || (marketplace.value === 'DE' ? 'www.amazon.de' : 'www.amazon.com')}/product-reviews/${asin}`
     : ''
 })
 async function recoverReviews() {
@@ -876,8 +885,22 @@ onMounted(async () => {
       />
     </section>
     <div v-else class="flow-study">
-      <aside class="flow-context">
+      <aside
+        class="flow-context"
+        :class="{
+          'context-expanded': contextExpanded,
+          'context-collapsible': flowStep !== 3 || judgeMode,
+        }"
+      >
         <h2>{{ flowStep === 2 ? `已选观点 · ${zhihuContexts.length}` : '这次研究' }}</h2>
+        <button
+          v-if="flowStep !== 3 || judgeMode"
+          class="flow-context-toggle text-button"
+          :aria-expanded="contextExpanded"
+          @click="contextExpanded = !contextExpanded"
+        >
+          {{ contextExpanded ? '收起详情' : '来源与详情' }}
+        </button>
         <template v-if="flowStep !== 2">
           <p class="flow-current-question">{{ conciseFocus }}</p>
           <span class="flow-market">{{ product.market || '待确认目标市场' }}</span>
@@ -1276,6 +1299,12 @@ onMounted(async () => {
                 </p>
                 <button class="text-button" @click="recoverReviews">保留商品，补充评论</button>
               </div>
+              <p v-else-if="sisterStorefrontNote" class="help-text evidence-source-note">
+                {{ sisterStorefrontNote }}
+                <a v-if="amazonReviewsUrl" :href="amazonReviewsUrl" target="_blank" rel="noopener"
+                  >打开原评论页 ↗</a
+                >
+              </p>
               <div class="finding-summary">
                 <div class="finding-label">
                   <Sparkles :size="15" /><span>{{

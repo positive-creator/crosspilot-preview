@@ -206,6 +206,10 @@ class EvidenceAnalyzer:
             if mismatch:
                 decision.state, decision.gate_status = "insufficient", "market_mismatch"
                 decision.power_note = "采集站点与目标市场不一致：保留本批样本供探索，不用于目标市场偏好结论。"
+            sister_scope = any(review.review_domain for review in reviews)
+            if sister_scope:
+                decision.state, decision.gate_status = "insufficient", "review_storefront_mismatch"
+                decision.power_note = "本批包含其他站点的评论，仅作探索线索，不用于目标站点偏好结论。"
             status = {"supported": "LIMITED_SUPPORT", "refuted": "REFUTED", "conflicting": "CONFLICT", "insufficient": "INSUFFICIENT"}[decision.state]
             summary = (
                 f"本批次 {len(evidence)} 条有效评论经 AI 判断：支持 {support} 条、反对 {oppose} 条、"
@@ -222,7 +226,7 @@ class EvidenceAnalyzer:
             else:
                 summary += "当前支持证据不足。"
             gaps = list(finding.gaps)
-            if mismatch:
+            if mismatch or sister_scope:
                 gaps.insert(0, decision.power_note)
             elif decision.gate_status != "pass":
                 gaps.insert(0, f"去重后有明确支持/反对立场的样本为 {decision.n_polarized} 条，未达到 30 条门禁；保留原文供探索，不形成支持或反对结论。")

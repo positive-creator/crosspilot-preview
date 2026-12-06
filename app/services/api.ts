@@ -218,6 +218,7 @@ export function adaptResults(data: ApiResult): AnalysisResult[] {
       )[j.stance],
       simulated: false,
       marketplace: v.marketplace,
+      reviewDomain: v.review_domain,
       rating: v.rating,
       verifiedPurchase: v.verified_purchase,
       helpfulVotes: v.helpful_votes,
