@@ -64,18 +64,7 @@ test('login-blocked task continues through local saved-page review import', asyn
     }),
   )
   await page.goto('/workspace?task=00000000-0000-4000-8000-000000000010')
-  await expect(
-    page.getByRole('heading', { name: '商品资料已保留，补上评论就能继续' }),
-  ).toBeVisible()
-  await expect(page.getByRole('link', { name: '打开原评论页' })).toHaveAttribute(
-    'href',
-    `https://www.amazon.com/product-reviews/${asin}`,
-  )
-  await page.screenshot({
-    path: `backend/data/recovery-ui/${info.project.name}-recovery.png`,
-    fullPage: true,
-  })
-  await page.getByRole('button', { name: '保留商品，改用浏览器评论' }).click()
+  await page.getByRole('button', { name: '补充评论', exact: true }).click()
   await expect(page.getByLabel('商品名称 *', { exact: true })).toHaveValue('合成测试商品')
   await page.getByText('从已登录浏览器保存的页面读取评论', { exact: true }).click()
   const html = `<html><head><link rel="canonical" href="https://www.amazon.com/product-reviews/${asin}"></head><body><a data-hook="product-link" href="/dp/${asin}">合成商品</a><script>window.SHOULD_NOT_EXECUTE=true</script>${[1, 2, 3].map((i) => `<div data-hook="review" id="RTEST00${i}"><span data-hook="review-body">SYNTHETIC ORIGINAL ${i}${i === 1 ? '<br>SECOND LINE' : ''}</span></div>`).join('')}</body></html>`
@@ -100,10 +89,8 @@ test('login-blocked task continues through local saved-page review import', asyn
   expect(errors).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   access = 'empty'
-  await page.reload()
-  await expect(page.locator('.review-recovery')).toContainText('本次未取得可用评论。')
-  await expect(page.locator('.review-recovery')).not.toContainText('要求登录')
-  await expect(page.locator('.review-recovery')).not.toContainText('阻止了')
+  await page.goto('/workspace?task=00000000-0000-4000-8000-000000000010')
+  await expect(page.locator('.finding-summary')).toContainText('评论尚未就绪')
   await page.screenshot({
     path: `backend/data/recovery-ui/${info.project.name}-empty.png`,
     fullPage: true,
@@ -117,11 +104,10 @@ test('local parser rejects saved login page and wrong ASIN without uploading HTM
     route.fulfill({ json: { status: 'ok', max_reviews: 2 } }),
   )
   await page.goto('/workspace')
-  if (await page.getByRole('tab', { name: '产品与假设' }).isVisible())
-    await page.getByRole('tab', { name: '产品与假设' }).click()
-  await page.getByLabel('ASIN 或商品链接 *', { exact: true }).fill('B07PVFB73Y')
-  if (await page.getByRole('tab', { name: '评论与证据' }).isVisible())
-    await page.getByRole('tab', { name: '评论与证据' }).click()
+  await page.getByRole('button', { name: '已有想法，直接验证' }).click()
+  await page.getByLabel('你想验证什么？').fill('SYNTHETIC question')
+  await page.getByRole('button', { name: '确认问题，找证据' }).click()
+  await page.getByLabel('商品链接或 ASIN *', { exact: true }).fill('B07PVFB73Y')
   await page.getByText('从已登录浏览器保存的页面读取评论', { exact: true }).click()
   const upload = page.getByLabel('选择已保存的 Amazon 评论页面')
   await upload.setInputFiles({

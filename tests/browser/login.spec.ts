@@ -14,7 +14,7 @@ test('opening the site requires login, test session persists and logout closes a
   await page.getByRole('button', { name: '一键填入', exact: true }).click()
   await page.getByRole('button', { name: '登录并开始验证', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('link', { name: '新建卖点研究' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '开始观点验证' })).toBeVisible()
   await page.reload()
   await expect(page.getByText('测试空间', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '退出', exact: true }).click()

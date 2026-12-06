@@ -108,7 +108,7 @@ def create_app(settings=None, provider=None, model=None):
     async def validation_error(request, error):
         if request.url.path.startswith('/api/session'):
             return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_LOGIN_INPUT', 'message': '请填写用户名和密码。'}})
-        return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、3–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
+        return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、1–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
 
     @app.get("/api/health")
     def health():

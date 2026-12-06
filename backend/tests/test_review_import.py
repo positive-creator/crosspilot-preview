@@ -54,3 +54,15 @@ def test_invalid_import_rejected_before_model(settings, request_data, change):
     if change == 'over_limit': data['max_reviews'] = 1
     with TestClient(create_app(settings, ForbiddenProvider(), SyntheticModel())) as client:
         assert client.post('/api/analysis/import', json=data).status_code == 422
+
+
+@pytest.mark.parametrize('count', [1, 2])
+def test_import_supports_one_or_two_questions(settings, request_data, count):
+    body = payload(request_data)
+    body['hypotheses'] = body['hypotheses'][:count]
+    with TestClient(create_app(settings, ForbiddenProvider(), SyntheticModel())) as client:
+        response = client.post('/api/analysis/import', json=body)
+        assert response.status_code == 202
+        task = client.get('/api/analysis/' + response.json()['id']).json()
+        assert task['status'] == 'complete'
+        assert len(task['result']['results']) == count

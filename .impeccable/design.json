@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T18:00:00+08:00",
+  "generatedAt": "2026-12-06T23:00:00+08:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
@@ -335,8 +335,8 @@
     {
       "name": "水平全局导航",
       "kind": "nav",
-      "description": "深灰激活文字与底部青绿细线，替代固定全局侧栏。",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\">研究总览</a><a href=\"#\" class=\"ds-active\" aria-current=\"page\">卖点验证工作台</a><a href=\"#\">历史验证项目</a></nav>",
+      "description": "研究工作台、我的研究、资料库三项主导航。",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" aria-current=\"page\" href=\"/workspace\">研究工作台</a><a href=\"/projects\">我的研究</a><a href=\"/research\">资料库</a></nav>",
       "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:72px;background:#071827;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#b5c6d7;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:#e5edf8}.ds-nav .ds-active{color:#e5edf8;font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:#98bce8}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
     },
     {
@@ -390,15 +390,22 @@
       "name": "真实研究空态",
       "html": "<section class=\"ds-research-empty\"><h3>研究，从一个具体问题开始。</h3><p>创建研究，导入真实评论，完成后就可以继续查看。</p><a href=\"/workspace\">创建第一份研究</a></section>",
       "description": "无实际项目时显示创建入口，不填充示例数据。"
+    },
+    {
+      "name": "四步研究导航",
+      "kind": "nav",
+      "description": "一个项目内推进四步；当前阶段使用aria-current=step。",
+      "css": ".ds-flow{display:flex;gap:26px;border-bottom:1px solid #30445c;background:#081424;color:#adbed2;font:13px/1.65 sans-serif}.ds-flow button{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:0 0 15px;cursor:pointer}.ds-flow button[aria-current=step]{color:#edf5ff;border-bottom-color:#accdf0}.ds-flow button:hover{color:#edf5ff}.ds-flow button:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}@media(max-width:760px){.ds-flow{gap:8px;justify-content:space-between;font-size:11px}}",
+      "html": "<nav class=\"ds-flow\" aria-label=\"研究进度\"><button>1 找观点</button><button aria-current=\"step\">2 确认问题</button><button>3 对照证据</button><button>4 形成讨论</button></nav>"
     }
   ],
   "narrative": {
     "northStar": "判断与证据相邻",
-    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。全部路由统一深蓝画布与面板、银蓝操作，包含知乎、参考资料、登录及紧凑入口。完整原文、来源与样本边界承担判断依据。\n\n登录后研究总览只呈现实际项目、空态与真实服务状态。工作台左侧研究设置，右侧评论导入与证据判断，结果后展示验证计划；运行时模拟内容与示例入口已移除，首次打开不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
+    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。全部路由统一深蓝画布与面板、银蓝操作，包含知乎、参考资料、登录及紧凑入口。完整原文、来源与样本边界承担判断依据。\n\n工作台以一个研究项目完成“找观点 → 确认问题 → 对照证据 → 形成讨论”。默认一个问题，原观点与当前任务相邻，更多设置逐步展开；运行时模拟内容与示例入口已移除，打开与恢复不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
     "keyCharacteristics": [
       "全站采用深蓝画布、分层面板与银蓝操作，来源阅读不设浅色例外。",
       "真实项目与空态明确，不以示例填充缺失数据。",
-      "水平导航、左侧设置、右侧证据与其下方验证计划。",
+      "三项主导航、四步单项目流程，证据、计划与讨论在结果页签切换。",
       "发现可以定位到引用，原文和来源信息可继续展开。",
       "支持、反对占优、冲突、不足均为明确的研究状态。"
     ],

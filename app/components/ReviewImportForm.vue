@@ -119,8 +119,8 @@ function backToEdit() {
 
 <template>
   <section class="review-import" aria-label="真实评论导入">
-    <h3>粘贴真实评论</h3>
-    <p class="field-hint">本次最多 {{ cap }} 条。只需评论原文和来源链接，预览不会调用 AI。</p>
+    <h3>导入真实评论</h3>
+    <p class="field-hint">本次最多 {{ cap }} 条；先预览，再提交分析。</p>
     <template v-if="!showPreview">
       <details class="review-page-import">
         <summary>从已登录浏览器保存的页面读取评论</summary>
@@ -170,7 +170,7 @@ function backToEdit() {
           :value="review.text"
           rows="5"
           maxlength="10000"
-          placeholder="粘贴消费者实际写下的内容，不要填 AI 改写或译文"
+          placeholder="粘贴消费者原文"
           :aria-invalid="invalid(`reviews.${index}.text`)"
           @input="editReview(index, 'text', ($event.target as HTMLTextAreaElement).value)"
         />
@@ -186,7 +186,7 @@ function backToEdit() {
           :aria-invalid="invalid(`reviews.${index}.sourceUrl`)"
           @input="editReview(index, 'sourceUrl', ($event.target as HTMLInputElement).value)"
         />
-        <p class="field-hint">点击评论标题，复制打开后的链接。商品页和登录页不能作为评论来源。</p>
+        <p class="field-hint">使用评论详情链接。</p>
         <details class="import-optional">
           <summary>补充标题、日期或星级（选填）</summary>
           <label class="field-label" :for="`import-title-${index}`"

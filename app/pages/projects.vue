@@ -10,10 +10,13 @@ import {
   FlaskConical,
 } from 'lucide-vue-next'
 import type { Project } from '~/types'
+import { listResearchDrafts, type ResearchDraft } from '~/services/researchDraft'
 import { readProjects, clearProjects } from '~/services/projects'
 const projects = ref<Project[]>([])
+const drafts = ref<ResearchDraft[]>([])
 const loading = ref(true)
 const error = ref('')
+const draftError = ref('')
 const query = ref('')
 const filtered = computed(() =>
   projects.value.filter((p) =>
@@ -28,6 +31,15 @@ function load() {
   } catch (e) {
     error.value = e instanceof Error ? e.message : '无法读取本地项目，请检查浏览器存储权限。'
   } finally {
+    try {
+      drafts.value = listResearchDrafts().filter(
+        (d) =>
+          (d.step < 4 || !projects.value.some((p) => p.id === d.id)) &&
+          (d.query || d.context || d.hypotheses.some((h) => h.text.trim())),
+      )
+    } catch {
+      draftError.value = '草稿暂时无法读取，已完成的研究仍可查看。'
+    }
     loading.value = false
   }
 }
@@ -57,17 +69,24 @@ onMounted(load)
   <div class="history-page">
     <div class="page-title-row">
       <div>
-        <h1>历史验证项目</h1>
-        <p>保留每一次假设，回看每一步判断。</p>
+        <h1>我的研究</h1>
+        <p>继续草稿，或回看已完成的研究。</p>
       </div>
-      <NuxtLink to="/workspace" class="button primary"><Plus :size="17" />新建验证项目</NuxtLink>
+      <NuxtLink to="/workspace?new=1" class="button primary"><Plus :size="17" />新建研究</NuxtLink>
     </div>
-    <div class="demo-banner">
-      <FlaskConical :size="17" />
-      <p>
-        这里保存当前浏览器的真实分析摘要。原始采集数据保存在后端；更换设备或清除浏览器数据后，本地历史不会保留。
-      </p>
-    </div>
+    <p v-if="draftError" class="flow-muted" role="status">{{ draftError }}</p>
+    <section v-if="drafts.length" class="flow-draft-list">
+      <h2>进行中的研究</h2>
+      <NuxtLink v-for="d in drafts" :key="d.id" :to="{ path: '/workspace', query: { draft: d.id } }"
+        ><div>
+          <strong>{{ d.title }}</strong><span
+            >第 {{ d.step }} 步 ·
+            {{ ['找观点', '确认问题', '对照证据', '形成讨论'][d.step - 1] }}</span
+          >
+        </div>
+        <span>继续 <ArrowUpRight :size="15" /></span
+      ></NuxtLink>
+    </section>
     <div class="history-surface">
       <div class="history-toolbar">
         <h2>
@@ -104,7 +123,7 @@ onMounted(load)
           }}
         </p>
         <button v-if="query" class="button secondary" @click="query = ''">清空搜索</button
-        ><NuxtLink v-else to="/workspace" class="button primary"
+        ><NuxtLink v-else to="/workspace?new=1" class="button primary"
           >开始第一份研究 <ArrowUpRight :size="16"
         /></NuxtLink>
       </div>

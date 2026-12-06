@@ -24,11 +24,9 @@ async function signOut() {
 }
 const menu = ref(false)
 const links = [
-  { to: '/', label: '研究总览' },
-  { to: '/zhihu', label: '知乎观点入口' },
-  { to: '/workspace', label: '卖点验证工作台' },
-  { to: '/research', label: '中文经验与监管资料' },
-  { to: '/projects', label: '历史验证项目' },
+  { to: '/workspace', label: '研究工作台' },
+  { to: '/projects', label: '我的研究' },
+  { to: '/research', label: '资料库' },
 ]
 watch(
   () => route.path,
@@ -96,7 +94,7 @@ watch(
       /></NuxtLink>
     </nav>
     <main :class="loginPage ? 'login-shell' : compact ? 'compact-shell' : 'main-shell'">
-      <NuxtPage />
+      <NuxtPage :page-key="route.fullPath" />
     </main>
     <footer v-if="!compact && !loginPage" class="global-footer">
       <NuxtLink to="/" class="footer-brand"><BrandMark />看山出海</NuxtLink

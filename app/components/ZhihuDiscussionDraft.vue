@@ -4,7 +4,7 @@ import type { ZhihuContext } from '~/types/zhihu'
 import type { Hypothesis, AnalysisResult } from '~/types'
 import { discussionDraft } from '~/services/zhihu'
 const props = defineProps<{
-  context: ZhihuContext
+  context: ZhihuContext | null
   hypotheses: Hypothesis[]
   results: AnalysisResult[]
   product: string
@@ -31,18 +31,17 @@ async function copy() {
 <template>
   <section class="zhihu-draft">
     <div>
-      <h2>带回知乎继续讨论</h2>
+      <h2>把发现带回讨论</h2>
       <button class="button secondary small" @click="copy">
         <Check v-if="copied" :size="15" /><Copy v-else :size="15" />{{
           copied ? '已复制草稿' : '复制讨论草稿'
         }}
       </button>
     </div>
-    <p>基于当前来源和分析结果整理，无额外模型调用。请先核对原文与样本边界，再自行发布。</p>
-    <details>
-      <summary>查看和复制草稿全文</summary>
+    <p>核对内容后复制，自行发布到知乎。</p>
+    <div class="discussion-editor">
       <textarea :value="draft" readonly aria-label="知乎讨论草稿" rows="14" />
-    </details>
+    </div>
     <p v-if="error" class="zhihu-error" role="alert">{{ error }}</p>
   </section>
 </template>

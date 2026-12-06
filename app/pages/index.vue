@@ -27,11 +27,9 @@ onMounted(async () => {
         <h1>看见山外，<br />让好想法走向世界。</h1>
         <p>从知乎的一条观点出发，用海外消费者的原话，检验你的下一个卖点。</p>
         <div class="hero-actions">
-          <NuxtLink to="/workspace" class="button voyage-primary"
-            ><Plus :size="17" />新建卖点研究</NuxtLink
-          ><NuxtLink to="/zhihu" class="button voyage-secondary"
-            >从知乎观点开始 <ArrowRight :size="17"
-          /></NuxtLink>
+          <NuxtLink to="/workspace?new=1" class="button voyage-primary"
+            ><Plus :size="17" />开始观点验证</NuxtLink
+          >
         </div>
       </div>
       <figure>

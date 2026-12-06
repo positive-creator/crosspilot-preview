@@ -82,7 +82,7 @@ def test_missing_credentials_checked_before_billed_calls(settings,request_data,m
 def test_invalid_request_and_cross_origin(settings,request_data):
     with TestClient(create_app(settings,SyntheticProvider(),SyntheticModel())) as client:
         assert client.post("/api/analysis",json={**request_data,"max_reviews":51}).status_code==422
-        assert client.post("/api/analysis",json={**request_data,"hypotheses":request_data["hypotheses"][:2]}).status_code==422
+        assert client.post("/api/analysis",json={**request_data,"hypotheses":[]}).status_code==422
         assert client.post("/api/analysis",json=request_data,headers={"origin":"https://untrusted.example"}).status_code==403
 
 

@@ -8,7 +8,22 @@ import {
 } from '~/services/api'
 import { checkedContext, safeZhihuUrl, sourceLabels } from '~/services/zhihu'
 import type { ZhihuContext, ZhihuStatus } from '~/types/zhihu'
-const query = ref('旅行收纳包')
+const props = defineProps<{ embedded?: boolean; initialQuery?: string }>()
+const emit = defineEmits<{ choose: [source: ZhihuContext]; query: [value: string] }>()
+const query = ref(props.initialQuery || '')
+watch(query, (value) => {
+  emit('query', value)
+  items.value = []
+  selected.value = null
+  searched.value = false
+  notice.value = ''
+})
+watch(
+  () => props.initialQuery,
+  (value) => {
+    if (value !== undefined) query.value = value
+  },
+)
 const auth = useBrowserAuth()
 const searchMode = ref<'snapshot' | 'live'>('snapshot')
 const status = ref<ZhihuStatus | null>(null)
@@ -63,6 +78,10 @@ async function search() {
 }
 async function choose(item: ZhihuContext) {
   selected.value = item
+  if (props.embedded) {
+    emit('choose', item)
+    return
+  }
   claim.value = ''
   error.value = ''
   await nextTick()
@@ -105,9 +124,9 @@ onMounted(async () => {
       await nextTick()
       notice.value =
         '知乎实时检索已接入。登录后点击“检索知乎”获取来源；项目所有者也可使用访问码。打开页面不会自动调用接口。'
-    } else await search()
+    } else if (query.value.trim()) await search()
   } catch {
-    await search()
+    if (query.value.trim()) await search()
     error.value = '暂时无法检查实时接口状态。当前仅展示历史摘录，可稍后刷新，或手动填写知乎来源。'
   } finally {
     initializing.value = false
@@ -116,7 +135,7 @@ onMounted(async () => {
 </script>
 <template>
   <section class="zhihu-source">
-    <h2>先找一个值得验证的观点</h2>
+    <h2 v-if="!embedded">找一个值得验证的观点</h2>
     <div class="zhihu-modes" role="group" aria-label="知乎资料来源">
       <button
         :class="{ active: searchMode === 'snapshot' }"
@@ -156,7 +175,7 @@ onMounted(async () => {
           {{
             status?.enabled
               ? auth.session.value.authenticated
-                ? `已登录，可以检索；本服务每日最多 ${status.daily_limit} 次新检索，同词优先使用缓存。`
+                ? `每日最多 ${status.daily_limit} 次新检索 · 同词优先缓存`
                 : `登录后可直接检索，或使用所有者访问码；本服务每日最多 ${status.daily_limit} 次新检索。`
               : '实时检索尚未启用。服务端需配置知乎 Access Secret；可以先使用历史摘录或下方手动来源。'
           }}
@@ -174,7 +193,10 @@ onMounted(async () => {
         /></label>
       </template>
     </form>
-    <p v-if="notice" class="zhihu-notice" role="status">{{ notice }}</p>
+    <details v-if="notice" class="flow-source-note">
+      <summary>来源说明</summary>
+      <p class="zhihu-notice" role="status">{{ notice }}</p>
+    </details>
     <div class="zhihu-results" :aria-busy="busy">
       <article
         v-for="(item, index) in items"
@@ -193,7 +215,7 @@ onMounted(async () => {
           <a :href="item.source_url" target="_blank" rel="noopener noreferrer"
             >回知乎核对原文 <ExternalLink :size="13" /></a
           ><button class="button secondary small" @click="choose(item)">
-            {{ selected?.source_url === item.source_url ? '已选择这条来源' : '验证这个观点' }}
+            {{ selected?.source_url === item.source_url ? '已选择这条来源' : '选择这个观点' }}
           </button>
         </div>
       </article>
@@ -225,7 +247,7 @@ onMounted(async () => {
         <button class="button secondary">选择这条手动来源</button>
       </form>
     </details>
-    <div v-if="selected" class="zhihu-selection">
+    <div v-if="selected && !embedded" class="zhihu-selection">
       <h2>把观点变成一个可以验证的问题</h2>
       <p>已选：{{ selected.title }} · {{ sourceLabels[selected.origin] }}</p>
       <label for="zhihu-claim"
@@ -236,7 +258,7 @@ onMounted(async () => {
           placeholder="例如：短途旅行时，收纳包的隔层越多越好"
       /></label>
       <p class="zhihu-note">
-        请自行概括，这里没有自动提炼或判断。下一步填写商品与另外两条假设，再导入真实评论。知乎观点不计入消费者支持率。
+        请自行概括，这里没有自动提炼或判断。下一步核对商品，再导入真实评论。知乎观点不计入消费者支持率。
       </p>
       <button class="button primary" @click="continueToWorkspace">
         带入完整工作台 <ArrowRight :size="16" />

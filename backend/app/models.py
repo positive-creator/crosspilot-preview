@@ -85,7 +85,7 @@ class AnalysisRequest(DTO):
     asin_or_url: str = Field(min_length=10, max_length=500)
     marketplace: Marketplace = Marketplace.US
     target_market: str = Field(min_length=1, max_length=200)
-    hypotheses: list[Hypothesis] = Field(min_length=3, max_length=5)
+    hypotheses: list[Hypothesis] = Field(min_length=1, max_length=5)
     max_reviews: int = Field(default=30, ge=1, le=50)
     zhihu_context: ZhihuContext | None = None
 
