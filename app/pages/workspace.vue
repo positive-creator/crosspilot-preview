@@ -22,6 +22,9 @@ import {
   ApiError,
   fetchHealth,
   fetchCollectionBudget,
+  fetchReadyProducts,
+  searchZhihuSnapshot,
+  type ReadyProduct,
   fetchAnalysisTask,
   outlineViewpoints,
   searchAmazon,
@@ -33,6 +36,13 @@ import type { ZhihuContext } from '~/types/zhihu'
 import { checkedContext, checkedSources, sourceKey, sourceLabels } from '~/services/zhihu'
 import { readResearchDraft, saveResearchDraft } from '~/services/researchDraft'
 const route = useRoute()
+const judgeMode = computed(() => route.query.judge === '1')
+const readyProducts = ref<ReadyProduct[]>([])
+const selectedReady = computed(() =>
+  readyProducts.value.find(
+    (p) => p.asin === amazonInput.value.trim().toUpperCase() || p.url === amazonInput.value.trim(),
+  ),
+)
 const auth = useBrowserAuth()
 const zhihuContext = ref<ZhihuContext | null>(null)
 const zhihuContexts = ref<ZhihuContext[]>([])
@@ -223,9 +233,14 @@ async function checkConnection() {
   connectionError.value = ''
   health.value = null
   try {
-    const [connection, budget] = await Promise.all([fetchHealth(), fetchCollectionBudget()])
+    const [connection, budget, ready] = await Promise.all([
+      fetchHealth(),
+      fetchCollectionBudget(),
+      fetchReadyProducts(),
+    ])
     health.value = connection
     collectionBudget.value = budget
+    readyProducts.value = ready.products
   } catch (e) {
     connectionError.value = e instanceof ApiError ? e.message : '后端连接失败。'
   }
@@ -583,7 +598,12 @@ onMounted(async () => {
   window.addEventListener('pagehide', persistDraft)
   window.addEventListener('resize', resizeQuestionInputs)
   try {
-    if (!route.query.task && !route.query.project && !route.query.new) {
+    if (
+      !route.query.task &&
+      !route.query.project &&
+      !route.query.new &&
+      (!judgeMode.value || route.query.draft)
+    ) {
       const draft = readResearchDraft(
         typeof route.query.draft === 'string' ? route.query.draft : undefined,
       )
@@ -609,6 +629,39 @@ onMounted(async () => {
     }
   } catch {
     draftStatus.value = '草稿暂时无法读取；当前输入不会覆盖原记录'
+  }
+  if (judgeMode.value && !route.query.draft && !route.query.task) {
+    try {
+      const ready = await fetchReadyProducts()
+      if (!mounted) return
+      readyProducts.value = ready.products
+      const item = ready.products[0]
+      if (item) {
+        const snapshot = await searchZhihuSnapshot('旅行收纳包')
+        if (!mounted) return
+        const context = checkedContext(snapshot.items[0])
+        zhihuContexts.value = context ? [context] : []
+        zhihuContext.value = context
+        hypotheses.value = [
+          {
+            id: 'judge-capacity',
+            summary: '短途出行中，收纳容量与便携性可能存在取舍。',
+            text: '容量更大是否更适合短途出行？',
+            sourceKeys: context ? [sourceKey(context)] : [],
+            searchKeyword: 'travel organizer bag',
+          },
+        ]
+        selected.value = 'judge-capacity'
+        amazonInput.value = item.asin
+        marketplace.value = item.marketplace
+        product.value.name = item.title
+        researchTitle.value = '评委快速验证'
+        searchQuery.value = '旅行收纳包'
+        flowStep.value = 2
+      } else error.value = '已存真实资料暂不可用，可回看已完成的研究，或自行选择商品。'
+    } catch {
+      error.value = '暂时无法载入快速验证资料，请稍后重试。'
+    }
   }
   const restoredStep = flowStep.value
   const requestedTask = typeof route.query.task === 'string' ? route.query.task : taskId.value
@@ -744,9 +797,16 @@ onMounted(async () => {
       route.query.step ||
       route.query.from ||
       route.query.task ||
-      route.query.project)
+      route.query.project ||
+      (judgeMode.value && !route.query.draft))
   )
-    await navigateTo({ path: '/workspace', query: { draft: projectId.value } }, { replace: true })
+    await navigateTo(
+      {
+        path: '/workspace',
+        query: { draft: projectId.value, ...(judgeMode.value ? { judge: '1' } : {}) },
+      },
+      { replace: true },
+    )
   amazonKeyword.value = hypotheses.value.find((h) => h.searchKeyword)?.searchKeyword || ''
   hydrated.value = true
   void checkConnection()
@@ -770,6 +830,15 @@ onMounted(async () => {
         <Plus :size="15" />新建研究
       </button>
     </header>
+    <div v-if="judgeMode" class="judge-quick-bar">
+      <div>
+        <strong>免填商品与评论，直接验证</strong>
+        <p>使用已存真实评论；确认问题后可调用真实 AI。</p>
+      </div>
+      <NuxtLink v-if="health?.preview_task_id" :to="`/workspace?task=${health.preview_task_id}`"
+        >回看已完成研究 ↗</NuxtLink
+      >
+    </div>
     <nav class="flow-steps" aria-label="研究进度">
       <button
         v-for="(label, index) in ['找观点', '确认问题', '对照证据', '形成讨论']"
@@ -846,8 +915,8 @@ onMounted(async () => {
           修改验证问题
         </button>
         <div v-if="flowStep === 3" class="flow-product-source">
-          <h3>关联商品</h3>
-          <fieldset :disabled="busy || !hydrated">
+          <h3>{{ judgeMode && selectedReady ? '研究额度' : '关联商品' }}</h3>
+          <fieldset v-if="!judgeMode || !selectedReady" :disabled="busy || !hydrated">
             <legend class="sr-only">商品来源设置</legend>
             <template v-if="!advancedSource"
               ><label class="field-label" for="flow-asin">商品链接或 ASIN *</label
@@ -880,7 +949,7 @@ onMounted(async () => {
             </details>
           </fieldset>
           <span
-            v-if="auth.session.value.role === 'demo' && sourceMode === 'collect'"
+            v-if="auth.session.value.role === 'demo' && sourceMode === 'collect' && !selectedReady"
             class="flow-quota"
             >今日自动获取 {{ auth.session.value.demo_collection_remaining ?? '—' }} /
             {{ auth.session.value.demo_collection_daily_limit ?? 3 }} 次</span
@@ -1021,7 +1090,7 @@ onMounted(async () => {
           </div>
           <div class="evidence-source-tabs" role="group" aria-label="证据获取方式">
             <button :class="{ active: sourceMode === 'collect' }" @click="sourceMode = 'collect'">
-              自动获取 Amazon 评论
+              {{ selectedReady ? '使用已存真实评论' : '自动获取 Amazon 评论' }}
             </button>
             <button :class="{ active: sourceMode === 'import' }" @click="sourceMode = 'import'">
               补充已有评论
@@ -1053,23 +1122,41 @@ onMounted(async () => {
             </div>
           </div>
           <div v-else class="flow-collect">
-            <form class="flow-product-search" @submit.prevent="findProducts">
-              <label class="field-label" for="flow-amazon-search">找一款对照商品</label>
-              <div>
-                <input
-                  id="flow-amazon-search"
-                  v-model="amazonKeyword"
-                  maxlength="100"
-                  placeholder="英文商品词，例如 sunscreen"
-                /><button
-                  class="button secondary"
-                  :disabled="findingProducts || !amazonKeyword.trim()"
+            <div v-if="readyProducts.length" class="ready-product-list">
+              <h3>可直接验证的真实资料</h3>
+              <button
+                v-for="item in readyProducts"
+                :key="item.asin + item.marketplace"
+                :class="{ chosen: selectedReady?.asin === item.asin }"
+                @click="pickProduct(item)"
+              >
+                <strong>{{ item.title }}</strong><span
+                  >{{ item.review_count }} 条已存真实评论 ·
+                  {{ item.retrieved_at.slice(0, 10) }}</span
                 >
-                  {{ findingProducts ? '正在找商品…' : '搜索 Amazon' }}
-                </button>
-              </div>
-              <p class="flow-muted">选择同类商品，或在左侧粘贴商品链接。</p>
-            </form>
+              </button>
+              <p>保留原始来源与采集时间，不是本次重新抓取。</p>
+            </div>
+            <details class="other-product-search" :open="!judgeMode || !selectedReady">
+              <summary>研究其他商品</summary>
+              <form class="flow-product-search" @submit.prevent="findProducts">
+                <label class="field-label" for="flow-amazon-search">找一款对照商品</label>
+                <div>
+                  <input
+                    id="flow-amazon-search"
+                    v-model="amazonKeyword"
+                    maxlength="100"
+                    placeholder="英文商品词，例如 sunscreen"
+                  /><button
+                    class="button secondary"
+                    :disabled="findingProducts || !amazonKeyword.trim()"
+                  >
+                    {{ findingProducts ? '正在找商品…' : '搜索 Amazon' }}
+                  </button>
+                </div>
+                <p class="flow-muted">选择同类商品，或在左侧粘贴商品链接。</p>
+              </form>
+            </details>
             <p v-if="productSearchError" role="alert" class="zhihu-error">
               {{ productSearchError }}
             </p>
@@ -1089,7 +1176,7 @@ onMounted(async () => {
                 >
               </button>
             </div>
-            <div v-if="amazonInput.trim()" class="flow-selected-product">
+            <div v-if="amazonInput.trim() && !selectedReady" class="flow-selected-product">
               <span>本次对照</span><strong>{{ product.name || amazonInput }}</strong>
             </div>
             <div class="flow-stage-actions">
@@ -1099,23 +1186,50 @@ onMounted(async () => {
                   !hydrated ||
                   !amazonInput.trim() ||
                   findingProducts ||
-                  !health?.collection_authorized ||
-                  !health?.provider_configured
+                  (!selectedReady &&
+                    (!health?.collection_authorized || !health?.provider_configured)) ||
+                  !health?.model_authorized ||
+                  !health?.model_configured ||
+                  (auth.session.value.role === 'demo' &&
+                    auth.session.value.demo_model_remaining === 0)
                 "
                 @click="startAnalysis"
               >
-                自动获取并分析 <ArrowRight :size="15" />
+                {{ selectedReady ? '用真实评论开始 AI 验证' : '自动获取并分析' }}
+                <ArrowRight :size="15" />
               </button>
             </div>
             <p class="flow-muted">
-              先获取真实评论，再进行 AI 对照。受限时可保留商品，补充已有评论。
+              {{
+                selectedReady
+                  ? '本次直接使用已有真实评论，不需要登录 Amazon。'
+                  : '先获取真实评论，再进行 AI 对照；受限时可补充已有评论。'
+              }}
             </p>
-            <p v-if="collectionBudget" class="flow-muted">
+            <p
+              v-if="
+                auth.session.value.role === 'demo' && auth.session.value.demo_model_remaining === 0
+              "
+              class="flow-muted"
+            >
+              今日 AI 次数已用完，可直接回看已完成的真实研究。
+            </p>
+            <NuxtLink
+              v-if="health?.preview_task_id"
+              class="text-button"
+              :to="`/workspace?task=${health.preview_task_id}`"
+              >查看已完成的真实研究 ↗</NuxtLink
+            >
+            <p v-if="collectionBudget && !selectedReady" class="flow-muted">
               自动获取记录预算 {{ collectionBudget.remaining_local_budget }} /
               {{ collectionBudget.monthly_limit }} · 相同商品优先使用缓存
             </p>
             <p
-              v-if="health && (!health.collection_authorized || !health.provider_configured)"
+              v-if="
+                health &&
+                !selectedReady &&
+                (!health.collection_authorized || !health.provider_configured)
+              "
               class="zhihu-error"
               role="status"
             >

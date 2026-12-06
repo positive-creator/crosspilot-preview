@@ -65,6 +65,9 @@ class Store:
         with self.lock, self.connect() as db:
             now = utcnow()
             db.execute("INSERT OR REPLACE INTO products VALUES (?,?,?,?)", (product.asin, product.marketplace, product.model_dump_json(), now))
+            existing = db.execute("SELECT payload FROM review_sets WHERE asin=? AND marketplace=?", (product.asin, product.marketplace)).fetchone()
+            if not reviews and existing and json.loads(existing[0]).get('reviews'):
+                return
             db.execute("INSERT OR REPLACE INTO review_sets VALUES (?,?,?,?)", (product.asin, product.marketplace, json.dumps({"reviews": [r.model_dump() for r in reviews], "collection": stats.model_dump(), "retrieved_at": product.retrieved_at}, ensure_ascii=False), now))
 
     def cached(self, table, asin, marketplace, ttl_seconds=0):

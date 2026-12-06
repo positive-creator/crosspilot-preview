@@ -11,12 +11,12 @@ class AnalysisService:
         self.settings, self.store, self.provider, self.model = settings, store, provider, model
         self.lock = asyncio.Lock()
 
-    def create(self, request, *, imported=False):
+    def create(self, request, *, imported=False, cached=None):
         if imported:
             self.settings.require_model()
             if len(request.reviews) > min(request.max_reviews, self.settings.max_reviews):
                 raise PipelineError("IMPORT_LIMIT_EXCEEDED", "导入评论数量超过本次或服务端的评论上限。", 422)
-        else:
+        elif cached is None:
             self.settings.require_provider()
         if self.settings.allow_model_calls:
             self.settings.require_model()
@@ -28,7 +28,7 @@ class AnalysisService:
             self.store.task(task)
         return task
 
-    async def run(self, task_id, imported=None, before_model=None):
+    async def run(self, task_id, imported=None, before_model=None, cached=None):
         task = self.store.get_task(task_id)
         async with self.lock:
             def stage(value):
@@ -44,31 +44,38 @@ class AnalysisService:
                 use_model = bool(req.hypotheses and self.settings.allow_model_calls and self.settings.model_api_key and self.settings.model_name)
                 if req.hypotheses and self.settings.allow_model_calls:
                     self.settings.require_model()
-                if imported is not None:
+                if cached is not None:
                     from .provider import RawCollection
-                    rows = [{"asin": r.asin, "review_id": r.review_id, "review_header": r.title,
-                             "review_text": r.text, "rating": r.rating, "review_posted_date": r.published_at,
-                             "is_verified": r.verified_purchase, "helpful_count": r.helpful_votes,
-                             "url": r.source_url} for r in imported.reviews]
-                    collection = RawCollection([{"asin": req.asin, "title": imported.product_title}], rows, utcnow(), [f"browser-import:{task_id}"])
-                    raw("browser_import", collection.snapshot_ids[0], {"reviews": rows, "notice": "用户登录浏览器后导入；非 Bright Data 采集，来源归属需人工复核。"})
+                    stage('读取已保存的真实评论，无需 Amazon 登录')
+                    product, reviews, stats = cached.product, cached.reviews, cached.stats
+                    collection = RawCollection([], [], cached.retrieved_at, [f'saved-reviews:{req.marketplace}:{req.asin}'])
+                    raw('saved_reviews_cache', collection.snapshot_ids[0], {'asin':req.asin, 'count':len(reviews), 'retrieved_at':cached.retrieved_at})
                 else:
-                    collection = await self.provider.fetch(req.asin, req.marketplace, min(req.max_reviews, self.settings.max_reviews), stage, raw)
-                stage("清洗评论与检查来源")
-                normalizer = AmazonDataNormalizer()
-                product = normalizer.product(collection.products, req.asin, req.marketplace, collection.retrieved_at)
-                reviews, stats = normalizer.reviews(collection.reviews, req.asin, req.marketplace, collection.retrieved_at, collection.snapshot_ids[-1])
-                stats.cache_hits = cache_hits
-                if imported is not None:
-                    product.source = "amazon_browser_import"
-                    for review in reviews:
-                        review.source = "amazon_browser_import"
-                    stats.warnings.append("来自登录浏览器的人工导入评论；未传输浏览器会话或账户信息。来源及 ASIN 归属需人工复核；小样本不代表市场整体。")
+                    if imported is not None:
+                        from .provider import RawCollection
+                        rows = [{"asin": r.asin, "review_id": r.review_id, "review_header": r.title,
+                                 "review_text": r.text, "rating": r.rating, "review_posted_date": r.published_at,
+                                 "is_verified": r.verified_purchase, "helpful_count": r.helpful_votes,
+                                 "url": r.source_url} for r in imported.reviews]
+                        collection = RawCollection([{"asin": req.asin, "title": imported.product_title}], rows, utcnow(), [f"browser-import:{task_id}"])
+                        raw("browser_import", collection.snapshot_ids[0], {"reviews": rows, "notice": "用户登录浏览器后导入；非 Bright Data 采集，来源归属需人工复核。"})
+                    else:
+                        collection = await self.provider.fetch(req.asin, req.marketplace, min(req.max_reviews, self.settings.max_reviews), stage, raw)
+                    stage("清洗评论与检查来源")
+                    normalizer = AmazonDataNormalizer()
+                    product = normalizer.product(collection.products, req.asin, req.marketplace, collection.retrieved_at)
+                    reviews, stats = normalizer.reviews(collection.reviews, req.asin, req.marketplace, collection.retrieved_at, collection.snapshot_ids[-1])
+                    stats.cache_hits = cache_hits
+                    if imported is not None:
+                        product.source = "amazon_browser_import"
+                        for review in reviews:
+                            review.source = "amazon_browser_import"
+                        stats.warnings.append("来自登录浏览器的人工导入评论；未传输浏览器会话或账户信息。来源及 ASIN 归属需人工复核；小样本不代表市场整体。")
                 source_note = ""
                 from .provider import review_access_issue
                 issue = review_access_issue(collection.reviews)
                 blocked = bool(issue)
-                stats.review_access = issue or ('available' if reviews else 'empty')
+                stats.review_access = 'cached' if cached is not None else issue or ('available' if reviews else 'empty')
                 if blocked:
                     source_note = ("评论采集受限：Amazon 要求登录后查看评论。" if issue == 'login_required' else "评论采集受限：Amazon 阻止了本次远端评论访问。") + "本次仅取得真实商品资料，未取得可用评论，未运行 AI 判断。请保留商品与假设，改用已登录浏览器的评论导入；网站服务器不会接收你的 Amazon 密码或登录会话。"
                     stats.warnings.append(source_note)
@@ -91,7 +98,10 @@ class AnalysisService:
                         results.append(HypothesisResult(analysis_kind="system", hypothesis_id=hypothesis.id, status="INSUFFICIENT", counts={s.value: len(evidence) if s == Stance.NEUTRAL else 0 for s in Stance}, evidence=evidence, ai_summary="真实数据采集成功；本次未启用 AI 模型，以下评论仅作为原始证据展示。" if reviews else source_note or "未执行 AI 分析：数据源未返回可用评论。", gaps=[source_note or "尚未调用 AI 模型，不能判断评论对该卖点的立场。"], questions=[], copy_a="", copy_b="", actions=["先向 Bright Data 核查评论来源的可用性，补充可用评论后再判断卖点。" if source_note else "确认模型费用后，再运行带 AI 立场的分析。"], inference_label="系统数据检查，非 AI 生成结论。"))
                 stage("校验证据引用与整理结果")
                 label = "Amazon 美国站（US）" if req.marketplace == "US" else "Amazon 德国站（DE）"
-                task.result = AnalysisResponse(product=product, collection=stats, retrieved_at=collection.retrieved_at, applicability=f"采集站点为 {label}。评论者所在地与国籍未验证。下一步拟验证的市场为「{req.target_market}」。", results=results, collection_ids=collection.snapshot_ids, raw_reviews=reviews)
+                task.result = AnalysisResponse(product=product, collection=stats, retrieved_at=collection.retrieved_at, applicability=(f"本次使用已存真实评论，原采集时间 {cached.retrieved_at}，并非重新抓取的最新评论。" if cached is not None else "") + f"采集站点为 {label}。评论者所在地与国籍未验证。下一步拟验证的市场为「{req.target_market}」。", results=results, collection_ids=collection.snapshot_ids, raw_reviews=reviews)
+                if cached is not None:
+                    task.result.source = '已保存的真实 Amazon 评论（保留原始来源）'
+                    task.result.costs = {'actual_usd':None, 'billing_verified':False, 'note':'本次未请求外部采集；AI为当前问题重新分析已有真实评论。'}
                 if imported is not None:
                     task.result.source = "Amazon 登录浏览器评论导入（非 Bright Data 采集）"
                     task.result.costs = {"actual_usd": None, "billing_verified": False, "note": "本次未调用 Bright Data；评论交由服务端配置的模型处理，模型用量与费用以供应商记录为准。"}

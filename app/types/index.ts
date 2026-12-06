@@ -91,7 +91,7 @@ export interface Project {
   taskId?: string
   applicability?: string
   collection?: {
-    review_access?: 'available' | 'login_required' | 'blocked' | 'empty' | null
+    review_access?: 'available' | 'login_required' | 'blocked' | 'empty' | 'cached' | null
     returned: number
     usable: number
     duplicates: number

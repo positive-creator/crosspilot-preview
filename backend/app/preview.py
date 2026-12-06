@@ -31,6 +31,11 @@ def load_preview(store, browser_snapshot=None):
             raise ValueError('Browser analysis snapshot must contain a completed imported result')
         if store.get_task(browser_task.id) is None:
             store.task(browser_task)
+        if browser_task.result.collection.usable:
+            from .review_cache import saved_reviews
+            current = saved_reviews(store, browser_task.result.product.asin, browser_task.result.product.marketplace, 50)
+            if current is None or current.retrieved_at <= min(r.retrieved_at for r in browser_task.result.raw_reviews):
+                store.save_collection(browser_task.result.product, browser_task.result.raw_reviews, browser_task.result.collection)
         if browser_task.result.collection.usable and any(r.analysis_kind == 'ai' for r in browser_task.result.results):
             return browser_task.id
     return task.id

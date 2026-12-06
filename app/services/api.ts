@@ -45,6 +45,17 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 2000
     clearTimeout(timer)
   }
 }
+export interface ReadyProduct {
+  asin: string
+  marketplace: 'US' | 'DE'
+  title: string
+  url: string
+  review_count: number
+  retrieved_at: string
+  source: string
+}
+export const fetchReadyProducts = () =>
+  request<{ products: ReadyProduct[] }>('/amazon/ready-products')
 export const fetchCollectionBudget = () =>
   request<{ remaining_local_budget: number; monthly_limit: number }>('/amazon/budget')
 export const fetchHealth = () => request<ApiHealth>('/health')

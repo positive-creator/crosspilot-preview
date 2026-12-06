@@ -19,6 +19,7 @@ from .zhihu import ZhihuSearchService
 from pydantic import BaseModel, Field, field_validator
 from .auth import BrowserAuth, COOKIE
 from .outline import OutlineService, OutlineRequest
+from .review_cache import saved_reviews, ready_products
 
 
 class ZhihuSearchRequest(BaseModel):
@@ -177,6 +178,10 @@ def create_app(settings=None, provider=None, model=None):
             raise PipelineError("PRODUCT_NOT_CACHED", "本地还没有该商品资料；GET 不触发可能收费的采集。请配置服务后提交分析。", 404)
         return data
 
+    @app.get('/api/amazon/ready-products')
+    def available_review_products():
+        return {'products':ready_products(store, settings.max_reviews)}
+
     @app.get("/api/amazon/budget")
     def budget():
         return BudgetLedger(settings.database_path, settings.monthly_credit_budget).summary()
@@ -212,15 +217,18 @@ def create_app(settings=None, provider=None, model=None):
     def analyze(request: AnalysisRequest, background: BackgroundTasks, browser_request: Request):
         # Single-process bounded queue: no automatic retries and no distributed workers.
         demo = (auth.read(browser_request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo'
-        settings.require_provider()
+        cached = saved_reviews(store, request.asin, request.marketplace, min(request.max_reviews, settings.max_reviews))
+        if cached is None:
+            settings.require_provider()
         if settings.allow_model_calls:
             settings.require_model()
         if demo:
             if settings.allow_model_calls and auth.remaining() == 0:
                 raise PipelineError('TRIAL_LIMIT', '今日共享 AI 次数已用完；未开始采集，可查看已有结果。', 429)
-            auth.reserve_collection()
-        task = service.create(request)
-        background.add_task(service.run, task.id, before_model=auth.reserve_model if demo else None)
+            if cached is None:
+                auth.reserve_collection()
+        task = service.create(request, cached=cached)
+        background.add_task(service.run, task.id, before_model=auth.reserve_model if demo else None, cached=cached)
         return task
 
     @app.post("/api/analysis/import", status_code=202)

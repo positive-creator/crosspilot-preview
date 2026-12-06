@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T23:50:00+08:00",
+  "generatedAt": "2026-12-06T23:55:00+08:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
@@ -411,6 +411,13 @@
       "css": ".ds-outline{background:#102238;color:#e5edf8;border:1px solid #293e57;border-radius:14px;padding:24px;font:14px/1.8 sans-serif}.ds-outline label{display:grid;gap:8px;margin-top:20px}.ds-outline textarea{background:#091a2b;color:#e5edf8;border:1px solid #49617b;border-radius:7px;padding:11px 12px;font:inherit;resize:vertical}.ds-outline textarea:focus-visible{outline:2px solid #9cc9f5;outline-offset:2px}.ds-outline summary{color:#b8d5ee;cursor:pointer}.ds-outline summary:hover{color:#edf5ff}",
       "name": "观点概括与问题",
       "html": "<section class=\"ds-outline\"><details><summary>查看原文</summary><p>回看已选来源</p></details><label>观点概括<textarea rows=\"2\" maxlength=\"60\"></textarea></label><label>验证问题<textarea rows=\"3\" maxlength=\"100\"></textarea></label></section>"
+    },
+    {
+      "css": ".ds-judge{background:#102238;color:#e5edf8;padding:24px;border:1px solid #293e57;border-radius:14px;font:13px/1.8 sans-serif}.ds-judge button{background:#a9c9ef;color:#09213b;border:0;border-radius:7px;padding:11px 18px;cursor:pointer}.ds-judge p{color:#adbed2}.ds-judge button:hover{background:#c4dcf7}.ds-judge button:focus-visible,.ds-judge summary:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}.ds-judge summary{cursor:pointer}",
+      "kind": "button",
+      "description": "使用公开账号登录并带入已有真实资料；确认后才提交新AI。",
+      "name": "评委免填入口",
+      "html": "<section class=\"ds-judge\"><button>评委一键体验</button><p>免填账号 · 使用已存真实评论</p><details><summary>使用账号密码登录</summary><p>普通账号入口保留</p></details></section>"
     }
   ],
   "narrative": {
