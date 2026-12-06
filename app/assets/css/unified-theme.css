@@ -120,3 +120,12 @@ body {
 .research-theme .login-test-account code {
   color: #edf4fd;
 }
+.research-theme .original {
+  background: #081b2d;
+  color: #dce8f5;
+  border: 1px solid var(--line);
+}
+.research-theme .original mark {
+  background: #a9c9ef;
+  color: #09213b;
+}
