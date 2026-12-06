@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     allow_data_collection: bool = False
     allow_model_calls: bool = False
     live_access_token: SecretStr | None = None
-    demo_model_daily_limit: int = Field(default=3, ge=0, le=10)
+    demo_model_daily_limit: int = Field(default=3, ge=0, le=100)
     zhihu_access_secret: SecretStr | None = None
     allow_zhihu_search: bool = False
     zhihu_daily_search_limit: int = Field(default=3, ge=0, le=100)

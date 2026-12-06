@@ -12,6 +12,24 @@ from backend.app.auth import COOKIE, DEMO_USER, DEMO_PASSWORD
 from .conftest import SyntheticProvider, SyntheticModel
 from .test_review_import import payload
 
+def test_configured_thirty_call_quota_is_shared_and_bounded(tmp_path, monkeypatch):
+    from backend.app.auth import BrowserAuth
+    from backend.app.config import Settings
+    from backend.app.errors import PipelineError
+    from backend.app.storage import Store
+    monkeypatch.setenv('DEMO_MODEL_DAILY_LIMIT', '30')
+    config = Settings(_env_file=None, database_path=tmp_path/'quota.sqlite')
+    auth = BrowserAuth(config, Store(config.database_path))
+    assert auth.remaining() == 30
+    for remaining in range(29, -1, -1):
+        auth.reserve_model()
+        assert auth.remaining() == remaining
+    restored = BrowserAuth(config, Store(config.database_path))
+    assert restored.remaining() == 0
+    with pytest.raises(PipelineError) as failure:
+        restored.reserve_model()
+    assert failure.value.code == 'TRIAL_LIMIT'
+
 def app_for(settings):
     settings.live_access_token = SecretStr('SYNTHETIC-OWNER')
     return create_app(settings, SyntheticProvider(), SyntheticModel())
