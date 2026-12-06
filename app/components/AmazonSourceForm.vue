@@ -77,10 +77,17 @@ async function search() {
     <p v-if="auth.session.value.authenticated" class="trial-access-note">
       {{
         auth.session.value.role === 'demo'
-          ? `测试账号 · 今日共享 AI 剩余 ${auth.session.value.demo_model_remaining} 次`
+          ? `公开体验额度 · 今日剩余 ${auth.session.value.demo_model_remaining} / ${auth.session.value.demo_model_daily_limit} 次`
           : '所有者研究空间'
       }}
     </p>
+    <details v-if="auth.session.value.role === 'demo'" class="trial-quota-help">
+      <summary>额度如何计算？</summary>
+      <p>
+        这是本站设置的每日共享上限，不是千问账户余额。每天北京时间 08:00
+        重置；查看已有结果不计次。提交 AI 分析后会占用次数，调用失败也可能计入。
+      </p>
+    </details>
     <template v-if="health?.live_access_required && !auth.session.value.authenticated">
       <p class="trial-access-note">
         <NuxtLink to="/login?next=/workspace">使用公开测试账号登录</NuxtLink

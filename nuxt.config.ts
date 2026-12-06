@@ -17,6 +17,7 @@ export default defineNuxtConfig({
     '~/assets/css/login.css',
     '~/assets/css/kanshan.css',
     '~/assets/css/research-console.css',
+    '~/assets/css/unified-theme.css',
   ],
   vite: { plugins: [tailwindcss()], optimizeDeps: { include: ['lucide-vue-next'] } },
   app: {

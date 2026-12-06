@@ -1,108 +1,48 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T12:00:00+08:00",
+  "generatedAt": "2026-12-06T18:00:00+08:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
       "primary": {
         "role": "primary",
-        "displayName": "沉静青绿",
-        "canonical": "#087f75",
-        "tonalRamp": [
-          "oklch(15% 0.0930 185.14)",
-          "oklch(27% 0.0930 185.14)",
-          "oklch(38% 0.0930 185.14)",
-          "oklch(50% 0.0930 185.14)",
-          "oklch(61% 0.0930 185.14)",
-          "oklch(73% 0.0930 185.14)",
-          "oklch(84% 0.0930 185.14)",
-          "oklch(95% 0.0930 185.14)"
-        ]
+        "displayName": "银蓝操作",
+        "canonical": "#a9c9ef"
       },
       "primary-deep": {
         "role": "primary",
         "displayName": "深青绿",
-        "canonical": "#07695f",
-        "tonalRamp": [
-          "oklch(15% 0.0815 183.39)",
-          "oklch(27% 0.0815 183.39)",
-          "oklch(38% 0.0815 183.39)",
-          "oklch(50% 0.0815 183.39)",
-          "oklch(61% 0.0815 183.39)",
-          "oklch(73% 0.0815 183.39)",
-          "oklch(84% 0.0815 183.39)",
-          "oklch(95% 0.0815 183.39)"
-        ]
+        "canonical": "#c4dcf7"
       },
       "ink": {
         "role": "neutral",
         "displayName": "深灰墨色",
-        "canonical": "#202731",
-        "tonalRamp": [
-          "oklch(15% 0.0212 257.28)",
-          "oklch(27% 0.0212 257.28)",
-          "oklch(38% 0.0212 257.28)",
-          "oklch(50% 0.0212 257.28)",
-          "oklch(61% 0.0212 257.28)",
-          "oklch(73% 0.0212 257.28)",
-          "oklch(84% 0.0212 257.28)",
-          "oklch(95% 0.0212 257.28)"
-        ]
+        "canonical": "#e5edf8"
       },
       "muted": {
         "role": "neutral",
         "displayName": "中性辅助灰",
-        "canonical": "#586674"
+        "canonical": "#adbed2"
       },
       "secondary-text": {
         "role": "neutral",
         "displayName": "次级阅读灰",
-        "canonical": "#6b7682",
-        "tonalRamp": [
-          "oklch(15% 0.0228 250.54)",
-          "oklch(27% 0.0228 250.54)",
-          "oklch(38% 0.0228 250.54)",
-          "oklch(50% 0.0228 250.54)",
-          "oklch(61% 0.0228 250.54)",
-          "oklch(73% 0.0228 250.54)",
-          "oklch(84% 0.0228 250.54)",
-          "oklch(95% 0.0228 250.54)"
-        ]
+        "canonical": "#adbed2"
       },
       "canvas": {
         "role": "neutral",
         "displayName": "浅灰画布",
-        "canonical": "#f4f6f7"
+        "canonical": "#081424"
       },
       "paper": {
         "role": "neutral",
         "displayName": "白色纸面",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "oklch(15% 0.0000 89.88)",
-          "oklch(27% 0.0000 89.88)",
-          "oklch(38% 0.0000 89.88)",
-          "oklch(50% 0.0000 89.88)",
-          "oklch(61% 0.0000 89.88)",
-          "oklch(73% 0.0000 89.88)",
-          "oklch(84% 0.0000 89.88)",
-          "oklch(95% 0.0000 89.88)"
-        ]
+        "canonical": "#102238"
       },
       "line": {
         "role": "neutral",
         "displayName": "细灰分隔",
-        "canonical": "#e5e8ed",
-        "tonalRamp": [
-          "oklch(15% 0.0075 260.73)",
-          "oklch(27% 0.0075 260.73)",
-          "oklch(38% 0.0075 260.73)",
-          "oklch(50% 0.0075 260.73)",
-          "oklch(61% 0.0075 260.73)",
-          "oklch(73% 0.0075 260.73)",
-          "oklch(84% 0.0075 260.73)",
-          "oklch(95% 0.0075 260.73)"
-        ]
+        "canonical": "#293e57"
       },
       "support": {
         "role": "semantic",
@@ -240,7 +180,7 @@
         "role": "secondary"
       },
       "login-card": {
-        "canonical": "#0c253b",
+        "canonical": "#102238",
         "displayName": "登录卡片深蓝",
         "role": "secondary"
       },
@@ -255,7 +195,7 @@
         "role": "secondary"
       },
       "login-navy": {
-        "canonical": "#081c2d",
+        "canonical": "#081424",
         "displayName": "登录深蓝",
         "role": "secondary"
       },
@@ -372,9 +312,9 @@
       "name": "主要按钮",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "主要验证动作；平面青绿，不叠加抬升阴影。",
+      "description": "主要验证动作；平面银蓝，不叠加抬升阴影。",
       "html": "<button class=\"ds-primary\">分析导入评论</button>",
-      "css": ".ds-primary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:var(--teal,#087f75);color:#fff}.ds-primary:hover{background:var(--teal-dark,#07695f)}.ds-primary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}"
+      "css": ".ds-primary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:var(--teal,#a9c9ef);color:#09213b}.ds-primary:hover{background:var(--teal-dark,#c4dcf7)}.ds-primary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}"
     },
     {
       "name": "次要按钮",
@@ -382,15 +322,15 @@
       "refersTo": "button-secondary",
       "description": "恢复资料或复制计划等次级动作。",
       "html": "<button class=\"ds-secondary\">复制完整验证计划</button>",
-      "css": ".ds-secondary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:#fff;border-color:#dfe3e8;color:#465361}.ds-secondary:hover{background:#f7f9fa;border-color:#c7d0d7}.ds-secondary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-secondary:disabled{opacity:.48;cursor:not-allowed}"
+      "css": ".ds-secondary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:#102238;border-color:#45627e;color:#465361}.ds-secondary:hover{background:#f7f9fa;border-color:#c7d0d7}.ds-secondary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-secondary:disabled{opacity:.48;cursor:not-allowed}"
     },
     {
       "name": "产品资料输入",
       "kind": "input",
       "refersTo": "input",
-      "description": "灰色边框、深灰正文与青绿聚焦态。",
+      "description": "灰色边框、浅色正文与银蓝聚焦态。",
       "html": "<label class=\"ds-field\">产品名称<input class=\"ds-input\" value=\"旅行收纳包\" /></label>",
-      "css": ".ds-field{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:grid;gap:6px;font-size:12px;color:#586571}.ds-input{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:block;padding:9px 10px;background:#fff;border:1px solid #dfe4e9;border-radius:6px;font-size:13px;color:#3f4c58;outline:none}.ds-input:focus{border-color:#6da99b;box-shadow:0 0 0 2px #e8f3ee}.ds-input:disabled{opacity:.48}"
+      "css": ".ds-field{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:grid;gap:6px;font-size:12px;color:#586571}.ds-input{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:block;padding:9px 10px;background:#102238;border:1px solid #49617b;border-radius:6px;font-size:13px;color:#3f4c58;outline:none}.ds-input:focus{border-color:#6da99b;box-shadow:0 0 0 2px #e8f3ee}.ds-input:disabled{opacity:.48}"
     },
     {
       "name": "水平全局导航",
@@ -419,21 +359,21 @@
       "kind": "custom",
       "description": "临时勾选表达执行记录，计数不暗示实验效果。",
       "html": "<section class=\"ds-plan\"><header><strong>下一步行动</strong><span>0 / 2</span></header><label><input type=\"checkbox\" /><span>访谈真实收纳场景，记录选择理由。</span></label><label><input type=\"checkbox\" /><span>对比两种原型，保持受众与素材一致。</span></label><p>勾选仅用于当前页面的执行记录。</p></section>",
-      "css": ".ds-plan{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:320px;color:var(--ink,#202731)}.ds-plan header{display:flex;align-items:center;justify-content:space-between}.ds-plan strong{font-size:13px;font-weight:600}.ds-plan header>span{font-size:10px;color:#7f8e82}.ds-plan label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.9;cursor:pointer;margin-top:13px}.ds-plan input{accent-color:var(--teal,#087f75);margin-top:4px;width:13px;height:13px}.ds-plan label:has(input:checked) span{text-decoration:line-through;color:#a2ada5}.ds-plan input:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-plan p{font-size:11px;color:#77828c;line-height:1.8;margin-top:7px}@media(max-width:760px){.ds-plan label{font-size:14px;gap:10px}.ds-plan input{width:18px;height:18px}}"
+      "css": ".ds-plan{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:320px;color:var(--ink,#e5edf8)}.ds-plan header{display:flex;align-items:center;justify-content:space-between}.ds-plan strong{font-size:13px;font-weight:600}.ds-plan header>span{font-size:10px;color:#7f8e82}.ds-plan label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.9;cursor:pointer;margin-top:13px}.ds-plan input{accent-color:var(--teal,#a9c9ef);margin-top:4px;width:13px;height:13px}.ds-plan label:has(input:checked) span{text-decoration:line-through;color:#a2ada5}.ds-plan input:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-plan p{font-size:11px;color:#77828c;line-height:1.8;margin-top:7px}@media(max-width:760px){.ds-plan label{font-size:14px;gap:10px}.ds-plan input{width:18px;height:18px}}"
     },
     {
       "name": "历史参考记录",
       "kind": "custom",
       "description": "L2/L3资料分隔式阅读，元数据与来源限制紧邻摘录。",
       "html": "<article class=\"ds-reference\"><div class=\"ds-meta\"><span class=\"ds-tier\">L2 · 中文经验</span><span>zh-CN · 2026-11-11</span></div><blockquote>历史摘录示例，回源核查后再用于形成待验证问题。</blockquote><div class=\"ds-meta\"><span>本条记录样本量 1 · 不参与偏好判定</span><a href=\"#\">查看来源</a></div></article>",
-      "css": ".ds-reference{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#202731);padding:20px 0;border-bottom:1px solid var(--line,#e5e8ed)}.ds-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#53616b;font-size:12px}.ds-tier{color:#28695e}.ds-reference blockquote{margin:16px 0;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.ds-reference a{color:var(--teal,#087f75);text-decoration:none}.ds-reference a:hover{text-decoration:underline}.ds-reference a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}"
+      "css": ".ds-reference{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#e5edf8);padding:20px 0;border-bottom:1px solid var(--line,#e5e8ed)}.ds-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#adbed2;font-size:12px}.ds-tier{color:#a6cceb}.ds-reference blockquote{margin:16px 0;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.ds-reference a{color:var(--teal,#a9c9ef);text-decoration:none}.ds-reference a:hover{text-decoration:underline}.ds-reference a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}"
     },
     {
       "name": "判定依据折叠",
       "kind": "custom",
       "description": "摘要保留有效样本量，展开查看去重、门禁、区间及样本限制。",
       "html": "<details class=\"ds-decision\"><summary>查看判定依据 · 去重后 0 条有明确立场的样本</summary><p>原始记录 2 条 · 合并近重复 0 条 · 保留 2 簇</p><p>有明确立场的样本低于30条门禁，当前证据不足。</p><p>区间仅描述本批非随机样本，不能证明目标市场整体偏好。</p></details>",
-      "css": ".ds-decision{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#202731);padding:14px 16px;background:#f3f6f5;border-radius:8px;font-size:13px;line-height:1.65}.ds-decision summary{cursor:pointer;font-weight:600}.ds-decision summary:hover{color:var(--teal,#087f75)}.ds-decision summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-decision p{margin:12px 0 0}"
+      "css": ".ds-decision{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#e5edf8);padding:14px 16px;background:#f3f6f5;border-radius:8px;font-size:13px;line-height:1.65}.ds-decision summary{cursor:pointer;font-weight:600}.ds-decision summary:hover{color:var(--teal,#a9c9ef)}.ds-decision summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-decision p{margin:12px 0 0}"
     },
     {
       "kind": "button",
@@ -454,9 +394,9 @@
   ],
   "narrative": {
     "northStar": "判断与证据相邻",
-    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。知乎与参考资料页保持浅色阅读区及青绿操作，导航统一深蓝。完整原文、来源与样本边界承担判断依据。\n\n登录后研究总览只呈现实际项目、空态与真实服务状态。工作台左侧研究设置，右侧评论导入与证据判断，结果后展示验证计划；运行时模拟内容与示例入口已移除，首次打开不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
+    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。全部路由统一深蓝画布与面板、银蓝操作，包含知乎、参考资料、登录及紧凑入口。完整原文、来源与样本边界承担判断依据。\n\n登录后研究总览只呈现实际项目、空态与真实服务状态。工作台左侧研究设置，右侧评论导入与证据判断，结果后展示验证计划；运行时模拟内容与示例入口已移除，首次打开不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
     "keyCharacteristics": [
-      "登录、总览、工作台和历史采用深蓝与银蓝，知乎与参考资料保留浅色阅读区。",
+      "全站采用深蓝画布、分层面板与银蓝操作，来源阅读不设浅色例外。",
       "真实项目与空态明确，不以示例填充缺失数据。",
       "水平导航、左侧设置、右侧证据与其下方验证计划。",
       "发现可以定位到引用，原文和来源信息可继续展开。",
@@ -485,7 +425,7 @@
       }
     ],
     "dos": [
-      "Do 按页面主题使用深蓝研究分区或浅色来源阅读面，确保正文与状态可读。",
+      "Do 全站统一深蓝层级、浅色正文与银蓝操作，确保来源及状态可读。",
       "Do 让发现、引用、原文、来源与验证计划保持可追溯关系。",
       "Do 只展示真实项目与来源，保留样本范围、缺失信息和适用市场边界。",
       "Do 只在保存成功时显示已保存，失败时明确显示未保存。"

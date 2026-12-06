@@ -41,7 +41,7 @@ watch(
       'app-shell',
       {
         'kanshan-home-shell': !compact && !loginPage,
-        'research-theme': ['/', '/workspace', '/projects'].includes(route.path),
+        'research-theme': true,
       },
     ]"
   >

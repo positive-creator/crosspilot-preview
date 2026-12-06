@@ -1,0 +1,122 @@
+/* One mountain-and-ocean palette across research, sources, login and embedded entry. */
+:root {
+  color-scheme: dark;
+  --ink: #e5edf8;
+  --muted: #adbed2;
+  --line: #293e57;
+  --teal: #91c3ee;
+  --teal-dark: #bbdbf6;
+  --canvas: #081424;
+  --paper: #102238;
+}
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+::selection {
+  background: #335b82;
+  color: #fff;
+}
+.research-theme .main-shell,
+.research-theme .compact-shell,
+.research-theme .login-page {
+  background: var(--canvas);
+}
+.research-theme .reference-boundary,
+.research-theme .reference-empty,
+.research-theme .reference-error,
+.research-theme .zhihu-selection,
+.research-theme .zhihu-context,
+.research-theme .zhihu-draft,
+.research-theme .zhihu-embed {
+  background: var(--paper);
+  border-color: #344d68;
+}
+.research-theme .reference-boundary {
+  border: 1px solid #293e57;
+}
+.research-theme .reference-boundary p,
+.research-theme .reference-excerpt-label,
+.research-theme .reference-record .help-text,
+.research-theme .reference-provenance {
+  color: #adbed2;
+}
+.research-theme .reference-record .source-type {
+  color: #a6cceb;
+}
+.research-theme .reference-note {
+  color: #e7caa1;
+}
+.research-theme .state-block h3 {
+  color: var(--ink);
+}
+.research-theme .state-block p {
+  color: var(--muted);
+}
+.research-theme .zhihu-notice {
+  background: #142c44;
+  color: #bfd3e7;
+}
+.research-theme .zhihu-error {
+  background: #402935;
+  color: #ffc4bd;
+}
+.research-theme .zhihu-selection {
+  border-color: #587c9f;
+}
+.research-theme .zhihu-guide {
+  border-color: var(--line);
+}
+.research-theme .login-card {
+  background: var(--paper);
+  border-color: #3b5773;
+}
+.research-theme .login-card input {
+  background: #091a2b;
+  color: var(--ink);
+  border-color: #49617b;
+}
+.research-theme .login-card input::placeholder {
+  color: #9bb0c7;
+}
+.research-theme .login-submit {
+  background: #a9c9ef;
+  color: #09213b;
+}
+.research-theme .login-submit:hover {
+  background: #c4dcf7;
+}
+.research-theme .login-brand > .kanshan-mark,
+.research-theme .login-emblem .kanshan-mark {
+  color: #bad5f4;
+}
+.research-theme .login-intro,
+.research-theme .login-tagline,
+.research-theme .login-owner,
+.research-theme .login-footer,
+.research-theme .login-test-account small {
+  color: #b7cadf;
+}
+.research-theme .login-geography svg path {
+  stroke: #709ac2;
+}
+.research-theme .login-geography svg circle {
+  fill: #b3d4f4;
+}
+.research-theme .trial-quota-help {
+  color: #b7cde2;
+  font-size: 12px;
+  margin: 0 0 20px;
+}
+.research-theme .trial-quota-help summary {
+  cursor: pointer;
+  color: #a8d0f6;
+  padding: 3px 0;
+}
+.research-theme .trial-quota-help p {
+  line-height: 1.8;
+  margin-top: 8px;
+}
+.research-theme .login-test-account code {
+  color: #edf4fd;
+}
