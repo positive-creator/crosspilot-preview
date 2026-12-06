@@ -103,7 +103,8 @@ class AnalysisService:
                         results.append(HypothesisResult(analysis_kind="system", hypothesis_id=hypothesis.id, status="INSUFFICIENT", counts={s.value: len(evidence) if s == Stance.NEUTRAL else 0 for s in Stance}, evidence=evidence, ai_summary="真实数据采集成功；本次未启用 AI 模型，以下评论仅作为原始证据展示。" if reviews else source_note or "未执行 AI 分析：数据源未返回可用评论。", gaps=[source_note or "尚未调用 AI 模型，不能判断评论对该卖点的立场。"], questions=[], copy_a="", copy_b="", actions=["先向 Bright Data 核查评论来源的可用性，补充可用评论后再判断卖点。" if source_note else "确认模型费用后，再运行带 AI 立场的分析。"], inference_label="系统数据检查，非 AI 生成结论。"))
                 stage("校验证据引用与整理结果")
                 label = "Amazon 美国站（US）" if req.marketplace == "US" else "Amazon 德国站（DE）"
-                task.result = AnalysisResponse(product=product, collection=stats, retrieved_at=collection.retrieved_at, applicability=(f"本次使用已存真实评论，原采集时间 {cached.retrieved_at}，并非重新抓取的最新评论。" if cached is not None else "") + f"采集站点为 {label}。评论者所在地与国籍未验证。下一步拟验证的市场为「{req.target_market}」。", results=results, collection_ids=collection.snapshot_ids, raw_reviews=reviews)
+                scope = f"请求站点为 {label}。" + (f"本批实际评论来源为 {stats.review_source_domain}，仅作探索线索。" if stats.review_source_domain else "")
+                task.result = AnalysisResponse(product=product, collection=stats, retrieved_at=collection.retrieved_at, applicability=(f"本次使用已存真实评论，原采集时间 {cached.retrieved_at}，并非重新抓取的最新评论。" if cached is not None else "") + scope + f"评论者所在地与国籍未验证。下一步拟验证的市场为「{req.target_market}」。", results=results, collection_ids=collection.snapshot_ids, raw_reviews=reviews)
                 if cached is not None:
                     task.result.source = '已保存的真实 Amazon 评论（保留原始来源）'
                     task.result.costs = {'actual_usd':None, 'billing_verified':False, 'note':'本次未请求外部采集；AI为当前问题重新分析已有真实评论。'}
