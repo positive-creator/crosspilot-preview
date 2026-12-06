@@ -40,6 +40,8 @@ class Hypothesis(DTO):
     id: str = Field(min_length=1, max_length=100, pattern=r"^[\w-]+$")
     text: str = Field(min_length=1, max_length=200)
     source_keys: list[str] = Field(default_factory=list, max_length=5)
+    viewpoint_summary: str | None = Field(default=None, max_length=60)
+    search_keyword: str | None = Field(default=None, max_length=80)
 
     @field_validator("text")
     @classmethod

@@ -103,7 +103,7 @@ async function search() {
       />
       <p class="field-hint">访问码仅在当前页面内存中使用。无需填写 Amazon 或通义千问 API Key。</p>
     </template>
-    <fieldset v-if="auth.session.value.role === 'owner'" class="source-method">
+    <fieldset v-if="auth.session.value.authenticated" class="source-method">
       <legend>评论来源</legend>
       <label
         ><input

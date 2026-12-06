@@ -127,7 +127,7 @@ useHead({ title: '登录出海工作台 · 看山出海' })
           <p>用户名 <code>demo</code></p>
           <p>密码 <code>CrossPilot2026!</code></p>
           <small
-            >可体验知乎检索与评论导入分析。本站公开测试号每天共享
+            >可体验观点整理、Amazon 自动获取与评论分析。本站公开测试号每天共享
             {{ auth.session.value.demo_model_daily_limit }} 次 AI
             调用，不代表千问账户余额；每天北京时间 08:00 重置，回看结果不计次。</small
           >

@@ -28,7 +28,7 @@ class AnalysisService:
             self.store.task(task)
         return task
 
-    async def run(self, task_id, imported=None):
+    async def run(self, task_id, imported=None, before_model=None):
         task = self.store.get_task(task_id)
         async with self.lock:
             def stage(value):
@@ -76,6 +76,8 @@ class AnalysisService:
                 if collection.reviews and stats.usable == 0 and not blocked:
                     raise PipelineError("NO_USABLE_REVIEWS", "数据源返回的记录均为空、错误或与商品及采集站点不符。清洗统计已保存。")
                 if use_model and reviews:
+                    if before_model is not None:
+                        before_model()
                     stage("AI 逐条审查证据与立场")
                     payload = EvidenceExtractor().payload(product, req.hypotheses, reviews, req.target_market)
                     output = await self.model.analyze(payload)

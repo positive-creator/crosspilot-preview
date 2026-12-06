@@ -18,6 +18,7 @@ from .prompts import PROMPT_VERSION
 from .zhihu import ZhihuSearchService
 from pydantic import BaseModel, Field, field_validator
 from .auth import BrowserAuth, COOKIE
+from .outline import OutlineService, OutlineRequest
 
 
 class ZhihuSearchRequest(BaseModel):
@@ -64,6 +65,8 @@ def create_app(settings=None, provider=None, model=None):
     app.state.service, app.state.store = service, store
     zhihu = ZhihuSearchService(settings, store)
     auth = BrowserAuth(settings, store)
+    outlines = OutlineService(settings, store)
+    app.state.outlines = outlines
     search_lock = asyncio.Lock()
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"], allow_credentials=False)
 
@@ -84,8 +87,8 @@ def create_app(settings=None, provider=None, model=None):
             if access_token and not role:
                 return JSONResponse(status_code=401, content={"error": {"code": "LIVE_ACCESS_REQUIRED", "message": "请输入正确的真实分析访问码。访问码由网站所有者保管，不是 Amazon 或通义千问 API Key。"}})
             if role == 'demo':
-                if request.url.path not in ('/api/analysis/import', '/api/zhihu/search', '/api/zhihu/resolve', '/api/model/check'):
-                    return JSONResponse(status_code=403, content={'error': {'code': 'TRIAL_SCOPE', 'message': '测试账号支持评论导入分析、知乎检索和结果回看；自动采集仅供项目所有者使用。'}})
+                if request.url.path not in ('/api/analysis', '/api/amazon/search', '/api/zhihu/outline', '/api/analysis/import', '/api/zhihu/search', '/api/zhihu/resolve', '/api/model/check'):
+                    return JSONResponse(status_code=403, content={'error': {'code': 'TRIAL_SCOPE', 'message': '测试账号支持有界自动获取、观点整理和评论分析；此操作不在体验范围内。'}})
         # Reject browser cross-origin writes.
         origin = request.headers.get("origin")
         if request.method == "POST" and origin and origin not in settings.cors_origins:
@@ -117,6 +120,8 @@ def create_app(settings=None, provider=None, model=None):
     async def validation_error(request, error):
         if request.url.path.startswith('/api/session'):
             return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_LOGIN_INPUT', 'message': '请填写用户名和密码。'}})
+        if request.url.path == '/api/zhihu/outline':
+            return JSONResponse(status_code=422, content={'error': {'code': 'OUTLINE_INVALID_INPUT', 'message': '请提供1–5条有效的知乎观点来源。'}})
         if request.url.path == '/api/zhihu/resolve':
             return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_ZHIHU_URL', 'message': '请填写有效的知乎问题、回答、文章或想法 HTTPS 链接。'}})
         return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、1–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
@@ -127,7 +132,7 @@ def create_app(settings=None, provider=None, model=None):
         model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id, "live_access_required": bool(access_token)}
         preview = store.get_task(preview_task_id) if preview_task_id else None
         model_info['preview_ai_available'] = bool(preview and preview.result and preview.result.collection.usable and any(r.analysis_kind == 'ai' for r in preview.result.results))
-        return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
+        return {**model_info, "status": "ok", "provider_configured": bool(settings.brightdata_api_key and settings.brightdata_api_key.get_secret_value().strip()), "model_configured": bool(settings.model_api_key and settings.model_api_key.get_secret_value().strip() and settings.model_name), "collection_authorized": settings.allow_data_collection, "model_authorized": settings.allow_model_calls, "max_reviews": settings.max_reviews, "search_limit": settings.search_limit, "marketplaces": {"US": "文档支持，尚需真实采集验收", "DE": "使用全球商品接口；评论站点可用性尚未实测"}}
 
     @app.post("/api/model/check")
     async def check_model(request: Request):
@@ -141,6 +146,11 @@ def create_app(settings=None, provider=None, model=None):
         if output.hypotheses:
             raise PipelineError("MODEL_OUTPUT_INVALID", "模型连接成功，但未按连接检查要求返回空结果。")
         return {"status": "ok", "model_name": settings.model_name, "message": "模型已完成真实接口调用；此检查不代表市场分析结果。"}
+
+    @app.post('/api/zhihu/outline')
+    async def outline_viewpoints(request: OutlineRequest, browser_request: Request):
+        demo = (auth.read(browser_request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo'
+        return await outlines.outline(request, auth.reserve_model if demo else None)
 
     @app.get('/api/zhihu/status')
     def zhihu_status():
@@ -172,7 +182,7 @@ def create_app(settings=None, provider=None, model=None):
         return BudgetLedger(settings.database_path, settings.monthly_credit_budget).summary()
 
     @app.post("/api/amazon/search", response_model=SearchResponse)
-    async def search(request: SearchRequest):
+    async def search(request: SearchRequest, browser_request: Request):
         import hashlib
         from uuid import uuid4
         limit = min(request.limit, settings.search_limit)
@@ -181,6 +191,9 @@ def create_app(settings=None, provider=None, model=None):
             cached = store.search_cached(key, settings.cache_ttl_seconds)
             if cached:
                 return {**cached, "estimated_record_credits": 0}
+            settings.require_provider()
+            if (auth.read(browser_request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo':
+                auth.reserve_collection()
             run_id = 'search-' + str(uuid4())
             rows, snapshot = await amazon_provider.search(request.keyword, request.marketplace, limit, lambda _: None, lambda kind, snap, payload: store.raw(run_id, kind, snap, payload))
             products, duplicates = AmazonDataNormalizer().search(rows, request.keyword, request.marketplace, limit)
@@ -196,10 +209,18 @@ def create_app(settings=None, provider=None, model=None):
         return {**data, "reviews": data["reviews"][:limit], "marketplace": marketplace}
 
     @app.post("/api/analysis", status_code=202)
-    def analyze(request: AnalysisRequest, background: BackgroundTasks):
+    def analyze(request: AnalysisRequest, background: BackgroundTasks, browser_request: Request):
         # Single-process bounded queue: no automatic retries and no distributed workers.
+        demo = (auth.read(browser_request.cookies.get(COOKIE, '')) or {}).get('role') == 'demo'
+        settings.require_provider()
+        if settings.allow_model_calls:
+            settings.require_model()
+        if demo:
+            if settings.allow_model_calls and auth.remaining() == 0:
+                raise PipelineError('TRIAL_LIMIT', '今日共享 AI 次数已用完；未开始采集，可查看已有结果。', 429)
+            auth.reserve_collection()
         task = service.create(request)
-        background.add_task(service.run, task.id)
+        background.add_task(service.run, task.id, before_model=auth.reserve_model if demo else None)
         return task
 
     @app.post("/api/analysis/import", status_code=202)

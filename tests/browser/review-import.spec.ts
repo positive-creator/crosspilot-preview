@@ -29,6 +29,7 @@ test('one-question review analysis requires fresh approval, preserves task after
   await page.getByRole('button', { name: '已有想法，直接验证' }).click()
   await page.getByLabel('你想验证什么？').fill('SYNTHETIC single question')
   await page.getByRole('button', { name: '确认问题，找证据' }).click()
+  await page.getByRole('button', { name: '补充已有评论', exact: true }).click()
   await page.getByLabel('商品链接或 ASIN *', { exact: true }).fill('B07PVFB73Y')
   await page.getByLabel('商品名称 *', { exact: true }).fill('SYNTHETIC product')
   await page.getByLabel('评论 1 原文 *', { exact: true }).fill('SYNTHETIC exact original')

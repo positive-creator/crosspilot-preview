@@ -21,6 +21,7 @@ class BrowserAuth:
         with store.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS trial_usage(day TEXT PRIMARY KEY, calls INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS trial_collection_usage(day TEXT PRIMARY KEY, calls INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS login_attempts(bucket INTEGER PRIMARY KEY, calls INTEGER NOT NULL);
             ''')
 
@@ -73,9 +74,24 @@ class BrowserAuth:
                 raise PipelineError('TRIAL_LIMIT', '今日共享 AI 体验次数已用完。仍可查看已保存的真实 AI 结果，或明日再试。', 429)
             db.execute('INSERT INTO trial_usage VALUES (?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1', (day,))
 
+    def collection_remaining(self):
+        day = datetime.now(timezone.utc).date().isoformat()
+        with self.store.connect() as db:
+            row = db.execute('SELECT calls FROM trial_collection_usage WHERE day=?', (day,)).fetchone()
+        return max(0, self.settings.demo_collection_daily_limit - (row[0] if row else 0))
+
+    def reserve_collection(self):
+        day = datetime.now(timezone.utc).date().isoformat()
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT calls FROM trial_collection_usage WHERE day=?', (day,)).fetchone()
+            if self.settings.demo_collection_daily_limit == 0 or row and row[0] >= self.settings.demo_collection_daily_limit:
+                raise PipelineError('TRIAL_COLLECTION_LIMIT', '今日共享自动获取次数已用完，可使用已保存结果或补充已有评论。', 429)
+            db.execute('INSERT INTO trial_collection_usage VALUES (?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1', (day,))
+
     def describe(self, token):
         data = self.read(token or '')
         return {'authenticated': bool(data), 'role': data['role'] if data else None,
                 'username': data['username'] if data else None,
                 'demo_model_daily_limit': self.settings.demo_model_daily_limit,
-                'demo_model_remaining': self.remaining()}
+                'demo_model_remaining': self.remaining(), 'demo_collection_daily_limit': self.settings.demo_collection_daily_limit, 'demo_collection_remaining': self.collection_remaining()}

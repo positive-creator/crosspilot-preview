@@ -19,6 +19,7 @@ const props = defineProps<{
   embedded?: boolean
   initialQuery?: string
   initialSources?: ZhihuContext[]
+  preparing?: boolean
 }>()
 const emit = defineEmits<{
   choose: [sources: ZhihuContext[]]
@@ -37,6 +38,7 @@ function isChosen(item: ZhihuContext) {
   return chosen.value.some((v) => sourceKey(v) === sourceKey(item))
 }
 function toggle(item: ZhihuContext) {
+  if (props.preparing) return
   error.value = ''
   if (isChosen(item)) chosen.value = chosen.value.filter((v) => sourceKey(v) !== sourceKey(item))
   else if (chosen.value.length < 5) chosen.value = [...chosen.value, item]
@@ -301,7 +303,11 @@ onMounted(async () => {
         <h3>
           {{ item.title }}<span v-if="item.origin === 'snapshot'"> · {{ index + 1 }}</span>
         </h3>
-        <blockquote>{{ item.excerpt }}</blockquote>
+        <blockquote class="viewpoint-preview">{{ item.excerpt }}</blockquote>
+        <details class="viewpoint-full-excerpt">
+          <summary>阅读完整摘录</summary>
+          <blockquote>{{ item.excerpt }}</blockquote>
+        </details>
         <div class="zhihu-record-actions">
           <a :href="item.source_url" target="_blank" rel="noopener noreferrer"
             >回知乎核对原文 <ExternalLink :size="13"
@@ -310,7 +316,7 @@ onMounted(async () => {
             <input
               type="checkbox"
               :checked="isChosen(item)"
-              :disabled="chosen.length >= 5 && !isChosen(item)"
+              :disabled="preparing || (chosen.length >= 5 && !isChosen(item))"
               :aria-label="`已阅读，选择观点：${item.title}`"
               @change="toggle(item)"
             />
@@ -357,7 +363,7 @@ onMounted(async () => {
     </details>
     <div v-if="embedded && chosen.length" class="viewpoint-basket">
       <div>
-        <strong>已选 {{ chosen.length }} 条观点</strong><span>汇总后确认验证问题</span>
+        <strong>已选 {{ chosen.length }} 条观点</strong><span>AI 整理后确认问题 · 缓存优先</span>
       </div>
       <ul>
         <li v-for="(item, index) in chosen" :key="sourceKey(item)">
@@ -367,8 +373,8 @@ onMounted(async () => {
           </button>
         </li>
       </ul>
-      <button class="button primary" @click="continueSelection">
-        带入确认问题 <ArrowRight :size="16" />
+      <button class="button primary" :disabled="preparing" @click="continueSelection">
+        {{ preparing ? '正在整理观点…' : '带入确认问题' }} <ArrowRight :size="16" />
       </button>
     </div>
     <div v-if="selected && !embedded" class="zhihu-selection">

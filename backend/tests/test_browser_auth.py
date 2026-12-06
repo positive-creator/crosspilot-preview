@@ -46,8 +46,8 @@ def test_trial_login_cookie_scope_and_logout(settings, request_data):
         assert 'samesite=lax' in response.headers['set-cookie'].lower()
         assert 'SYNTHETIC-OWNER' not in response.text
         assert client.get('/api/session').json()['authenticated']
-        assert client.post('/api/analysis', json=request_data).status_code == 403
-        assert client.post('/api/amazon/search', json={'keyword':'test'}).status_code == 403
+        assert client.post('/api/model/unsupported', json={}).status_code == 403
+
         task = client.post('/api/analysis/import', json=payload(request_data))
         assert task.status_code == 202
         result = client.get('/api/analysis/'+task.json()['id']).json()
@@ -120,3 +120,46 @@ def test_research_reads_require_login_and_logout_revokes_access(settings, reques
         assert client.get(path).status_code == 200
         client.post('/api/session/logout')
         assert client.get(path).status_code == 401
+
+
+def test_demo_automatic_collection_is_bounded_and_model_quota_only_used_with_reviews(settings, request_data):
+    settings.demo_collection_daily_limit = 1
+    with TestClient(app_for(settings)) as client:
+        login(client)
+        response = client.post('/api/analysis', json=request_data)
+        assert response.status_code == 202
+        task = client.get('/api/analysis/' + response.json()['id']).json()
+        assert task['status'] == 'complete'
+        assert all(r['analysis_kind'] == 'ai' for r in task['result']['results'])
+        assert client.get('/api/session').json()['demo_model_remaining'] == 2
+        assert client.get('/api/session').json()['demo_collection_remaining'] == 0
+        second = client.post('/api/analysis', json=request_data)
+        assert second.status_code == 429 and second.json()['error']['code'] == 'TRIAL_COLLECTION_LIMIT'
+
+
+def test_blocked_auto_collection_never_uses_model_quota(settings, request_data):
+    from .conftest import collection
+    class BlockedProvider(SyntheticProvider):
+        async def fetch(self, *args, **kwargs):
+            data = collection()
+            data.reviews = [{'error_code':'blocked', 'error':'Sign in to see customer reviews.'}]
+            return data
+    settings.live_access_token = SecretStr('SYNTHETIC-OWNER')
+    with TestClient(create_app(settings, BlockedProvider(), SyntheticModel())) as client:
+        login(client)
+        response = client.post('/api/analysis', json=request_data)
+        assert response.status_code == 202
+        task = client.get('/api/analysis/' + response.json()['id']).json()
+        assert task['result']['collection']['review_access'] == 'login_required'
+        assert all(result['analysis_kind'] == 'system' for result in task['result']['results'])
+        assert client.get('/api/session').json()['demo_model_remaining'] == 3
+
+
+def test_exhausted_model_quota_stops_before_collection(settings, request_data):
+    settings.demo_model_daily_limit = 0
+    with TestClient(app_for(settings)) as client:
+        login(client)
+        response = client.post('/api/analysis', json=request_data)
+        assert response.status_code == 429
+        assert response.json()['error']['code'] == 'TRIAL_LIMIT'
+        assert client.get('/api/session').json()['demo_collection_remaining'] == 3

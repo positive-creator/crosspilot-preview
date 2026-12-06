@@ -107,6 +107,7 @@ test('local parser rejects saved login page and wrong ASIN without uploading HTM
   await page.getByRole('button', { name: '已有想法，直接验证' }).click()
   await page.getByLabel('你想验证什么？').fill('SYNTHETIC question')
   await page.getByRole('button', { name: '确认问题，找证据' }).click()
+  await page.getByRole('button', { name: '补充已有评论', exact: true }).click()
   await page.getByLabel('商品链接或 ASIN *', { exact: true }).fill('B07PVFB73Y')
   await page.getByText('从已登录浏览器保存的页面读取评论', { exact: true }).click()
   const upload = page.getByLabel('选择已保存的 Amazon 评论页面')

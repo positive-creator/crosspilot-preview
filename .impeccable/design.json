@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T14:20:31.757819+00:00",
+  "generatedAt": "2026-12-06T23:50:00+08:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
@@ -404,6 +404,13 @@
       "kind": "custom",
       "html": "<section class=\"ds-viewpoints\"><label><input type=\"checkbox\" />已阅读，选入研究</label><p>已选观点保留在清单，可移除后重新选择。</p><button>带入确认问题</button></section>",
       "name": "观点复选清单"
+    },
+    {
+      "description": "短概括在问题上方，原文折叠可核对；AI失败保留手写。",
+      "kind": "input",
+      "css": ".ds-outline{background:#102238;color:#e5edf8;border:1px solid #293e57;border-radius:14px;padding:24px;font:14px/1.8 sans-serif}.ds-outline label{display:grid;gap:8px;margin-top:20px}.ds-outline textarea{background:#091a2b;color:#e5edf8;border:1px solid #49617b;border-radius:7px;padding:11px 12px;font:inherit;resize:vertical}.ds-outline textarea:focus-visible{outline:2px solid #9cc9f5;outline-offset:2px}.ds-outline summary{color:#b8d5ee;cursor:pointer}.ds-outline summary:hover{color:#edf5ff}",
+      "name": "观点概括与问题",
+      "html": "<section class=\"ds-outline\"><details><summary>查看原文</summary><p>回看已选来源</p></details><label>观点概括<textarea rows=\"2\" maxlength=\"60\"></textarea></label><label>验证问题<textarea rows=\"3\" maxlength=\"100\"></textarea></label></section>"
     }
   ],
   "narrative": {

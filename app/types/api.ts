@@ -9,6 +9,7 @@ export interface ApiHealth {
   collection_authorized: boolean
   model_authorized: boolean
   max_reviews: number
+  search_limit?: number
 }
 export interface ImportedReview {
   asin: string
@@ -96,7 +97,13 @@ export interface ApiTask {
     max_reviews: number
     zhihu_contexts?: import('./zhihu').ZhihuContext[]
     zhihu_context?: import('./zhihu').ZhihuContext | null
-    hypotheses: Array<{ id: string; text: string; source_keys?: string[] }>
+    hypotheses: Array<{
+      id: string
+      text: string
+      source_keys?: string[]
+      viewpoint_summary?: string | null
+      search_keyword?: string | null
+    }>
   }
   id: string
   status: 'queued' | 'running' | 'complete' | 'failed'

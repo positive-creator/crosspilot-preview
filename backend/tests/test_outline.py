@@ -1,0 +1,73 @@
+"""SYNTHETIC outline responses; no external model requests."""
+import asyncio
+import json
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from backend.app.outline import OutlineService, OutlineRequest
+from backend.app.storage import Store
+from backend.app.errors import PipelineError
+from backend.app.main import create_app
+from .test_zhihu import CONTEXT
+from .conftest import SyntheticProvider, SyntheticModel
+
+
+def outline_request():
+    return OutlineRequest(sources=[{'key': 'source-1234', 'context': CONTEXT}])
+
+
+def output():
+    return {'items': [{'key': 'source-1234', 'summary': '合成测试：短途出行更重视便携与取物。', 'question': '合成测试：轻巧与取物方便是否比容量更重要？', 'search_keyword': 'travel bags'}]}
+
+
+def test_outline_uses_one_model_call_validates_and_reuses_cache(settings):
+    calls, reservations = [], []
+    def upstream(request):
+        calls.append(request)
+        body = json.loads(request.content)
+        assert body['model'] == settings.model_name
+        assert body['max_tokens'] <= 3000
+        assert 'SYNTHETIC claim' in str(body['messages'])
+        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(output())}}]})
+    service = OutlineService(settings, Store(settings.database_path), httpx.MockTransport(upstream))
+    async def run():
+        first = await service.outline(outline_request(), lambda: reservations.append(1))
+        second = await service.outline(outline_request(), lambda: reservations.append(1))
+        assert not first['cached'] and second['cached']
+        assert first['items'] == output()['items']
+    asyncio.run(run())
+    assert len(calls) == len(reservations) == 1
+
+
+@pytest.mark.parametrize('kind', ['wrong-key', 'too-long', 'http-failure'])
+def test_outline_rejects_invalid_output_without_retries_or_secret_echo(settings, kind):
+    calls = []
+    def upstream(request):
+        calls.append(request)
+        if kind == 'http-failure':
+            return httpx.Response(403, text='SYNTHETIC-PRIVATE-KEY')
+        payload = output()
+        if kind == 'wrong-key': payload['items'][0]['key'] = 'source-9999'
+        if kind == 'too-long': payload['items'][0]['summary'] = '合成' * 100
+        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(payload)}}]})
+    service = OutlineService(settings, Store(settings.database_path), httpx.MockTransport(upstream))
+    async def run():
+        with pytest.raises(PipelineError) as failure:
+            await service.outline(outline_request())
+        assert 'PRIVATE' not in failure.value.message
+    asyncio.run(run())
+    assert len(calls) == 1
+
+
+def test_demo_outline_scope_and_shared_model_quota(settings):
+    from pydantic import SecretStr
+    settings.live_access_token = SecretStr('SYNTHETIC-OWNER')
+    app = create_app(settings, SyntheticProvider(), SyntheticModel())
+    app.state.outlines.transport = httpx.MockTransport(lambda request: httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(output())}}]}))
+    with TestClient(app) as client:
+        assert client.post('/api/zhihu/outline', json=outline_request().model_dump()).status_code == 401
+        client.post('/api/session/login', json={'username': 'demo', 'password': 'CrossPilot2026!'})
+        assert client.post('/api/zhihu/outline', json=outline_request().model_dump()).status_code == 200
+        assert client.get('/api/session').json()['demo_model_remaining'] == 2
+        assert client.post('/api/zhihu/outline', json=outline_request().model_dump()).json()['cached']
+        assert client.get('/api/session').json()['demo_model_remaining'] == 2

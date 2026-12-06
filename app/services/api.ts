@@ -45,6 +45,8 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 2000
     clearTimeout(timer)
   }
 }
+export const fetchCollectionBudget = () =>
+  request<{ remaining_local_budget: number; monthly_limit: number }>('/amazon/budget')
 export const fetchHealth = () => request<ApiHealth>('/health')
 export const fetchZhihuStatus = () => request<ZhihuStatus>('/zhihu/status')
 export const searchZhihuSnapshot = (query: string) =>
@@ -68,6 +70,22 @@ export const resolveZhihuLink = (url: string) =>
       body: JSON.stringify({ url }),
     },
     45000,
+  )
+export interface ViewpointOutline {
+  key: string
+  summary: string
+  question: string
+  search_keyword: string
+}
+export const outlineViewpoints = (sources: Array<{ key: string; context: ZhihuContext }>) =>
+  request<{ items: ViewpointOutline[]; cached: boolean }>(
+    '/zhihu/outline',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sources }),
+    },
+    105000,
   )
 export const checkModelConnection = () =>
   request<{ message: string }>('/model/check', { method: 'POST' }, 100000)
@@ -110,6 +128,8 @@ export async function analyzeAmazon(
         id: h.id,
         text: h.text,
         source_keys: h.sourceKeys || [],
+        viewpoint_summary: h.summary || null,
+        search_keyword: h.searchKeyword || null,
       })),
     }),
   })

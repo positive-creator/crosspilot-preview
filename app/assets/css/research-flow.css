@@ -692,3 +692,126 @@
   overflow-y: hidden;
   resize: none;
 }
+
+.flow-viewpoint-summary {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.evidence-source-tabs {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin: 28px 0;
+}
+.evidence-source-tabs button {
+  color: var(--muted);
+  padding: 0 0 12px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+.evidence-source-tabs button.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.flow-product-search label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.flow-product-search > div {
+  display: flex;
+  gap: 12px;
+}
+.flow-product-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid #49617b;
+  border-radius: 7px;
+}
+.flow-product-search p {
+  margin: 12px 0 24px;
+  font-size: 13px;
+}
+.flow-product-results {
+  margin-bottom: 24px;
+}
+.flow-product-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.flow-product-results button strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.flow-product-results button span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.flow-product-results button.chosen span {
+  color: var(--primary);
+}
+.flow-selected-product {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.flow-selected-product > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.flow-selected-product > strong {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.flow-question-item .field-label {
+  display: block;
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.flow-question-item .field-label input,
+.flow-question-item .field-label textarea {
+  margin-top: 8px;
+}
+.viewpoint-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.viewpoint-full-excerpt summary {
+  font-size: 13px;
+  color: var(--primary);
+  cursor: pointer;
+  margin: 12px 0 18px;
+}
+@media (max-width: 760px) {
+  .flow-product-search > div {
+    flex-direction: column;
+  }
+  .flow-product-search .button {
+    align-self: flex-start;
+  }
+  .evidence-source-tabs {
+    gap: 16px;
+  }
+}

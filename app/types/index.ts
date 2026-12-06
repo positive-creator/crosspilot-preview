@@ -23,6 +23,8 @@ export interface Hypothesis {
   id: string
   text: string
   sourceKeys?: string[]
+  summary?: string
+  searchKeyword?: string
   scenario?: EvidenceStatus
 }
 export interface EvidenceLink {

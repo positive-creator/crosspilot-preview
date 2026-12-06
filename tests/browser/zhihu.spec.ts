@@ -11,6 +11,24 @@ test.beforeEach(async ({ page }) => {
   await page.request.post('/api/session/login', {
     data: { username: 'demo', password: 'CrossPilot2026!' },
   })
+  await page.route('**/api/zhihu/outline', (r) => {
+    const sources = r.request().postDataJSON().sources
+    return r.fulfill({
+      json: {
+        cached: false,
+        items: sources.map((v: any, index: number) => ({
+          key: v.key,
+          summary: 'SYNTHETIC concise viewpoint ' + index,
+          question:
+            'SYNTHETIC question: ' +
+            (v.context.excerpt.includes('second')
+              ? 'second viewpoint needs verification across users and conditions'
+              : 'first viewpoint'),
+          search_keyword: 'travel bags',
+        })),
+      },
+    })
+  })
   await page.route('**/api/zhihu/status', (r) =>
     r.fulfill({ json: { configured: false, enabled: false, daily_limit: 3 } }),
   )
@@ -57,12 +75,13 @@ test('source, single question, review input and progress survive refresh; new re
   await page.getByRole('checkbox', { name: /已阅读，选择观点/ }).check()
   await page.getByRole('button', { name: '带入确认问题' }).click()
   await expect(page.locator('.flow-original')).toHaveText(source.excerpt)
-  await expect(page.getByLabel('你想验证什么？')).toHaveValue(/这段经验/)
+  await expect(page.getByLabel('你想验证什么？')).toHaveValue(/SYNTHETIC question/)
   await page.getByLabel('你想验证什么？').fill('SYNTHETIC single question')
   await page.reload()
   await expect(page.getByLabel('你想验证什么？')).toHaveValue('SYNTHETIC single question')
   await expect(page.locator('.flow-original')).toHaveText(source.excerpt)
   await page.getByRole('button', { name: '确认问题，找证据' }).click()
+  await page.getByRole('button', { name: '补充已有评论', exact: true }).click()
   await page.getByLabel('商品链接或 ASIN *', { exact: true }).fill('B07PVFB73Y')
   await page.getByLabel('评论 1 原文 *', { exact: true }).fill('SYNTHETIC unfinished review')
   await page.reload()
@@ -82,7 +101,7 @@ test('source, single question, review input and progress survive refresh; new re
   await expect(page.getByLabel('评论 1 原文 *', { exact: true })).toHaveValue(
     'SYNTHETIC unfinished review',
   )
-  expect(paid).toEqual([])
+  expect(paid).toEqual(['/api/zhihu/outline'])
 })
 test('manual source rejects unsafe hosts without fetching arbitrary URLs', async ({ page }) => {
   await page.goto('/workspace')
@@ -231,7 +250,7 @@ test('read checkboxes aggregate across searches and keep source-question-result 
   await expect(page.locator('.viewpoint-basket')).toContainText('已选 2 条观点')
   await page.getByRole('button', { name: '带入确认问题' }).click()
   await expect(page.locator('.flow-original')).toHaveCount(2)
-  await expect(page.getByLabel('验证问题 2', { exact: true })).toHaveValue(/second excerpt/)
+  await expect(page.getByLabel('验证问题 2', { exact: true })).toHaveValue(/second viewpoint/)
   await expect
     .poll(() =>
       page
@@ -245,6 +264,7 @@ test('read checkboxes aggregate across searches and keep source-question-result 
   await page.getByRole('button', { name: '带入确认问题' }).click()
   await expect(page.getByLabel('你想验证什么？')).toHaveValue('SYNTHETIC first confirmed')
   await page.getByRole('button', { name: '确认问题，找证据' }).click()
+  await page.getByRole('button', { name: '补充已有评论', exact: true }).click()
   const id = '00000000-0000-4000-8000-000000000099'
   let submitted: any
   await page.route('**/api/analysis/import', (r) => {

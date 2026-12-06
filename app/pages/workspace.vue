@@ -21,7 +21,11 @@ import {
   analyzeAmazon,
   ApiError,
   fetchHealth,
+  fetchCollectionBudget,
   fetchAnalysisTask,
+  outlineViewpoints,
+  searchAmazon,
+  type AmazonSearchResult,
 } from '~/services/api'
 import type { ApiHealth, ApiResult, ReviewImportPayload } from '~/types/api'
 import { emptyReviewImport } from '~/services/reviewImport'
@@ -61,7 +65,7 @@ const mode = ref<'live'>('live')
 const amazonInput = ref('')
 const marketplace = ref<'US' | 'DE'>('US')
 const reviewLimit = ref(2)
-const sourceMode = ref<'collect' | 'import'>('import')
+const sourceMode = ref<'collect' | 'import'>('collect')
 const importDraft = ref(emptyReviewImport())
 const preparedImport = ref<ReviewImportPayload | null>(null)
 watch(sourceMode, () => {
@@ -69,6 +73,7 @@ watch(sourceMode, () => {
 })
 const health = ref<ApiHealth | null>(null)
 const connectionError = ref('')
+const collectionBudget = ref<{ remaining_local_budget: number; monthly_limit: number } | null>(null)
 const realStage = ref('准备提交分析')
 const taskId = ref('')
 const realData = ref<ApiResult | null>(null)
@@ -124,6 +129,33 @@ const researchTitle = ref('新的观点研究')
 const draftStatus = ref('')
 const draftReady = ref(false)
 const advancedSource = ref(false)
+const outlining = ref(false)
+const amazonKeyword = ref('')
+const findingProducts = ref(false)
+const productSearch = ref<AmazonSearchResult | null>(null)
+const productSearchError = ref('')
+async function findProducts() {
+  if (findingProducts.value || !amazonKeyword.value.trim()) return
+  findingProducts.value = true
+  productSearchError.value = ''
+  productSearch.value = null
+  try {
+    productSearch.value = await searchAmazon(amazonKeyword.value.trim(), marketplace.value)
+  } catch (e) {
+    productSearchError.value = e instanceof Error ? e.message : '找商品失败，请稍后重试。'
+  } finally {
+    findingProducts.value = false
+    void auth.refresh()
+  }
+}
+function pickProduct(item: AmazonSearchResult['products'][number]) {
+  amazonInput.value = item.asin
+  product.value.name = item.title || item.asin
+}
+watch(marketplace, () => {
+  productSearch.value = null
+})
+
 const outcomeTab = ref<'evidence' | 'plan' | 'discussion'>('evidence')
 let mounted = true
 let draftTimer: ReturnType<typeof setTimeout> | undefined
@@ -150,6 +182,7 @@ const editingImport = computed(
   () => mode.value === 'live' && sourceMode.value === 'import' && !current.value && !busy.value,
 )
 async function openImportEditor() {
+  sourceMode.value = 'import'
   if (!importDraft.value.productTitle && product.value.name)
     importDraft.value.productTitle = product.value.name
   if (results.value.length) {
@@ -179,11 +212,20 @@ const visibleEvidence = computed(
     ) || [],
 )
 const selectedHypothesis = computed(() => hypotheses.value.find((h) => h.id === selected.value))
+const conciseFocus = computed(() => {
+  const h = selectedHypothesis.value || hypotheses.value[0]
+  return (
+    h?.summary ||
+    (h?.text ? h.text.slice(0, 60) + (h.text.length > 60 ? '…' : '') : '待确认验证问题')
+  )
+})
 async function checkConnection() {
   connectionError.value = ''
   health.value = null
   try {
-    health.value = await fetchHealth()
+    const [connection, budget] = await Promise.all([fetchHealth(), fetchCollectionBudget()])
+    health.value = connection
+    collectionBudget.value = budget
   } catch (e) {
     connectionError.value = e instanceof ApiError ? e.message : '后端连接失败。'
   }
@@ -221,9 +263,12 @@ async function reset() {
   flowStep.value = 1
   outcomeTab.value = 'evidence'
   advancedSource.value = false
+  productSearch.value = null
+  productSearchError.value = ''
+  amazonKeyword.value = ''
   zhihuContext.value = null
   zhihuContexts.value = []
-  sourceMode.value = 'import'
+  sourceMode.value = 'collect'
   importDraft.value = emptyReviewImport()
   preparedImport.value = null
   productOpen.value = true
@@ -384,22 +429,51 @@ function selectSources(contexts: ZhihuContext[]) {
     taskId.value = ''
   }
 }
-function chooseSource(contexts: ZhihuContext[]) {
+async function chooseSource(contexts: ZhihuContext[]) {
+  if (outlining.value) return
   selectSources(contexts)
   if (!zhihuContexts.value.length) return
   const old = hypotheses.value
+  outlining.value = true
+  busy.value = true
+  error.value = ''
+  let outlines: Awaited<ReturnType<typeof outlineViewpoints>>['items'] = []
+  const missing = zhihuContexts.value.filter(
+    (context) => !old.some((h) => h.summary && h.sourceKeys?.includes(sourceKey(context))),
+  )
+  try {
+    if (missing.length)
+      outlines = (
+        await outlineViewpoints(missing.map((context) => ({ key: sourceKey(context), context })))
+      ).items
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'AI观点整理暂未完成，可自行填写简短观点和问题。'
+  } finally {
+    outlining.value = false
+    busy.value = false
+    void auth.refresh()
+  }
+  if (!mounted) return
   hypotheses.value = zhihuContexts.value.map((context) => {
     const key = sourceKey(context)
     const existing = old.find((h) => h.sourceKeys?.includes(key))
-    return (
-      existing || {
-        id: key,
-        sourceKeys: [key],
-        text: `这段经验在目标市场是否同样成立：${context.excerpt.slice(0, 100)}${context.excerpt.length > 100 ? '…' : ''}`,
-      }
-    )
+    const outline = outlines.find((v) => v.key === key)
+    return existing?.summary
+      ? existing
+      : {
+          ...existing,
+          id: key,
+          sourceKeys: [key],
+          summary: outline?.summary || '',
+          text:
+            existing?.text && !existing.text.startsWith('这段经验在目标市场')
+              ? existing.text
+              : outline?.question || '',
+          searchKeyword: outline?.search_keyword || '',
+        }
   })
   selected.value = hypotheses.value[0]!.id
+  amazonKeyword.value = hypotheses.value[0]!.searchKeyword || ''
   researchTitle.value = searchQuery.value
     ? `${searchQuery.value} · 观点验证`
     : zhihuContexts.value[0]!.title.slice(0, 36)
@@ -407,6 +481,11 @@ function chooseSource(contexts: ZhihuContext[]) {
   realData.value = null
   taskId.value = ''
   flowStep.value = 2
+}
+function summaryFor(source: ZhihuContext) {
+  return (
+    hypotheses.value.find((h) => h.sourceKeys?.includes(sourceKey(source)))?.summary || '待整理观点'
+  )
 }
 function sourcesFor(h: Hypothesis) {
   return zhihuContexts.value
@@ -520,7 +599,10 @@ onMounted(async () => {
         selected.value = draft.hypotheses[0]!.id
         amazonInput.value = draft.asin
         marketplace.value = draft.marketplace
-        sourceMode.value = auth.session.value.role === 'owner' ? draft.sourceMode : 'import'
+        sourceMode.value =
+          draft.sourceMode === 'import' && draft.reviews.reviews.some((r) => r.text.trim())
+            ? 'import'
+            : 'collect'
         importDraft.value = draft.reviews
         taskId.value = draft.taskId
       }
@@ -559,6 +641,8 @@ onMounted(async () => {
       hypotheses.value = task.request.hypotheses.map((h) => ({
         ...h,
         sourceKeys: h.source_keys || [],
+        summary: h.viewpoint_summary || undefined,
+        searchKeyword: h.search_keyword || undefined,
       }))
       amazonInput.value = data.product.asin
       marketplace.value = data.product.marketplace
@@ -637,7 +721,7 @@ onMounted(async () => {
       await nextTick()
       zhihuContext.value = checkedContext(pending.context)
       zhihuContexts.value = checkedSources([], zhihuContext.value)
-      sourceMode.value = 'import'
+      sourceMode.value = 'collect'
       amazonInput.value = ''
       importDraft.value = emptyReviewImport()
       product.value = blankProduct()
@@ -663,6 +747,7 @@ onMounted(async () => {
       route.query.project)
   )
     await navigateTo({ path: '/workspace', query: { draft: projectId.value } }, { replace: true })
+  amazonKeyword.value = hypotheses.value.find((h) => h.searchKeyword)?.searchKeyword || ''
   hydrated.value = true
   void checkConnection()
 })
@@ -715,6 +800,7 @@ onMounted(async () => {
         embedded
         :initial-query="searchQuery"
         :initial-sources="zhihuContexts"
+        :preparing="outlining"
         @selection="selectSources"
         @query="searchQuery = $event"
         @choose="chooseSource"
@@ -724,15 +810,17 @@ onMounted(async () => {
       <aside class="flow-context">
         <h2>{{ flowStep === 2 ? `已选观点 · ${zhihuContexts.length}` : '这次研究' }}</h2>
         <template v-if="flowStep !== 2">
-          <p class="flow-current-question">
-            {{ selectedHypothesis?.text || hypotheses[0]?.text || '待确认验证问题' }}
-          </p>
+          <p class="flow-current-question">{{ conciseFocus }}</p>
           <span class="flow-market">{{ product.market || '待确认目标市场' }}</span>
         </template>
         <div v-if="flowStep === 2 && zhihuContexts.length" class="flow-original-list">
           <article v-for="(source, index) in zhihuContexts" :key="sourceKey(source)">
             <h3>观点 {{ index + 1 }}</h3>
-            <blockquote class="flow-original">{{ source.excerpt }}</blockquote>
+            <p class="flow-viewpoint-summary">{{ summaryFor(source) }}</p>
+            <details class="flow-source-details">
+              <summary>查看原文摘录</summary>
+              <blockquote class="flow-original">{{ source.excerpt }}</blockquote>
+            </details>
             <small class="flow-muted"
               >{{ sourceLabels[source.origin] }} · {{ source.author || '作者未记录' }}</small
             >
@@ -791,6 +879,12 @@ onMounted(async () => {
               />
             </details>
           </fieldset>
+          <span
+            v-if="auth.session.value.role === 'demo' && sourceMode === 'collect'"
+            class="flow-quota"
+            >今日自动获取 {{ auth.session.value.demo_collection_remaining ?? '—' }} /
+            {{ auth.session.value.demo_collection_daily_limit ?? 3 }} 次</span
+          >
           <span v-if="auth.session.value.role === 'demo'" class="flow-quota"
             >今日 AI {{ auth.session.value.demo_model_remaining }} /
             {{ auth.session.value.demo_model_daily_limit }} 次</span
@@ -810,12 +904,28 @@ onMounted(async () => {
       </aside>
       <section v-if="flowStep === 2" class="flow-question-panel">
         <h2>确认要验证的问题。</h2>
+        <button
+          v-if="zhihuContexts.length && hypotheses.some((h) => !h.summary)"
+          class="text-button"
+          :disabled="busy"
+          @click="chooseSource(zhihuContexts)"
+        >
+          AI 整理已有观点
+        </button>
         <p class="flow-muted">核对原意，再明确你想验证的对象。</p>
         <div v-if="sourcesFor(hypotheses[0]!).length" class="question-source-tags">
           <span v-for="v in sourcesFor(hypotheses[0]!)" :key="sourceKey(v.source)"
             >来自观点 {{ v.index + 1 }}</span
           >
         </div>
+        <label class="field-label" for="flow-summary">观点概括</label
+        ><textarea
+          rows="2"
+          id="flow-summary"
+          v-model="hypotheses[0]!.summary"
+          maxlength="60"
+          placeholder="用一句话写清这条观点"
+        />
         <label class="field-label" for="flow-question">你想验证什么？</label
         ><textarea
           id="flow-question"
@@ -849,7 +959,18 @@ onMounted(async () => {
                     .join('、')
                 }}</span
               >
+              <label class="field-label"
+                >观点概括<textarea
+                  rows="2"
+                  v-model="h.summary"
+                  :aria-label="`观点概括 ${index + 2}`"
+                  maxlength="60"
+                  placeholder="用一句话写清这条观点"
+                />
+              </label>
+              <label class="field-label" :for="`flow-question-${index + 2}`">验证问题</label>
               <textarea
+                :id="`flow-question-${index + 2}`"
                 v-model="h.text"
                 rows="3"
                 :aria-label="`验证问题 ${index + 2}`"
@@ -898,6 +1019,14 @@ onMounted(async () => {
                 : connectionError || 'AI 尚未就绪'
             }}</span>
           </div>
+          <div class="evidence-source-tabs" role="group" aria-label="证据获取方式">
+            <button :class="{ active: sourceMode === 'collect' }" @click="sourceMode = 'collect'">
+              自动获取 Amazon 评论
+            </button>
+            <button :class="{ active: sourceMode === 'import' }" @click="sourceMode = 'import'">
+              补充已有评论
+            </button>
+          </div>
           <div v-if="needsReviewRecovery" class="flow-recovery">
             <p>本次没有取得评论正文，可以改用浏览器导入。</p>
             <button class="text-button" @click="recoverReviews">保留商品，导入评论</button
@@ -924,10 +1053,74 @@ onMounted(async () => {
             </div>
           </div>
           <div v-else class="flow-collect">
-            <p>自动采集所选商品的评论并分析。</p>
-            <button class="button primary" :disabled="!hydrated" @click="startAnalysis">
-              采集并分析 <ArrowRight :size="15" />
-            </button>
+            <form class="flow-product-search" @submit.prevent="findProducts">
+              <label class="field-label" for="flow-amazon-search">找一款对照商品</label>
+              <div>
+                <input
+                  id="flow-amazon-search"
+                  v-model="amazonKeyword"
+                  maxlength="100"
+                  placeholder="英文商品词，例如 sunscreen"
+                /><button
+                  class="button secondary"
+                  :disabled="findingProducts || !amazonKeyword.trim()"
+                >
+                  {{ findingProducts ? '正在找商品…' : '搜索 Amazon' }}
+                </button>
+              </div>
+              <p class="flow-muted">选择同类商品，或在左侧粘贴商品链接。</p>
+            </form>
+            <p v-if="productSearchError" role="alert" class="zhihu-error">
+              {{ productSearchError }}
+            </p>
+            <div v-if="productSearch" class="flow-product-results">
+              <p v-if="!productSearch.products.length" class="flow-muted">
+                没有找到商品，可换个关键词或粘贴商品链接。
+              </p>
+              <button
+                v-for="item in productSearch.products"
+                :key="item.asin"
+                :class="{ chosen: amazonInput === item.asin }"
+                @click="pickProduct(item)"
+              >
+                <strong>{{ item.title || item.asin }}</strong><span
+                  >{{ item.asin }} ·
+                  {{ amazonInput === item.asin ? '已选择' : '选择这款商品' }}</span
+                >
+              </button>
+            </div>
+            <div v-if="amazonInput.trim()" class="flow-selected-product">
+              <span>本次对照</span><strong>{{ product.name || amazonInput }}</strong>
+            </div>
+            <div class="flow-stage-actions">
+              <button
+                class="button primary"
+                :disabled="
+                  !hydrated ||
+                  !amazonInput.trim() ||
+                  findingProducts ||
+                  !health?.collection_authorized ||
+                  !health?.provider_configured
+                "
+                @click="startAnalysis"
+              >
+                自动获取并分析 <ArrowRight :size="15" />
+              </button>
+            </div>
+            <p class="flow-muted">
+              先获取真实评论，再进行 AI 对照。受限时可保留商品，补充已有评论。
+            </p>
+            <p v-if="collectionBudget" class="flow-muted">
+              自动获取记录预算 {{ collectionBudget.remaining_local_budget }} /
+              {{ collectionBudget.monthly_limit }} · 相同商品优先使用缓存
+            </p>
+            <p
+              v-if="health && (!health.collection_authorized || !health.provider_configured)"
+              class="zhihu-error"
+              role="status"
+            >
+              自动获取服务尚未就绪，请检查服务端数据源配置。
+            </p>
           </div>
           <p v-if="taskId" class="flow-muted">任务 {{ taskId }}；重新提交前请核对状态。</p>
         </template>
@@ -957,6 +1150,17 @@ onMounted(async () => {
                   ><EvidenceStatus :status="current.status" />
                 </div>
                 <h2>{{ selectedHypothesis?.text }}</h2>
+              </div>
+              <div v-if="needsReviewRecovery" class="flow-recovery">
+                <strong>自动获取暂未取得评论</strong>
+                <p>
+                  {{
+                    collectionSummary?.review_access === 'login_required'
+                      ? 'Amazon 返回了登录限制，本次未运行 AI 判断。'
+                      : '本次没有可用评论，尚未运行 AI 判断。'
+                  }}
+                </p>
+                <button class="text-button" @click="recoverReviews">保留商品，补充评论</button>
               </div>
               <div class="finding-summary">
                 <div class="finding-label">

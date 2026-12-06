@@ -4,6 +4,8 @@ export interface BrowserSession {
   username: string | null
   demo_model_daily_limit: number
   demo_model_remaining: number
+  demo_collection_daily_limit?: number
+  demo_collection_remaining?: number
 }
 const anonymous = (): BrowserSession => ({
   authenticated: false,

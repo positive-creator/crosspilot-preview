@@ -65,7 +65,7 @@ onMounted(async () => {
         <FolderOpen :size="28" />
         <div>
           <h3>研究，从一个具体问题开始。</h3>
-          <p>创建研究，导入真实评论，完成后就可以在这里继续查看。</p>
+          <p>创建研究，自动获取评论，完成后可在这里继续查看。</p>
         </div>
         <NuxtLink to="/workspace" class="text-link"
           >创建第一份研究 <ArrowRight :size="16"
