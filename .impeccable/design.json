@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T23:00:00+08:00",
+  "generatedAt": "2026-12-06T14:20:31.757819+00:00",
   "title": "Design System: 看山出海",
   "extensions": {
     "colorMeta": {
@@ -397,6 +397,13 @@
       "description": "一个项目内推进四步；当前阶段使用aria-current=step。",
       "css": ".ds-flow{display:flex;gap:26px;border-bottom:1px solid #30445c;background:#081424;color:#adbed2;font:13px/1.65 sans-serif}.ds-flow button{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:0 0 15px;cursor:pointer}.ds-flow button[aria-current=step]{color:#edf5ff;border-bottom-color:#accdf0}.ds-flow button:hover{color:#edf5ff}.ds-flow button:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}@media(max-width:760px){.ds-flow{gap:8px;justify-content:space-between;font-size:11px}}",
       "html": "<nav class=\"ds-flow\" aria-label=\"研究进度\"><button>1 找观点</button><button aria-current=\"step\">2 确认问题</button><button>3 对照证据</button><button>4 形成讨论</button></nav>"
+    },
+    {
+      "description": "阅读后复选最多5条，跨检索保留，显式确认带入问题。",
+      "css": ".ds-viewpoints{background:#102238;color:#e5edf8;border:1px solid #293e57;border-radius:12px;padding:20px;font:13px/1.8 sans-serif}.ds-viewpoints label{display:flex;gap:8px;align-items:center}.ds-viewpoints input{accent-color:#a9c9ef}.ds-viewpoints p{color:#adbed2}.ds-viewpoints button{background:#a9c9ef;color:#09213b;border:0;border-radius:7px;padding:11px 18px;cursor:pointer}.ds-viewpoints button:hover{background:#c4dcf7}.ds-viewpoints button:focus-visible,.ds-viewpoints input:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}",
+      "kind": "custom",
+      "html": "<section class=\"ds-viewpoints\"><label><input type=\"checkbox\" />已阅读，选入研究</label><p>已选观点保留在清单，可移除后重新选择。</p><button>带入确认问题</button></section>",
+      "name": "观点复选清单"
     }
   ],
   "narrative": {

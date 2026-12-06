@@ -94,3 +94,53 @@ def test_source_persists_without_entering_consumer_model_input(settings, request
         assert task['status'] == 'complete'
         assert task['request']['zhihu_context']['source_url'].endswith('?utm_source=api')
         assert all(result['counts']['SUPPORT'] <= 1 for result in task['result']['results'])
+
+
+def test_resolve_exact_cached_source_and_reject_unrelated_results(settings):
+    settings.zhihu_access_secret = SecretStr('SYNTHETIC')
+    settings.allow_zhihu_search = True
+    calls = []
+    def upstream(request):
+        calls.append(request)
+        return httpx.Response(200, json={'Code': 0, 'Data': {'Items': [dict(Title='SYNTHETIC title', ContentText='SYNTHETIC exact original', Url=CONTEXT['source_url'])]}})
+    service = ZhihuSearchService(settings, Store(settings.database_path), httpx.MockTransport(upstream))
+    async def run():
+        await service.search('SYNTHETIC query')
+        result = await service.resolve('https://zhihu.com/question/123/answer/456#section')
+        assert result['item']['excerpt'] == 'SYNTHETIC exact original'
+        assert len(calls) == 1  # cached exact attribution, no extra search
+        with pytest.raises(PipelineError) as failure:
+            await service.resolve('https://www.zhihu.com/question/999')
+        assert failure.value.code == 'ZHIHU_LINK_NOT_FOUND'
+        assert len(calls) == 2  # one bounded official query, no retry or arbitrary fetch
+    asyncio.run(run())
+
+
+def test_resolve_demo_scope_validation_and_no_arbitrary_fetch(settings):
+    settings.live_access_token = SecretStr('SYNTHETIC-owner')
+    with TestClient(create_app(settings, SyntheticProvider(), SyntheticModel())) as client:
+        assert client.post('/api/zhihu/resolve', json={'url': 'https://www.zhihu.com/question/123'}).status_code == 401
+        client.post('/api/session/login', json={'username': 'demo', 'password': 'CrossPilot2026!'})
+        for url in ['https://127.0.0.1/private', 'https://www.zhihu.com.evil.example/question/123', 'https://www.zhihu.com/signin']:
+            assert client.post('/api/zhihu/resolve', json={'url': url}).status_code == 422
+        response = client.post('/api/zhihu/resolve', json={'url': 'https://www.zhihu.com/question/123'})
+        assert response.status_code == 503  # allowed demo scope; missing provider secret
+        assert response.json()['error']['code'] == 'ZHIHU_NOT_CONFIGURED'
+
+
+def test_multiple_contexts_persist_and_stay_outside_model(settings, request_data):
+    class IsolatedModel(SyntheticModel):
+        async def analyze(self, payload):
+            assert 'zhihu_contexts' not in payload
+            assert 'SYNTHETIC claim' not in str(payload)
+            assert all(set(h) == {'id', 'text'} for h in payload['hypotheses'])
+            return await super().analyze(payload)
+    contexts = [CONTEXT, {**CONTEXT, 'source_url': 'https://www.zhihu.com/question/999', 'excerpt': 'SYNTHETIC second'}]
+    request_data['hypotheses'][0]['source_keys'] = ['source-1234']
+    with TestClient(create_app(settings, SyntheticProvider(), IsolatedModel())) as client:
+        result = client.post('/api/analysis', json={**request_data, 'zhihu_contexts': contexts})
+        assert result.status_code == 202
+        task = client.get('/api/analysis/' + result.json()['id']).json()
+        assert task['status'] == 'complete'
+        assert len(task['request']['zhihu_contexts']) == 2
+        assert task['request']['hypotheses'][0]['source_keys'] == ['source-1234']

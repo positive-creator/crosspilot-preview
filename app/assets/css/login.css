@@ -378,3 +378,12 @@
     gap: 8px;
   }
 }
+
+.login-geography text {
+  fill: #adbed2;
+  font-size: 2.8px;
+  font-family: inherit;
+}
+.login-geography svg {
+  overflow: visible;
+}

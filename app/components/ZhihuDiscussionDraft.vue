@@ -4,13 +4,14 @@ import type { ZhihuContext } from '~/types/zhihu'
 import type { Hypothesis, AnalysisResult } from '~/types'
 import { discussionDraft } from '~/services/zhihu'
 const props = defineProps<{
+  contexts?: ZhihuContext[]
   context: ZhihuContext | null
   hypotheses: Hypothesis[]
   results: AnalysisResult[]
   product: string
 }>()
 const draft = computed(() =>
-  discussionDraft(props.context, props.hypotheses, props.results, props.product),
+  discussionDraft(props.context, props.hypotheses, props.results, props.product, props.contexts),
 )
 const copied = ref(false)
 const error = ref('')

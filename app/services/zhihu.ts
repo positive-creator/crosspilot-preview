@@ -46,12 +46,30 @@ export function checkedContext(value: unknown): ZhihuContext | null {
     return null
   }
 }
+export function sourceKey(context: ZhihuContext): string {
+  const text = safeZhihuUrl(context.source_url).split('?')[0] + '|' + context.excerpt
+  let hash = 2166136261
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619)
+  return 'source-' + (hash >>> 0).toString(16)
+}
+export function checkedSources(values: unknown, fallback?: ZhihuContext | null): ZhihuContext[] {
+  const sources = Array.isArray(values)
+    ? values.map(checkedContext).filter((v): v is ZhihuContext => !!v)
+    : []
+  return [
+    ...new Map(
+      (sources.length ? sources : fallback ? [fallback] : []).map((v) => [sourceKey(v), v]),
+    ).values(),
+  ].slice(0, 5)
+}
 export function discussionDraft(
   context: ZhihuContext | null,
   hypotheses: Hypothesis[],
   results: AnalysisResult[],
   product: string,
+  contexts: ZhihuContext[] = [],
 ): string {
+  const sources = checkedSources(contexts, context)
   const labels = {
     supported: '有限支持',
     refuted: '反对证据',
@@ -68,13 +86,13 @@ export function discussionDraft(
   ]
   const links = [...new Set(evidence.map((e) => e.link.url).filter(Boolean))]
   return [
-    ...(context
-      ? [
-          `关于「${context.title}」，我做了一次小样本对照`,
-          `讨论来源：${context.source_url}`,
-          `作者：${context.author || '未记录，请回原文确认'}；来源类型：${sourceLabels[context.origin]}`,
-          `原文摘录：${context.excerpt}`,
-        ]
+    ...(sources.length
+      ? sources.flatMap((source, index) => [
+          `观点 ${index + 1}：${source.title}`,
+          `讨论来源：${source.source_url}`,
+          `作者：${source.author || '未记录，请回原文确认'}；来源类型：${sourceLabels[source.origin]}`,
+          `原文摘录：${source.excerpt}`,
+        ])
       : [
           `我想验证：${hypotheses[0]?.text || '一个出海问题'}`,
           '观点来源：自行提出，未关联知乎原文。',

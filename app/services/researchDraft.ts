@@ -8,6 +8,7 @@ export interface ResearchDraft {
   title: string
   step: number
   query: string
+  contexts?: ZhihuContext[]
   context: ZhihuContext | null
   product: Product
   hypotheses: Hypothesis[]
@@ -30,6 +31,10 @@ function valid(v: any): v is ResearchDraft {
     v.step <= 4 &&
     typeof v.query === 'string' &&
     (v.context === null || !!checkedContext(v.context)) &&
+    (v.contexts === undefined ||
+      (Array.isArray(v.contexts) &&
+        v.contexts.length <= 5 &&
+        v.contexts.every((c: unknown) => !!checkedContext(c)))) &&
     record(v.product) &&
     ['name', 'description', 'market', 'category', 'channel'].every(
       (k) => typeof v.product[k] === 'string',

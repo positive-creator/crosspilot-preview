@@ -260,6 +260,7 @@
 .flow-product-source > fieldset > input,
 .flow-product-source select,
 .flow-extra-question input,
+.flow-extra-question textarea,
 .flow-rename input {
   width: 100%;
   min-width: 0;
@@ -598,4 +599,96 @@
   .research-flow .discussion-editor textarea {
     min-height: 400px;
   }
+}
+
+/* Reading selections remain visible across searches, then follow each question. */
+.viewpoint-check {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 14px;
+}
+.viewpoint-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  flex: 0 0 auto;
+}
+.viewpoint-basket {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.viewpoint-basket > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.viewpoint-basket > div span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.viewpoint-basket ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 22px;
+}
+.viewpoint-basket li {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+}
+.viewpoint-basket li > span {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.viewpoint-basket li button {
+  flex: 0 0 auto;
+}
+.flow-original-list article + article,
+.flow-source-details article + article {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.flow-original-list h3 {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.question-source-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+  color: var(--primary);
+  font-size: 13px;
+}
+.flow-question-item {
+  flex: 1;
+  min-width: 0;
+}
+.flow-question-item > span {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.zhihu-manual form > button {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .zhihu-record-actions {
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+}
+
+.flow-question-panel textarea {
+  overflow-y: hidden;
+  resize: none;
 }

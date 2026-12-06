@@ -165,7 +165,7 @@ class EvidenceExtractor:
         # All metadata and original text are kept server-side; the model cannot author evidence.
         if sum(len(r.text) for r in reviews) > 100_000:
             raise PipelineError("MODEL_INPUT_TOO_LARGE", "评论正文超出单次小样本分析预算，请减少评论上限。", 422)
-        return {"product": {"title": product.title, "marketplace": product.marketplace}, "target_market": target_market, "hypotheses": [h.model_dump() for h in hypotheses], "reviews": [{"evidence_id": r.evidence_id, "text": r.text} for r in reviews]}
+        return {"product": {"title": product.title, "marketplace": product.marketplace}, "target_market": target_market, "hypotheses": [{"id": h.id, "text": h.text} for h in hypotheses], "reviews": [{"evidence_id": r.evidence_id, "text": r.text} for r in reviews]}
 
 
 class ValidationGenerator:

@@ -59,6 +59,16 @@ export const searchZhihuLive = (query: string) =>
     },
     30000,
   )
+export const resolveZhihuLink = (url: string) =>
+  request<{ item: ZhihuContext; notice: string }>(
+    '/zhihu/resolve',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    },
+    45000,
+  )
 export const checkModelConnection = () =>
   request<{ message: string }>('/model/check', { method: 'POST' }, 100000)
 export const fetchAnalysisTask = (id: string) =>
@@ -84,6 +94,7 @@ export async function analyzeAmazon(
     target_market: string
     hypotheses: Hypothesis[]
     max_reviews: number
+    zhihu_contexts?: ZhihuContext[]
     zhihu_context?: ZhihuContext | null
   },
   progress: (task: ApiTask) => void,
@@ -95,7 +106,11 @@ export async function analyzeAmazon(
     body: JSON.stringify({
       ...input,
       ...(imported || {}),
-      hypotheses: input.hypotheses.map((h) => ({ id: h.id, text: h.text })),
+      hypotheses: input.hypotheses.map((h) => ({
+        id: h.id,
+        text: h.text,
+        source_keys: h.sourceKeys || [],
+      })),
     }),
   })
   progress(task)

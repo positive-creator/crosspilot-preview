@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { safeZhihuUrl, checkedContext, discussionDraft } from '../app/services/zhihu'
+import {
+  safeZhihuUrl,
+  checkedContext,
+  discussionDraft,
+  checkedSources,
+  sourceKey,
+} from '../app/services/zhihu'
 
 test('Zhihu citations keep attribution but exclude session parameters and unsafe hosts', () => {
   assert.equal(
@@ -35,4 +41,20 @@ test('discussion drafts distinguish sources, unique review count and inference l
   assert.match(draft, /0 条不同的真实评论/)
   assert.match(draft, /知乎观点未计入消费者支持率/)
   assert.match(draft, /未记录，请回原文确认/)
+})
+
+test('same URL with different excerpts remains two viewpoints and discussion carries both', () => {
+  const first = checkedContext({
+    title: 'SYNTHETIC first',
+    excerpt: 'SYNTHETIC A',
+    source_url: 'https://www.zhihu.com/question/123',
+    origin: 'manual',
+  })!
+  const second = { ...first, excerpt: 'SYNTHETIC B' }
+  const sources = checkedSources([first, first, second])
+  assert.equal(sources.length, 2)
+  assert.notEqual(sourceKey(first), sourceKey(second))
+  const draft = discussionDraft(first, [], [], 'SYNTHETIC product', sources)
+  assert.match(draft, /SYNTHETIC A/)
+  assert.match(draft, /SYNTHETIC B/)
 })

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .config import Settings
 from .errors import PipelineError
-from .models import AnalysisRequest, Marketplace, SearchRequest, SearchResponse, ReviewImportRequest, utcnow
+from .models import AnalysisRequest, Marketplace, SearchRequest, SearchResponse, ReviewImportRequest, utcnow, zhihu_content_url
 from .budget import BudgetLedger
 from .normalizer import AmazonDataNormalizer
 from .provider import AmazonDataProvider
@@ -29,6 +29,15 @@ class ZhihuSearchRequest(BaseModel):
         if not value.strip():
             raise ValueError('检索词不能为空')
         return value.strip()
+
+
+class ZhihuLinkRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=1000)
+
+    @field_validator('url')
+    @classmethod
+    def valid_url(cls, value):
+        return zhihu_content_url(value)
 
 
 class LoginRequest(BaseModel):
@@ -75,7 +84,7 @@ def create_app(settings=None, provider=None, model=None):
             if access_token and not role:
                 return JSONResponse(status_code=401, content={"error": {"code": "LIVE_ACCESS_REQUIRED", "message": "请输入正确的真实分析访问码。访问码由网站所有者保管，不是 Amazon 或通义千问 API Key。"}})
             if role == 'demo':
-                if request.url.path not in ('/api/analysis/import', '/api/zhihu/search', '/api/model/check'):
+                if request.url.path not in ('/api/analysis/import', '/api/zhihu/search', '/api/zhihu/resolve', '/api/model/check'):
                     return JSONResponse(status_code=403, content={'error': {'code': 'TRIAL_SCOPE', 'message': '测试账号支持评论导入分析、知乎检索和结果回看；自动采集仅供项目所有者使用。'}})
         # Reject browser cross-origin writes.
         origin = request.headers.get("origin")
@@ -108,6 +117,8 @@ def create_app(settings=None, provider=None, model=None):
     async def validation_error(request, error):
         if request.url.path.startswith('/api/session'):
             return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_LOGIN_INPUT', 'message': '请填写用户名和密码。'}})
+        if request.url.path == '/api/zhihu/resolve':
+            return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_ZHIHU_URL', 'message': '请填写有效的知乎问题、回答、文章或想法 HTTPS 链接。'}})
         return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、1–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
 
     @app.get("/api/health")
@@ -144,6 +155,10 @@ def create_app(settings=None, provider=None, model=None):
     @app.post('/api/zhihu/search')
     async def zhihu_search(request: ZhihuSearchRequest):
         return await zhihu.search(request.query)
+
+    @app.post('/api/zhihu/resolve')
+    async def zhihu_resolve(request: ZhihuLinkRequest):
+        return await zhihu.resolve(request.url)
 
     @app.get("/api/amazon/products/{asin}")
     def product(asin: str, marketplace: Marketplace = Marketplace.US):

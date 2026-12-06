@@ -26,11 +26,18 @@ import {
 import type { ApiHealth, ApiResult, ReviewImportPayload } from '~/types/api'
 import { emptyReviewImport } from '~/services/reviewImport'
 import type { ZhihuContext } from '~/types/zhihu'
-import { checkedContext, sourceLabels } from '~/services/zhihu'
+import { checkedContext, checkedSources, sourceKey, sourceLabels } from '~/services/zhihu'
 import { readResearchDraft, saveResearchDraft } from '~/services/researchDraft'
 const route = useRoute()
 const auth = useBrowserAuth()
 const zhihuContext = ref<ZhihuContext | null>(null)
+const zhihuContexts = ref<ZhihuContext[]>([])
+const activeSources = computed(() => {
+  const keys = selectedHypothesis.value?.sourceKeys
+  return keys?.length
+    ? zhihuContexts.value.filter((v) => keys.includes(sourceKey(v)))
+    : zhihuContexts.value
+})
 const pendingZhihu = useState<{ context: ZhihuContext; claim: string } | null>(
   'pending-zhihu-context',
   () => null,
@@ -120,6 +127,23 @@ const advancedSource = ref(false)
 const outcomeTab = ref<'evidence' | 'plan' | 'discussion'>('evidence')
 let mounted = true
 let draftTimer: ReturnType<typeof setTimeout> | undefined
+function resizeQuestionInputs() {
+  if (!import.meta.client) return
+  document
+    .querySelectorAll<HTMLTextAreaElement>('.flow-question-panel textarea')
+    .forEach((field) => {
+      field.style.height = 'auto'
+      field.style.height = `${field.scrollHeight + 2}px`
+    })
+}
+watch(
+  [hypotheses, flowStep, hydrated],
+  async () => {
+    await nextTick()
+    resizeQuestionInputs()
+  },
+  { deep: true, flush: 'post' },
+)
 
 const current = computed(() => results.value.find((r) => r.hypothesisId === selected.value))
 const editingImport = computed(
@@ -198,6 +222,7 @@ async function reset() {
   outcomeTab.value = 'evidence'
   advancedSource.value = false
   zhihuContext.value = null
+  zhihuContexts.value = []
   sourceMode.value = 'import'
   importDraft.value = emptyReviewImport()
   preparedImport.value = null
@@ -282,6 +307,7 @@ async function analyze() {
               ? preparedImport.value!.reviews.length
               : reviewLimit.value,
           zhihu_context: zhihuContext.value ? snapshotDto(zhihuContext.value) : null,
+          zhihu_contexts: snapshotDto(zhihuContexts.value),
         },
         (update) => {
           realStage.value = update.stage
@@ -308,6 +334,7 @@ async function analyze() {
     projectCreatedAt.value = projectCreatedAt.value || new Date().toISOString()
     const project: Project = {
       zhihuContext: runMode === 'live' ? snapshotDto(zhihuContext.value) : null,
+      zhihuContexts: snapshotDto(zhihuContexts.value),
       id: projectId.value,
       name: researchTitle.value,
       product: snapshotDto(product.value),
@@ -345,26 +372,50 @@ async function analyze() {
     if (auth.session.value.authenticated) void auth.refresh()
   }
 }
-function chooseSource(context: ZhihuContext) {
-  zhihuContext.value = checkedContext(context)
-  const quote = context.excerpt.slice(0, 100)
-  hypotheses.value = [
-    {
-      id: 'claim-1',
-      text: `这段经验在目标市场是否同样成立：${quote}${context.excerpt.length > 100 ? '…' : ''}`,
-    },
-  ]
-  selected.value = 'claim-1'
+function selectSources(contexts: ZhihuContext[]) {
+  zhihuContexts.value = checkedSources(contexts)
+  zhihuContext.value = zhihuContexts.value[0] || null
+  taskId.value = ''
+  // A different background invalidates the old analysis association.
+  if (results.value.length) {
+    results.value = []
+    realData.value = null
+    archivedProject.value = null
+    taskId.value = ''
+  }
+}
+function chooseSource(contexts: ZhihuContext[]) {
+  selectSources(contexts)
+  if (!zhihuContexts.value.length) return
+  const old = hypotheses.value
+  hypotheses.value = zhihuContexts.value.map((context) => {
+    const key = sourceKey(context)
+    const existing = old.find((h) => h.sourceKeys?.includes(key))
+    return (
+      existing || {
+        id: key,
+        sourceKeys: [key],
+        text: `这段经验在目标市场是否同样成立：${context.excerpt.slice(0, 100)}${context.excerpt.length > 100 ? '…' : ''}`,
+      }
+    )
+  })
+  selected.value = hypotheses.value[0]!.id
   researchTitle.value = searchQuery.value
     ? `${searchQuery.value} · 观点验证`
-    : context.title.slice(0, 36)
+    : zhihuContexts.value[0]!.title.slice(0, 36)
   results.value = []
   realData.value = null
   taskId.value = ''
   flowStep.value = 2
 }
+function sourcesFor(h: Hypothesis) {
+  return zhihuContexts.value
+    .map((source, index) => ({ source, index }))
+    .filter((v) => h.sourceKeys?.includes(sourceKey(v.source)))
+}
 function ownIdea() {
   zhihuContext.value = null
+  zhihuContexts.value = []
   hypotheses.value = blankHypotheses()
   selected.value = 'claim-1'
   results.value = []
@@ -375,6 +426,14 @@ function ownIdea() {
 function moveStep(step: number) {
   if (busy.value) return
   error.value = ''
+  if (step === 2 && flowStep.value === 1 && zhihuContexts.value.length) {
+    chooseSource(zhihuContexts.value)
+    return
+  }
+  if (step >= 2 && flowStep.value === 1 && !zhihuContexts.value.length) {
+    error.value = '先勾选观点，或选择已有想法直接验证。'
+    return
+  }
   if (step >= 3 && (!product.value.market.trim() || hypotheses.value.some((h) => !h.text.trim()))) {
     flowStep.value = 2
     error.value = '先确认验证问题和目标市场。'
@@ -396,6 +455,7 @@ function persistDraft() {
         step: flowStep.value,
         query: searchQuery.value,
         context: zhihuContext.value,
+        contexts: zhihuContexts.value,
         product: product.value,
         hypotheses: hypotheses.value,
         asin: amazonInput.value,
@@ -417,6 +477,7 @@ watch(
     flowStep,
     searchQuery,
     zhihuContext,
+    zhihuContexts,
     product,
     hypotheses,
     amazonInput,
@@ -434,13 +495,14 @@ watch(
 )
 onBeforeUnmount(() => {
   window.removeEventListener('pagehide', persistDraft)
+  window.removeEventListener('resize', resizeQuestionInputs)
   mounted = false
   clearTimeout(draftTimer)
   persistDraft()
 })
 onMounted(async () => {
   window.addEventListener('pagehide', persistDraft)
-  hydrated.value = true
+  window.addEventListener('resize', resizeQuestionInputs)
   try {
     if (!route.query.task && !route.query.project && !route.query.new) {
       const draft = readResearchDraft(
@@ -452,6 +514,7 @@ onMounted(async () => {
         flowStep.value = draft.step
         searchQuery.value = draft.query
         zhihuContext.value = draft.context
+        zhihuContexts.value = checkedSources(draft.contexts, draft.context)
         product.value = draft.product
         hypotheses.value = draft.hypotheses
         selected.value = draft.hypotheses[0]!.id
@@ -486,13 +549,17 @@ onMounted(async () => {
         throw new Error('任务尚未完成，可稍后继续查看。')
       const data = task.result
       zhihuContext.value = checkedContext(task.request.zhihu_context)
+      zhihuContexts.value = checkedSources(task.request.zhihu_contexts, zhihuContext.value)
       product.value = {
         ...product.value,
         name: data.product.title || data.product.asin,
         description: data.product.description || '',
         market: task.request.target_market,
       }
-      hypotheses.value = task.request.hypotheses
+      hypotheses.value = task.request.hypotheses.map((h) => ({
+        ...h,
+        sourceKeys: h.source_keys || [],
+      }))
       amazonInput.value = data.product.asin
       marketplace.value = data.product.marketplace
       reviewLimit.value = task.request.max_reviews
@@ -508,6 +575,7 @@ onMounted(async () => {
         researchTitle.value = `${product.value.name.slice(0, 30)} · 观点验证`
       const project: Project = {
         zhihuContext: snapshotDto(zhihuContext.value),
+        zhihuContexts: snapshotDto(zhihuContexts.value),
         id: projectId.value,
         name: researchTitle.value,
         product: snapshotDto(product.value),
@@ -545,6 +613,7 @@ onMounted(async () => {
       product.value = p.product
       hypotheses.value = p.hypotheses
       zhihuContext.value = checkedContext(p.zhihuContext)
+      zhihuContexts.value = checkedSources(p.zhihuContexts, zhihuContext.value)
       mode.value = 'live'
       if (p.sourceAsin) amazonInput.value = p.sourceAsin
       if (p.marketplace) marketplace.value = p.marketplace
@@ -567,6 +636,7 @@ onMounted(async () => {
       mode.value = 'live'
       await nextTick()
       zhihuContext.value = checkedContext(pending.context)
+      zhihuContexts.value = checkedSources([], zhihuContext.value)
       sourceMode.value = 'import'
       amazonInput.value = ''
       importDraft.value = emptyReviewImport()
@@ -593,6 +663,7 @@ onMounted(async () => {
       route.query.project)
   )
     await navigateTo({ path: '/workspace', query: { draft: projectId.value } }, { replace: true })
+  hydrated.value = true
   void checkConnection()
 })
 </script>
@@ -637,46 +708,52 @@ onMounted(async () => {
           已有想法，直接验证 <ArrowRight :size="15" />
         </button>
       </div>
+      <p v-if="!hydrated" class="flow-muted" role="status">正在恢复研究…</p>
       <ZhihuWorkbench
+        v-if="hydrated"
         :key="projectId"
         embedded
         :initial-query="searchQuery"
+        :initial-sources="zhihuContexts"
+        @selection="selectSources"
         @query="searchQuery = $event"
         @choose="chooseSource"
       />
     </section>
     <div v-else class="flow-study">
       <aside class="flow-context">
-        <template v-if="flowStep === 2 && zhihuContext">
-          <h2>知乎原观点</h2>
-          <blockquote class="flow-original">{{ zhihuContext.excerpt }}</blockquote>
-          <small class="flow-muted"
-            >{{ sourceLabels[zhihuContext.origin] }} ·
-            {{ zhihuContext.author || '作者未记录' }}</small
-          ><a
-            class="flow-source-link"
-            :href="zhihuContext.source_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            >核对原文 ↗</a
-          >
-        </template>
-        <template v-else>
-          <h2>这次研究</h2>
-          <p class="flow-current-question">{{ hypotheses[0]?.text || '待确认验证问题' }}</p>
+        <h2>{{ flowStep === 2 ? `已选观点 · ${zhihuContexts.length}` : '这次研究' }}</h2>
+        <template v-if="flowStep !== 2">
+          <p class="flow-current-question">
+            {{ selectedHypothesis?.text || hypotheses[0]?.text || '待确认验证问题' }}
+          </p>
           <span class="flow-market">{{ product.market || '待确认目标市场' }}</span>
-          <details class="flow-source-details">
-            <summary>{{ zhihuContext ? '查看知乎原观点' : '观点来源：自行提出' }}</summary>
-            <template v-if="zhihuContext"
-              ><blockquote>{{ zhihuContext.excerpt }}</blockquote>
-              <p>{{ zhihuContext.author || '作者未记录' }}</p>
-              <a :href="zhihuContext.source_url" target="_blank" rel="noopener noreferrer"
-                >核对原文 ↗</a
-              ><small>作为问题背景，不计入评论支持率。</small></template
-            >
-            <p v-else>你自行提出的待验证问题。</p>
-          </details>
         </template>
+        <div v-if="flowStep === 2 && zhihuContexts.length" class="flow-original-list">
+          <article v-for="(source, index) in zhihuContexts" :key="sourceKey(source)">
+            <h3>观点 {{ index + 1 }}</h3>
+            <blockquote class="flow-original">{{ source.excerpt }}</blockquote>
+            <small class="flow-muted"
+              >{{ sourceLabels[source.origin] }} · {{ source.author || '作者未记录' }}</small
+            >
+            <a
+              class="flow-source-link"
+              :href="source.source_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              >核对原文 ↗</a
+            >
+          </article>
+        </div>
+        <details v-else-if="zhihuContexts.length" class="flow-source-details">
+          <summary>关联观点 · {{ activeSources.length }} 条</summary>
+          <article v-for="source in activeSources" :key="sourceKey(source)">
+            <blockquote>{{ source.excerpt }}</blockquote>
+            <a :href="source.source_url" target="_blank" rel="noopener noreferrer">核对原文 ↗</a>
+          </article>
+          <small>作为问题背景，不计入评论支持率。</small>
+        </details>
+        <p v-else class="flow-muted">观点来源：自行提出</p>
         <button v-if="flowStep > 2" class="text-button" :disabled="busy" @click="moveStep(2)">
           修改验证问题
         </button>
@@ -732,8 +809,13 @@ onMounted(async () => {
         </div>
       </aside>
       <section v-if="flowStep === 2" class="flow-question-panel">
-        <h2>把观点变成一个问题。</h2>
+        <h2>确认要验证的问题。</h2>
         <p class="flow-muted">核对原意，再明确你想验证的对象。</p>
+        <div v-if="sourcesFor(hypotheses[0]!).length" class="question-source-tags">
+          <span v-for="v in sourcesFor(hypotheses[0]!)" :key="sourceKey(v.source)"
+            >来自观点 {{ v.index + 1 }}</span
+          >
+        </div>
         <label class="field-label" for="flow-question">你想验证什么？</label
         ><textarea
           id="flow-question"
@@ -749,15 +831,33 @@ onMounted(async () => {
           maxlength="200"
           placeholder="例如：美国的短途商务出行用户"
         />
-        <details class="flow-extra-questions">
-          <summary>添加其他验证问题（选填）</summary>
+        <details class="flow-extra-questions" :open="hypotheses.length > 1">
+          <summary>
+            {{
+              hypotheses.length > 1
+                ? `其他验证问题 · ${hypotheses.length - 1}`
+                : '添加其他验证问题（选填）'
+            }}
+          </summary>
           <div v-for="(h, index) in hypotheses.slice(1)" :key="h.id" class="flow-extra-question">
-            <input
-              v-model="h.text"
-              :aria-label="`验证问题 ${index + 2}`"
-              maxlength="200"
-              placeholder="另一个想验证的问题"
-            /><button
+            <div class="flow-question-item">
+              <span v-if="sourcesFor(h).length" class="flow-muted"
+                >来自观点
+                {{
+                  sourcesFor(h)
+                    .map((v) => v.index + 1)
+                    .join('、')
+                }}</span
+              >
+              <textarea
+                v-model="h.text"
+                rows="3"
+                :aria-label="`验证问题 ${index + 2}`"
+                maxlength="200"
+                placeholder="另一个想验证的问题"
+              />
+            </div>
+            <button
               class="icon-button"
               :aria-label="`删除验证问题 ${index + 2}`"
               @click="remove(h.id)"
@@ -958,6 +1058,7 @@ onMounted(async () => {
           <ZhihuDiscussionDraft
             v-else
             :context="zhihuContext"
+            :contexts="zhihuContexts"
             :hypotheses="hypotheses"
             :results="results"
             :product="product.name"

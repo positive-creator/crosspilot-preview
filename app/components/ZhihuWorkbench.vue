@@ -1,15 +1,54 @@
 <script setup lang="ts">
 import { ArrowRight, Search, ExternalLink, LoaderCircle } from 'lucide-vue-next'
 import {
+  resolveZhihuLink,
   fetchZhihuStatus,
   searchZhihuLive,
   searchZhihuSnapshot,
   setLiveAccessCode,
 } from '~/services/api'
-import { checkedContext, safeZhihuUrl, sourceLabels } from '~/services/zhihu'
+import {
+  checkedContext,
+  checkedSources,
+  sourceKey,
+  safeZhihuUrl,
+  sourceLabels,
+} from '~/services/zhihu'
 import type { ZhihuContext, ZhihuStatus } from '~/types/zhihu'
-const props = defineProps<{ embedded?: boolean; initialQuery?: string }>()
-const emit = defineEmits<{ choose: [source: ZhihuContext]; query: [value: string] }>()
+const props = defineProps<{
+  embedded?: boolean
+  initialQuery?: string
+  initialSources?: ZhihuContext[]
+}>()
+const emit = defineEmits<{
+  choose: [sources: ZhihuContext[]]
+  selection: [sources: ZhihuContext[]]
+  query: [value: string]
+}>()
+const chosen = ref<ZhihuContext[]>(checkedSources(props.initialSources))
+watch(
+  () => props.initialSources,
+  (value) => {
+    chosen.value = checkedSources(value)
+  },
+  { deep: true },
+)
+function isChosen(item: ZhihuContext) {
+  return chosen.value.some((v) => sourceKey(v) === sourceKey(item))
+}
+function toggle(item: ZhihuContext) {
+  error.value = ''
+  if (isChosen(item)) chosen.value = chosen.value.filter((v) => sourceKey(v) !== sourceKey(item))
+  else if (chosen.value.length < 5) chosen.value = [...chosen.value, item]
+  else {
+    error.value = '一次最多选择 5 条观点，可先取消一条。'
+    return
+  }
+  emit('selection', chosen.value)
+}
+function continueSelection() {
+  if (chosen.value.length) emit('choose', chosen.value)
+}
 const query = ref(props.initialQuery || '')
 watch(query, (value) => {
   emit('query', value)
@@ -38,6 +77,47 @@ const searched = ref(false)
 const title = ref('')
 const url = ref('')
 const quote = ref('')
+const identified = ref<ZhihuContext | null>(null)
+const resolving = ref(false)
+const manualNotice = ref('')
+let resolveVersion = 0
+watch(url, () => {
+  if (identified.value) {
+    if (title.value === identified.value.title) title.value = ''
+    if (quote.value === identified.value.excerpt) quote.value = ''
+    identified.value = null
+  }
+  resolveVersion++
+  manualNotice.value = ''
+})
+async function identifyLink() {
+  const version = ++resolveVersion
+  resolving.value = true
+  error.value = ''
+  manualNotice.value = ''
+  try {
+    const canonical = safeZhihuUrl(url.value).split('?')[0]!
+    const existing = [...items.value, ...chosen.value].find(
+      (v) => safeZhihuUrl(v.source_url).split('?')[0] === canonical,
+    )
+    const response = existing
+      ? { item: existing, notice: '已匹配对应来源，请核对后添加。' }
+      : await resolveZhihuLink(canonical)
+    if (version !== resolveVersion) return
+    const item = checkedContext(response.item)
+    if (!item) throw new Error('未取得有效摘录，请手动补充。')
+    identified.value = item
+    title.value = item.title
+    quote.value = item.excerpt
+    manualNotice.value = response.notice
+  } catch (e) {
+    if (version === resolveVersion)
+      error.value = e instanceof Error ? e.message : '链接识别失败，请手动补充。'
+  } finally {
+    resolving.value = false
+  }
+}
+
 const pending = useState<{ context: ZhihuContext; claim: string } | null>(
   'pending-zhihu-context',
   () => null,
@@ -79,7 +159,7 @@ async function search() {
 async function choose(item: ZhihuContext) {
   selected.value = item
   if (props.embedded) {
-    emit('choose', item)
+    if (!isChosen(item)) toggle(item)
     return
   }
   claim.value = ''
@@ -95,15 +175,27 @@ function manual() {
   try {
     if (!title.value.trim() || !quote.value.trim())
       throw new Error('请填写标题和不超过 300 字的原文摘录。')
+    const attribution =
+      identified.value &&
+      identified.value.source_url.split('?')[0] === safeZhihuUrl(url.value).split('?')[0]
+        ? identified.value
+        : null
     const context = checkedContext({
       title: title.value.trim(),
       excerpt: quote.value.trim(),
       source_url: safeZhihuUrl(url.value),
-      origin: 'manual',
+      origin:
+        attribution &&
+        attribution.excerpt === quote.value.trim() &&
+        attribution.title === title.value.trim()
+          ? attribution.origin
+          : 'manual',
+      author: attribution?.author || null,
       retrieved_at: new Date().toISOString(),
     })
     if (!context) throw new Error('来源内容不完整，请检查标题、摘录和链接。')
-    choose(context)
+    if (!isChosen(context)) toggle(context)
+    manualNotice.value = '已加入观点清单，可继续添加。'
   } catch (e) {
     error.value = e instanceof Error ? e.message : '请检查来源信息。'
   }
@@ -124,9 +216,8 @@ onMounted(async () => {
       await nextTick()
       notice.value =
         '知乎实时检索已接入。登录后点击“检索知乎”获取来源；项目所有者也可使用访问码。打开页面不会自动调用接口。'
-    } else if (query.value.trim()) await search()
+    }
   } catch {
-    if (query.value.trim()) await search()
     error.value = '暂时无法检查实时接口状态。当前仅展示历史摘录，可稍后刷新，或手动填写知乎来源。'
   } finally {
     initializing.value = false
@@ -159,7 +250,7 @@ onMounted(async () => {
           id="zhihu-query"
           v-model="query"
           maxlength="120"
-          :disabled="busy"
+          :disabled="busy || initializing"
           placeholder="例如：旅行收纳包"
         /><button
           class="button primary"
@@ -200,9 +291,9 @@ onMounted(async () => {
     <div class="zhihu-results" :aria-busy="busy">
       <article
         v-for="(item, index) in items"
-        :key="item.source_url"
+        :key="sourceKey(item)"
         class="zhihu-record"
-        :class="{ chosen: selected?.source_url === item.source_url }"
+        :class="{ chosen: isChosen(item) }"
       >
         <div class="zhihu-record-meta">
           <span>{{ sourceLabels[item.origin] }}</span><span>{{ item.author || '作者未记录' }}</span>
@@ -213,10 +304,18 @@ onMounted(async () => {
         <blockquote>{{ item.excerpt }}</blockquote>
         <div class="zhihu-record-actions">
           <a :href="item.source_url" target="_blank" rel="noopener noreferrer"
-            >回知乎核对原文 <ExternalLink :size="13" /></a
-          ><button class="button secondary small" @click="choose(item)">
-            {{ selected?.source_url === item.source_url ? '已选择这条来源' : '选择这个观点' }}
-          </button>
+            >回知乎核对原文 <ExternalLink :size="13"
+          /></a>
+          <label class="viewpoint-check">
+            <input
+              type="checkbox"
+              :checked="isChosen(item)"
+              :disabled="chosen.length >= 5 && !isChosen(item)"
+              :aria-label="`已阅读，选择观点：${item.title}`"
+              @change="toggle(item)"
+            />
+            {{ isChosen(item) ? '已加入研究' : '已阅读，选入研究' }}
+          </label>
         </div>
       </article>
       <p v-if="searched && !busy && !items.length" class="zhihu-note">
@@ -226,12 +325,7 @@ onMounted(async () => {
     <details class="zhihu-manual">
       <summary>我已经有知乎链接，手动添加来源</summary>
       <form @submit.prevent="manual">
-        <p class="zhihu-note">
-          手动摘录不会自动抓取链接，请保留原意，并回原文核对。仅保存不超过 300 字的摘录。
-        </p>
-        <label for="zhihu-title"
-          >原文标题<input id="zhihu-title" v-model="title" maxlength="200" required
-        /></label>
+        <p class="zhihu-note">粘贴链接，识别后核对摘录。未命中缓存时占用 1 次知乎检索。</p>
         <label for="zhihu-url"
           >知乎内容链接<input
             id="zhihu-url"
@@ -241,12 +335,42 @@ onMounted(async () => {
             placeholder="https://www.zhihu.com/question/…"
             required
         /></label>
+        <button
+          type="button"
+          class="button secondary small"
+          :disabled="resolving || !url.trim()"
+          @click="identifyLink"
+        >
+          <LoaderCircle v-if="resolving" class="spin" :size="16" />{{
+            resolving ? '识别中' : '识别链接并填充'
+          }}
+        </button>
+        <p v-if="manualNotice" role="status" class="zhihu-note">{{ manualNotice }}</p>
+        <label for="zhihu-title"
+          >原文标题<input id="zhihu-title" v-model="title" maxlength="200" required
+        /></label>
         <label for="zhihu-quote"
           >原文摘录<textarea id="zhihu-quote" v-model="quote" rows="4" maxlength="300" required />
         </label>
-        <button class="button secondary">选择这条手动来源</button>
+        <button class="button secondary">加入观点清单</button>
       </form>
     </details>
+    <div v-if="embedded && chosen.length" class="viewpoint-basket">
+      <div>
+        <strong>已选 {{ chosen.length }} 条观点</strong><span>汇总后确认验证问题</span>
+      </div>
+      <ul>
+        <li v-for="(item, index) in chosen" :key="sourceKey(item)">
+          <span>{{ index + 1 }}. {{ item.title }}</span>
+          <button class="text-button" :aria-label="`移除观点：${item.title}`" @click="toggle(item)">
+            移除
+          </button>
+        </li>
+      </ul>
+      <button class="button primary" @click="continueSelection">
+        带入确认问题 <ArrowRight :size="16" />
+      </button>
+    </div>
     <div v-if="selected && !embedded" class="zhihu-selection">
       <h2>把观点变成一个可以验证的问题</h2>
       <p>已选：{{ selected.title }} · {{ sourceLabels[selected.origin] }}</p>

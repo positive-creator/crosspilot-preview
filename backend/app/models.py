@@ -39,6 +39,7 @@ def parse_product(value: str, marketplace: Marketplace) -> str:
 class Hypothesis(DTO):
     id: str = Field(min_length=1, max_length=100, pattern=r"^[\w-]+$")
     text: str = Field(min_length=1, max_length=200)
+    source_keys: list[str] = Field(default_factory=list, max_length=5)
 
     @field_validator("text")
     @classmethod
@@ -88,6 +89,7 @@ class AnalysisRequest(DTO):
     hypotheses: list[Hypothesis] = Field(min_length=1, max_length=5)
     max_reviews: int = Field(default=30, ge=1, le=50)
     zhihu_context: ZhihuContext | None = None
+    zhihu_contexts: list[ZhihuContext] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def validate_request(self):

@@ -58,3 +58,12 @@ test('corrupted draft storage is reported and is never overwritten by a new save
   assert.throws(() => saveResearchDraft(draft('one')))
   assert.equal(memory.get('crosspilot.research-drafts.v1'), 'broken')
 })
+
+test('multiple selected excerpts and question associations survive local draft persistence', () => {
+  const value = draft('multi')
+  value.contexts = [value.context!, { ...value.context!, excerpt: 'SYNTHETIC second excerpt' }]
+  value.hypotheses[0]!.sourceKeys = ['source-abc']
+  saveResearchDraft(value)
+  assert.deepEqual(readResearchDraft('multi')!.contexts, value.contexts)
+  assert.deepEqual(readResearchDraft('multi')!.hypotheses[0]!.sourceKeys, ['source-abc'])
+})

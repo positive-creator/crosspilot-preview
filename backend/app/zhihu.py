@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 import httpx
 from pydantic import ValidationError
-from .models import ZhihuContext, utcnow
+from .models import ZhihuContext, utcnow, zhihu_content_url
 from .errors import PipelineError
 
 
@@ -50,6 +50,27 @@ class ZhihuSearchService:
                 continue
         return {'query': query, 'mode': 'snapshot', 'items': items, 'cached': True,
                 'notice': '同伴提供的历史知乎摘录，原始 API 响应缺失，作者信息未记录；请回原文复核。不是实时检索，不参与海外消费者支持率计算。'}
+
+    async def resolve(self, url):
+        # Exact source identity only: never substitute a similar search hit or let a model invent a quotation.
+        canonical = zhihu_content_url(url).split('?')[0].replace('https://zhihu.com/', 'https://www.zhihu.com/').rstrip('/')
+        def match(item):
+            try:
+                return zhihu_content_url(item['source_url']).split('?')[0].replace('https://zhihu.com/', 'https://www.zhihu.com/').rstrip('/') == canonical
+            except (ValueError, KeyError, TypeError):
+                return False
+        async with self.lock:
+            with self.store.connect() as db:
+                cached = db.execute('SELECT payload FROM zhihu_search_cache WHERE created>? ORDER BY created DESC LIMIT 100', (time.time()-43200,)).fetchall()
+            for row in cached:
+                for item in json.loads(row[0]).get('items', []):
+                    if match(item):
+                        return {'item': ZhihuContext(**item).model_dump(), 'notice': '已从知乎接口缓存匹配原链接，请核对摘录。'}
+        response = await self.search(canonical)
+        for item in response['items']:
+            if match(item):
+                return {'item': item, 'notice': '已识别原链接并填入知乎 API 摘要，请核对后添加。'}
+        raise PipelineError('ZHIHU_LINK_NOT_FOUND', '知乎接口未返回这个链接的原文。请回原文复制摘录；不会用其他内容替代。', 404)
 
     async def search(self, query):
         if not self.status()['configured']:

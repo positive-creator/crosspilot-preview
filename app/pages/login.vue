@@ -2,6 +2,17 @@
 import { ArrowRight, Eye, EyeOff, LoaderCircle, ArrowUpRight, Globe2, Ship } from 'lucide-vue-next'
 import worldLand from '~/assets/images/world-land.svg?url'
 import { setLiveAccessCode } from '~/services/api'
+// Illustrative routes express global reach; they are not claims of connected data markets.
+const routes = [
+  { name: '北美 · US', x: 62, y: 56, dx: -3, dy: 8, path: 'M301 59 Q180 -3 62 56' },
+  { name: '加拿大 · CA', x: 64, y: 37, dx: -8, dy: -6, path: 'M301 59 Q170 -20 64 37' },
+  { name: '拉美 · BR', x: 113, y: 117, dx: -17, dy: 8, path: 'M301 59 Q185 40 113 117' },
+  { name: '欧洲 · DE', x: 185, y: 35, dx: -22, dy: -7, path: 'M301 59 Q246 1 185 35' },
+  { name: '中东 · AE', x: 216, y: 67, dx: -20, dy: 9, path: 'M301 59 Q262 34 216 67' },
+  { name: '东南亚 · SG', x: 285, y: 91, dx: -24, dy: 7, path: 'M301 59 Q318 77 285 91' },
+  { name: '日本 · JP', x: 326, y: 51, dx: 1, dy: -5, path: 'M301 59 Q312 37 326 51' },
+  { name: '大洋洲 · AU', x: 315, y: 128, dx: -7, dy: 9, path: 'M301 59 Q340 95 315 128' },
+]
 const route = useRoute()
 const auth = useBrowserAuth()
 const username = ref('')
@@ -51,14 +62,16 @@ useHead({ title: '登录出海工作台 · 看山出海' })
     FORM: User-supplied centered-card login reference; established product extension.
     FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
     <div class="login-geography" aria-hidden="true">
-      <img :src="worldLand" alt="" /><svg viewBox="0 0 360 180">
-        <path d="M301 59 Q180 0 62 56" />
-        <path d="M301 59 Q245 15 193 38" />
+      <img :src="worldLand" alt="" />
+      <svg viewBox="0 0 360 180">
+        <path v-for="route in routes" :key="route.name" :d="route.path" />
         <circle cx="301" cy="59" r="1.2" />
-        <circle cx="62" cy="56" r="1.2" />
-        <circle cx="193" cy="38" r="1" /></svg
-      ><span class="market-china">中国 · 品牌出发地</span
-      ><span class="market-us">美国市场 · US</span><span class="market-de">欧洲市场 · DE</span>
+        <g v-for="route in routes" :key="route.name + '-point'">
+          <circle :cx="route.x" :cy="route.y" r="1" />
+          <text :x="route.x + route.dx" :y="route.y + route.dy">{{ route.name }}</text>
+        </g>
+        <text x="293" y="67">中国 · 出发地</text>
+      </svg>
     </div>
     <header class="login-top">
       <NuxtLink to="/" class="login-brand"><BrandMark />看山出海<span>出海卖点验证</span></NuxtLink

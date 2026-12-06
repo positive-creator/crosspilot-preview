@@ -22,6 +22,7 @@ export interface Product {
 export interface Hypothesis {
   id: string
   text: string
+  sourceKeys?: string[]
   scenario?: EvidenceStatus
 }
 export interface EvidenceLink {
@@ -73,6 +74,7 @@ export interface AnalysisResult {
   decision?: DecisionTrace | null
 }
 export interface Project {
+  zhihuContexts?: import('./zhihu').ZhihuContext[]
   zhihuContext?: import('./zhihu').ZhihuContext | null
   id: string
   name: string
