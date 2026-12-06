@@ -94,7 +94,7 @@ watch(
       /></NuxtLink>
     </nav>
     <main :class="loginPage ? 'login-shell' : compact ? 'compact-shell' : 'main-shell'">
-      <NuxtPage :page-key="route.fullPath" />
+      <NuxtPage :page-key="(pageRoute) => pageRoute.fullPath" />
     </main>
     <footer v-if="!compact && !loginPage" class="global-footer">
       <NuxtLink to="/" class="footer-brand"><BrandMark />看山出海</NuxtLink

@@ -39,3 +39,15 @@ test('SSR redirects every protected surface and ignores an external login destin
   await page.getByRole('button', { name: '登录并开始验证', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
 })
+
+
+test('logging directly into a new research restores the global navigation',async({page})=>{
+ await page.goto('/workspace?new=1')
+ await expect(page).toHaveURL(/\/login\?next=/)
+ await page.getByRole('button',{name:'一键填入',exact:true}).click()
+ await page.getByRole('button',{name:'登录并开始验证',exact:true}).click()
+ await expect(page).toHaveURL(/\/workspace\?draft=/)
+ await expect(page.locator('.desktop-navigation a')).toHaveCount(3)
+ await expect(page.locator('main')).toHaveClass('main-shell')
+ await expect(page.getByRole('heading',{name:'从一条观点开始。'})).toBeVisible()
+})
