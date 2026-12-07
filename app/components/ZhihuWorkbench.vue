@@ -13,6 +13,7 @@ import {
   sourceKey,
   safeZhihuUrl,
   sourceLabels,
+  contentScopeLabel,
 } from '~/services/zhihu'
 import type { ZhihuContext, ZhihuStatus } from '~/types/zhihu'
 const props = defineProps<{
@@ -82,8 +83,25 @@ const quote = ref('')
 const identified = ref<ZhihuContext | null>(null)
 const resolving = ref(false)
 const manualNotice = ref('')
+const manualOpen = ref(false)
+const editingKey = ref('')
+const manualComplete = ref(false)
+async function editSource(item: ZhihuContext) {
+  manualOpen.value = true
+  url.value = item.source_url
+  await nextTick()
+  identified.value = item
+  title.value = item.title
+  quote.value = item.excerpt
+  editingKey.value = sourceKey(item)
+  manualComplete.value = item.content_scope === 'manual_text'
+  manualNotice.value = '请保留作者原意，补充完整上下文；AI不会代写原文。'
+  document.getElementById('zhihu-quote')?.focus()
+}
 let resolveVersion = 0
 watch(url, () => {
+  manualComplete.value = false
+  editingKey.value = ''
   if (identified.value) {
     if (title.value === identified.value.title) title.value = ''
     if (quote.value === identified.value.excerpt) quote.value = ''
@@ -175,8 +193,7 @@ async function choose(item: ZhihuContext) {
 }
 function manual() {
   try {
-    if (!title.value.trim() || !quote.value.trim())
-      throw new Error('请填写标题和不超过 300 字的原文摘录。')
+    if (!title.value.trim() || !quote.value.trim()) throw new Error('请填写标题和完整原文内容。')
     const attribution =
       identified.value &&
       identified.value.source_url.split('?')[0] === safeZhihuUrl(url.value).split('?')[0]
@@ -193,10 +210,17 @@ function manual() {
           ? attribution.origin
           : 'manual',
       author: attribution?.author || null,
+      content_scope: manualComplete.value ? 'manual_text' : attribution?.content_scope || 'unknown',
       retrieved_at: new Date().toISOString(),
     })
     if (!context) throw new Error('来源内容不完整，请检查标题、摘录和链接。')
-    if (!isChosen(context)) toggle(context)
+    const wasChosen = chosen.value.some((v) => sourceKey(v) === editingKey.value)
+    if (editingKey.value) {
+      items.value = items.value.map((v) => (sourceKey(v) === editingKey.value ? context : v))
+      chosen.value = chosen.value.filter((v) => sourceKey(v) !== editingKey.value)
+    }
+    if (wasChosen || !isChosen(context)) toggle(context)
+    editingKey.value = ''
     manualNotice.value = '已加入观点清单，可继续添加。'
   } catch (e) {
     error.value = e instanceof Error ? e.message : '请检查来源信息。'
@@ -303,11 +327,16 @@ onMounted(async () => {
         <h3>
           {{ item.title }}<span v-if="item.origin === 'snapshot'"> · {{ index + 1 }}</span>
         </h3>
-        <blockquote class="viewpoint-preview">{{ item.excerpt }}</blockquote>
-        <details class="viewpoint-full-excerpt">
-          <summary>阅读完整摘录</summary>
-          <blockquote>{{ item.excerpt }}</blockquote>
+        <details class="viewpoint-full-excerpt" open>
+          <summary>{{ contentScopeLabel(item) }} · {{ item.excerpt.length }} 字</summary>
+          <blockquote class="viewpoint-source-body">{{ item.excerpt }}</blockquote>
         </details>
+        <p v-if="item.content_scope !== 'manual_text'" class="zhihu-note">
+          当前内容未确认是全文，可补全上下文后再概括。
+        </p>
+        <button class="text-button" :disabled="preparing" @click="editSource(item)">
+          补全原文
+        </button>
         <div class="zhihu-record-actions">
           <a :href="item.source_url" target="_blank" rel="noopener noreferrer"
             >回知乎核对原文 <ExternalLink :size="13"
@@ -328,7 +357,11 @@ onMounted(async () => {
         没有可用摘录，可以换个关键词，或手动添加一条知乎来源。
       </p>
     </div>
-    <details class="zhihu-manual">
+    <details
+      class="zhihu-manual"
+      :open="manualOpen"
+      @toggle="manualOpen = ($event.target as HTMLDetailsElement).open"
+    >
       <summary>我已经有知乎链接，手动添加来源</summary>
       <form @submit.prevent="manual">
         <p class="zhihu-note">粘贴链接，识别后核对摘录。未命中缓存时占用 1 次知乎检索。</p>
@@ -356,8 +389,20 @@ onMounted(async () => {
           >原文标题<input id="zhihu-title" v-model="title" maxlength="200" required
         /></label>
         <label for="zhihu-quote"
-          >原文摘录<textarea id="zhihu-quote" v-model="quote" rows="4" maxlength="300" required />
+          >原文摘录<textarea
+            id="zhihu-quote"
+            v-model="quote"
+            rows="12"
+            maxlength="60000"
+            required
+          />
         </label>
+        <p class="zhihu-note">
+          保留完整段落与论证，最多60000字；已填 {{ quote.length }} 字。请补充你有权使用的原文。
+        </p>
+        <label class="viewpoint-check"
+          ><input v-model="manualComplete" type="checkbox" />我已补充并核对完整原文</label
+        >
         <button class="button secondary">加入观点清单</button>
       </form>
     </details>
@@ -368,6 +413,14 @@ onMounted(async () => {
       <ul>
         <li v-for="(item, index) in chosen" :key="sourceKey(item)">
           <span>{{ index + 1 }}. {{ item.title }}</span>
+          <button
+            class="text-button"
+            :disabled="preparing"
+            :aria-label="`补全原文：${item.title}`"
+            @click="editSource(item)"
+          >
+            补全原文
+          </button>
           <button class="text-button" :aria-label="`移除观点：${item.title}`" @click="toggle(item)">
             移除
           </button>

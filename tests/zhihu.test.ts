@@ -58,3 +58,30 @@ test('same URL with different excerpts remains two viewpoints and discussion car
   assert.match(draft, /SYNTHETIC A/)
   assert.match(draft, /SYNTHETIC B/)
 })
+
+test('long sources and structured overview remain complete in the discussion', () => {
+  const source = checkedContext({
+    title: 'SYNTHETIC long source',
+    excerpt: '完整上下文。'.repeat(600) + '尾部限制条件',
+    origin: 'manual',
+    content_scope: 'manual_text',
+    source_url: 'https://www.zhihu.com/question/123',
+  })!
+  assert.ok(source)
+  const draft = discussionDraft(
+    source,
+    [
+      {
+        id: 'one',
+        text: '问题',
+        summary: '完整核心概括',
+        sourceKeys: [sourceKey(source)],
+        viewpointDetails: { points: ['主要依据'], conditions: '适用人群', caveats: '反例与缺口' },
+      },
+    ],
+    [],
+    '商品',
+  )
+  for (const text of ['尾部限制条件', '完整核心概括', '主要依据', '适用人群', '反例与缺口'])
+    assert.ok(draft.includes(text))
+})

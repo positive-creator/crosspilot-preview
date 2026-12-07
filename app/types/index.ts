@@ -24,6 +24,7 @@ export interface Hypothesis {
   text: string
   sourceKeys?: string[]
   summary?: string
+  viewpointDetails?: { points: string[]; conditions: string; caveats: string }
   searchKeyword?: string
   scenario?: EvidenceStatus
 }
@@ -93,13 +94,7 @@ export interface Project {
   applicability?: string
   collection?: {
     review_access?:
-      | 'available'
-      | 'login_required'
-      | 'blocked'
-      | 'empty'
-      | 'cached'
-      | 'sister_marketplace'
-      | null
+      'available' | 'login_required' | 'blocked' | 'empty' | 'cached' | 'sister_marketplace' | null
     /** Storefront that actually served the reviews when the requested one was gated. */
     review_source_domain?: string | null
     returned: number

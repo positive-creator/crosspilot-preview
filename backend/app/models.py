@@ -1,7 +1,7 @@
 import re
 from datetime import datetime, timezone
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, Annotated
 from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from .decision import DecisionTrace
@@ -53,11 +53,18 @@ def parse_product(value: str, marketplace: Marketplace) -> str:
     return match[1].upper()
 
 
+class ViewpointDetails(DTO):
+    points: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(default_factory=list, max_length=5)
+    conditions: str = Field(default='', max_length=300)
+    caveats: str = Field(default='', max_length=300)
+
+
 class Hypothesis(DTO):
     id: str = Field(min_length=1, max_length=100, pattern=r"^[\w-]+$")
     text: str = Field(min_length=1, max_length=200)
     source_keys: list[str] = Field(default_factory=list, max_length=5)
-    viewpoint_summary: str | None = Field(default=None, max_length=60)
+    viewpoint_summary: str | None = Field(default=None, max_length=320)
+    viewpoint_details: ViewpointDetails | None = None
     search_keyword: str | None = Field(default=None, max_length=80)
 
     @field_validator("text")
@@ -81,7 +88,8 @@ def zhihu_content_url(value: str) -> str:
 
 class ZhihuContext(DTO):
     title: str = Field(min_length=1, max_length=200)
-    excerpt: str = Field(min_length=1, max_length=300)
+    excerpt: str = Field(min_length=1, max_length=60000)
+    content_scope: Literal['api_summary', 'manual_text', 'historical_excerpt', 'unknown'] = 'unknown'
     source_url: str = Field(max_length=1000)
     origin: Literal['live', 'snapshot', 'manual']
     retrieved_at: str | None = Field(default=None, max_length=60)

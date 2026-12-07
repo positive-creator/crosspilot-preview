@@ -13,6 +13,19 @@ from .conftest import SyntheticProvider, SyntheticModel
 
 CONTEXT = dict(title='SYNTHETIC source', excerpt='SYNTHETIC claim', source_url='https://www.zhihu.com/question/123/answer/456?utm_source=api&token=DROP#x', origin='manual')
 
+
+def test_full_returned_content_keeps_paragraphs_and_tail(settings):
+    settings.zhihu_access_secret = SecretStr('SYNTHETIC')
+    settings.allow_zhihu_search = True
+    body = '<p>' + 'SYNTHETIC long argument. ' * 200 + '</p><p>SYNTHETIC final limitation.</p>'
+    service = ZhihuSearchService(settings, Store(settings.database_path), httpx.MockTransport(lambda _: httpx.Response(200, json={'Code': 0, 'Data': {'Items': [dict(Title='SYNTHETIC title', ContentText=body, Url=CONTEXT['source_url'])]}})))
+    result = asyncio.run(service.search('long'))
+    source = result['items'][0]
+    assert len(source['excerpt']) > 4000
+    assert source['excerpt'].endswith('\nSYNTHETIC final limitation.')
+    assert source['content_scope'] == 'api_summary'  # never label API summaries as full articles
+    assert source == asyncio.run(service.resolve(CONTEXT['source_url']))['item']
+
 def test_official_search_cache_auth_quota_and_attribution(settings):
     settings.zhihu_access_secret = SecretStr('SYNTHETIC-ZHIHU-KEY')
     settings.allow_zhihu_search = True
@@ -35,7 +48,8 @@ def test_official_search_cache_auth_quota_and_attribution(settings):
         item = first['items'][0]
         assert item['source_url'].endswith('?utm_source=api')
         assert item['author'] == 'SYNTHETIC author' and item['origin'] == 'live'
-        assert len(item['excerpt']) == 300 and '<b>' not in item['excerpt']
+        assert len(item['excerpt']) > 400 and '<b>' not in item['excerpt']
+        assert item['content_scope'] == 'api_summary'
         with pytest.raises(PipelineError) as error:
             await service.search('another query')
         assert error.value.code == 'ZHIHU_LOCAL_LIMIT'

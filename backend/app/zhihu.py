@@ -12,13 +12,15 @@ from .models import ZhihuContext, utcnow, zhihu_content_url
 from .errors import PipelineError
 
 
-def excerpt(value, limit=300):
+def excerpt(value, limit=None):
     if not isinstance(value, str):
         return ''
-    value = re.sub(r'<[^>]*>', ' ', html.unescape(value))
+    value = re.sub(r'<(?:br\s*/?|/p|/div|/li|/h[1-6])\s*>', '\n', html.unescape(value), flags=re.I)
+    value = re.sub(r'<[^>]*>', ' ', value)
     value = re.sub(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', '[联系方式已省略]', value)
     value = re.sub(r'(?<!\d)1[3-9]\d{9}(?!\d)', '[联系方式已省略]', value)
-    return ' '.join(value.split())[:limit]
+    value = '\n'.join(' '.join(line.split()) for line in value.splitlines() if line.strip())
+    return value[:limit] if limit is not None else value
 
 
 class ZhihuSearchService:
@@ -45,7 +47,7 @@ class ZhihuSearchService:
             try:
                 items.append(ZhihuContext(title=card.get('title') or f'{query} · 历史经验摘录',
                     excerpt=excerpt(card.get('excerpt', '')), source_url=card.get('source_url', ''),
-                    origin='snapshot', retrieved_at=data['provenance'].get('captured_at')))
+                    origin='snapshot', content_scope='historical_excerpt', retrieved_at=data['provenance'].get('captured_at')))
             except (ValidationError, ValueError):
                 continue
         return {'query': query, 'mode': 'snapshot', 'items': items, 'cached': True,
@@ -63,7 +65,10 @@ class ZhihuSearchService:
             with self.store.connect() as db:
                 cached = db.execute('SELECT payload FROM zhihu_search_cache WHERE created>? ORDER BY created DESC LIMIT 100', (time.time()-43200,)).fetchall()
             for row in cached:
-                for item in json.loads(row[0]).get('items', []):
+                payload = json.loads(row[0])
+                if payload.get('content_version') != 2:
+                    continue
+                for item in payload.get('items', []):
                     if match(item):
                         return {'item': ZhihuContext(**item).model_dump(), 'notice': '已从知乎接口缓存匹配原链接，请核对摘录。'}
         response = await self.search(canonical)
@@ -77,7 +82,7 @@ class ZhihuSearchService:
             raise PipelineError('ZHIHU_NOT_CONFIGURED', '知乎实时检索尚未配置 Access Secret。可切换历史摘录，或手动填写知乎来源。', 503)
         if not self.settings.allow_zhihu_search:
             raise PipelineError('ZHIHU_NOT_ENABLED', '知乎实时检索尚未在服务端启用；未调用外部接口。', 403)
-        key = hashlib.sha256(query.casefold().encode()).hexdigest()
+        key = hashlib.sha256(('full-source-v2:' + query.casefold()).encode()).hexdigest()
         async with self.lock:
             with self.store.connect() as db:
                 cached = db.execute('SELECT payload,created FROM zhihu_search_cache WHERE key=?', (key,)).fetchone()
@@ -118,13 +123,13 @@ class ZhihuSearchService:
                     continue
                 try:
                     items.append(ZhihuContext(title=excerpt(row.get('Title'), 200), excerpt=excerpt(row.get('ContentText')),
-                        source_url=row.get('Url', ''), origin='live', retrieved_at=now,
+                        source_url=row.get('Url', ''), origin='live', content_scope='api_summary', retrieved_at=now,
                         author=excerpt(row.get('AuthorName'), 100) or None,
                         content_id=str(row['ContentID'])[:100] if row.get('ContentID') is not None else None))
                 except (ValidationError, ValueError):
                     continue
-            result = {'query': query, 'mode': 'live', 'items': [v.model_dump() for v in items], 'cached': False,
-                      'notice': '知乎 API 返回的摘要与来源；只作为待验证观点，不替代海外消费者反馈。' if items else '接口未返回可用内容；请调整关键词或手动填写来源。'}
+            result = {'query': query, 'mode': 'live', 'items': [v.model_dump() for v in items], 'cached': False, 'content_version': 2,
+                      'notice': '保留知乎接口返回的全部摘要内容，未做300字截断；摘要不等于原文全文，可补充完整原文后再整理观点。' if items else '接口未返回可用内容；请调整关键词或手动填写来源。'}
             with self.store.connect() as db:
                 db.execute('INSERT OR REPLACE INTO zhihu_search_cache VALUES (?,?,?)', (key, json.dumps(result, ensure_ascii=False), time.time()))
             return result

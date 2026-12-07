@@ -1,6 +1,7 @@
 export interface ZhihuContext {
   title: string
   excerpt: string
+  content_scope?: 'api_summary' | 'manual_text' | 'historical_excerpt' | 'unknown'
   source_url: string
   origin: 'live' | 'snapshot' | 'manual'
   retrieved_at?: string | null

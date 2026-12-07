@@ -463,7 +463,10 @@ async function chooseSource(contexts: ZhihuContext[]) {
   error.value = ''
   let outlines: Awaited<ReturnType<typeof outlineViewpoints>>['items'] = []
   const missing = zhihuContexts.value.filter(
-    (context) => !old.some((h) => h.summary && h.sourceKeys?.includes(sourceKey(context))),
+    (context) =>
+      !old.some(
+        (h) => h.summary && h.viewpointDetails && h.sourceKeys?.includes(sourceKey(context)),
+      ),
   )
   try {
     if (missing.length)
@@ -482,13 +485,20 @@ async function chooseSource(contexts: ZhihuContext[]) {
     const key = sourceKey(context)
     const existing = old.find((h) => h.sourceKeys?.includes(key))
     const outline = outlines.find((v) => v.key === key)
-    return existing?.summary
+    return existing?.summary && existing.viewpointDetails
       ? existing
       : {
           ...existing,
           id: key,
           sourceKeys: [key],
-          summary: outline?.summary || '',
+          summary: outline?.summary || existing?.summary || '',
+          viewpointDetails: outline
+            ? {
+                points: outline.points || [],
+                conditions: outline.conditions || '',
+                caveats: outline.caveats || '',
+              }
+            : existing?.viewpointDetails,
           text:
             existing?.text && !existing.text.startsWith('这段经验在目标市场')
               ? existing.text
@@ -704,6 +714,7 @@ onMounted(async () => {
         ...h,
         sourceKeys: h.source_keys || [],
         summary: h.viewpoint_summary || undefined,
+        viewpointDetails: h.viewpoint_details || undefined,
         searchKeyword: h.search_keyword || undefined,
       }))
       amazonInput.value = data.product.asin
@@ -997,12 +1008,12 @@ onMounted(async () => {
       <section v-if="flowStep === 2" class="flow-question-panel">
         <h2>确认要验证的问题。</h2>
         <button
-          v-if="zhihuContexts.length && hypotheses.some((h) => !h.summary)"
+          v-if="zhihuContexts.length && hypotheses.some((h) => !h.summary || !h.viewpointDetails)"
           class="text-button"
           :disabled="busy"
           @click="chooseSource(zhihuContexts)"
         >
-          AI 整理已有观点
+          AI 完整概括已有观点
         </button>
         <p class="flow-muted">核对原意，再明确你想验证的对象。</p>
         <div v-if="sourcesFor(hypotheses[0]!).length" class="question-source-tags">
@@ -1012,12 +1023,13 @@ onMounted(async () => {
         </div>
         <label class="field-label" for="flow-summary">观点概括</label
         ><textarea
-          rows="2"
+          rows="5"
           id="flow-summary"
           v-model="hypotheses[0]!.summary"
-          maxlength="60"
-          placeholder="用一句话写清这条观点"
+          maxlength="320"
+          placeholder="完整概括核心观点、理由与取舍"
         />
+        <ViewpointOverview :details="hypotheses[0]!.viewpointDetails" />
         <label class="field-label" for="flow-question">你想验证什么？</label
         ><textarea
           id="flow-question"
@@ -1056,10 +1068,11 @@ onMounted(async () => {
                   rows="2"
                   v-model="h.summary"
                   :aria-label="`观点概括 ${index + 2}`"
-                  maxlength="60"
-                  placeholder="用一句话写清这条观点"
+                  maxlength="320"
+                  placeholder="完整概括核心观点、理由与取舍"
                 />
               </label>
+              <ViewpointOverview :details="h.viewpointDetails" />
               <label class="field-label" :for="`flow-question-${index + 2}`">验证问题</label>
               <textarea
                 :id="`flow-question-${index + 2}`"

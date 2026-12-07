@@ -792,18 +792,6 @@
 .flow-question-item .field-label textarea {
   margin-top: 8px;
 }
-.viewpoint-preview {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-.viewpoint-full-excerpt summary {
-  font-size: 13px;
-  color: var(--primary);
-  cursor: pointer;
-  margin: 12px 0 18px;
-}
 @media (max-width: 760px) {
   .flow-product-search > div {
     flex-direction: column;
@@ -937,4 +925,47 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+.viewpoint-source-body,
+.viewpoint-full-excerpt blockquote,
+.flow-source-details blockquote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow-y: auto;
+  line-height: 1.9;
+  padding-right: 12px;
+}
+.viewpoint-full-excerpt {
+  margin: 18px 0;
+}
+.viewpoint-full-excerpt summary {
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.viewpoint-overview {
+  margin: 18px 0 30px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+.viewpoint-overview h3 {
+  font-size: 13px;
+  color: var(--primary);
+  margin: 16px 0 6px;
+}
+.viewpoint-overview ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+.viewpoint-overview li + li {
+  margin-top: 8px;
+}
+.viewpoint-overview small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
 }

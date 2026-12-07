@@ -85,6 +85,9 @@ export const resolveZhihuLink = (url: string) =>
 export interface ViewpointOutline {
   key: string
   summary: string
+  points?: string[]
+  conditions?: string
+  caveats?: string
   question: string
   search_keyword: string
 }
@@ -140,6 +143,7 @@ export async function analyzeAmazon(
         text: h.text,
         source_keys: h.sourceKeys || [],
         viewpoint_summary: h.summary || null,
+        viewpoint_details: h.viewpointDetails || null,
         search_keyword: h.searchKeyword || null,
       })),
     }),

@@ -103,6 +103,7 @@ export interface ApiTask {
       text: string
       source_keys?: string[]
       viewpoint_summary?: string | null
+      viewpoint_details?: { points: string[]; conditions: string; caveats: string } | null
       search_keyword?: string | null
     }>
   }
