@@ -40,6 +40,9 @@ class OutlineOutput(DTO):
 
 
 class OutlineService:
+    def cache_key(self, request):
+        return hashlib.sha256(json.dumps(['complete-outline-v2', self.settings.model_name, request.model_dump()], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
     def __init__(self, settings, store, transport=None):
         self.settings, self.store, self.transport = settings, store, transport
         self.lock = asyncio.Lock()
@@ -50,12 +53,23 @@ class OutlineService:
         keys = [source.key for source in request.sources]
         if len(keys) != len(set(keys)):
             raise PipelineError('OUTLINE_INVALID_INPUT', '观点标识重复，请重新选择。', 422)
-        digest = hashlib.sha256(json.dumps(['complete-outline-v2', self.settings.model_name, request.model_dump()], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        digest = self.cache_key(request)
         async with self.lock:
             with self.store.connect() as db:
                 cached = db.execute('SELECT payload,created FROM viewpoint_outlines WHERE key=?', (digest,)).fetchone()
             if cached and time.time() - cached[1] < 86400:
                 return {**json.loads(cached[0]), 'cached': True}
+            # Search summarizes a batch. Selecting any subset later reuses those
+            # exact-source overviews instead of reserving a second model call.
+            single_items = []
+            with self.store.connect() as db:
+                for source in request.sources:
+                    key = self.cache_key(OutlineRequest(sources=[source]))
+                    row = db.execute('SELECT payload,created FROM viewpoint_outlines WHERE key=?', (key,)).fetchone()
+                    if row and time.time() - row[1] < 86400:
+                        single_items.extend(json.loads(row[0])['items'])
+            if len(single_items) == len(request.sources):
+                return {'items': single_items, 'cached': True}
             self.settings.require_model()
             if reserve:
                 reserve()
@@ -64,7 +78,7 @@ class OutlineService:
             schema['$defs']['ViewpointOutline']['properties']['key']['enum'] = keys
             body = {
                 'model': self.settings.model_name,
-                self.settings.model_token_limit_field: min(self.settings.model_max_tokens, 6000),
+                self.settings.model_token_limit_field: min(self.settings.model_max_tokens, max(6000, len(keys) * 4000)),
                 'stream': False,
                 'response_format': {'type': 'json_object'},
                 'messages': [
@@ -107,4 +121,7 @@ class OutlineService:
             result = {'items': [item.model_dump() for item in output.items], 'cached': False}
             with self.store.connect() as db:
                 db.execute('INSERT OR REPLACE INTO viewpoint_outlines VALUES (?,?,?)', (digest, json.dumps(result, ensure_ascii=False), time.time()))
+                for source in request.sources:
+                    single = {'items': [v.model_dump() for v in output.items if v.key == source.key], 'cached': False}
+                    db.execute('INSERT OR REPLACE INTO viewpoint_outlines VALUES (?,?,?)', (self.cache_key(OutlineRequest(sources=[source])), json.dumps(single, ensure_ascii=False), time.time()))
             return result

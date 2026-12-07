@@ -973,3 +973,34 @@
   field-sizing: content;
   min-height: 150px;
 }
+.discovery-overview {
+  margin: 18px 0 24px;
+  padding-left: 18px;
+  border-left: 2px solid var(--primary);
+  line-height: 1.9;
+  font-size: 14px;
+}
+.discovery-overview h4 {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.discovery-overview > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.discovery-overview > small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+.discovery-overview-details {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.discovery-overview-details summary {
+  cursor: pointer;
+}

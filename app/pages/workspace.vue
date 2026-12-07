@@ -450,6 +450,7 @@ function selectSources(contexts: ZhihuContext[]) {
     taskId.value = ''
   }
 }
+const overviewCache = useViewpointOutlines()
 async function chooseSource(contexts: ZhihuContext[]) {
   if (outlining.value) return
   selectSources(contexts)
@@ -458,18 +459,26 @@ async function chooseSource(contexts: ZhihuContext[]) {
   outlining.value = true
   busy.value = true
   error.value = ''
-  let outlines: Awaited<ReturnType<typeof outlineViewpoints>>['items'] = []
+  let outlines: Awaited<ReturnType<typeof outlineViewpoints>>['items'] =
+    zhihuContexts.value.flatMap((context) => {
+      const outline = overviewCache.get(context)
+      return outline ? [outline] : []
+    })
   const missing = zhihuContexts.value.filter(
     (context) =>
+      !overviewCache.get(context) &&
       !old.some(
         (h) => h.summary && h.viewpointDetails && h.sourceKeys?.includes(sourceKey(context)),
       ),
   )
   try {
     if (missing.length)
-      outlines = (
-        await outlineViewpoints(missing.map((context) => ({ key: sourceKey(context), context })))
-      ).items
+      outlines = [
+        ...outlines,
+        ...(
+          await outlineViewpoints(missing.map((context) => ({ key: sourceKey(context), context })))
+        ).items,
+      ]
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'AI观点整理暂未完成，可自行填写简短观点和问题。'
   } finally {

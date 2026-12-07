@@ -21,7 +21,9 @@ test('full source, manual completion and structured summary survive the research
     r.fulfill({ json: { items: [source], mode: 'snapshot', notice: 'SYNTHETIC' } }),
   )
   let submitted: any
+  let outlineCalls = 0
   await page.route('**/api/zhihu/outline', (r) => {
+    outlineCalls++
     submitted = r.request().postDataJSON()
     return r.fulfill({
       json: {
@@ -42,6 +44,21 @@ test('full source, manual completion and structured summary survive the research
   await page.getByLabel('商品或讨论关键词').fill('SYNTHETIC')
   await page.getByRole('button', { name: '查找摘录', exact: true }).click()
   await expect(page.locator('.viewpoint-source-body')).toHaveText(body)
+  await expect(page.locator('.discovery-overview').first()).toContainText('SYNTHETIC 完整概括')
+  expect(
+    await page
+      .locator('.zhihu-record')
+      .first()
+      .evaluate((el) => {
+        const title = el.querySelector('h3')!,
+          overview = el.querySelector('.discovery-overview')!,
+          original = el.querySelector('.viewpoint-full-excerpt')!
+        return (
+          !!(title.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+          !!(overview.compareDocumentPosition(original) & Node.DOCUMENT_POSITION_FOLLOWING)
+        )
+      }),
+  ).toBe(true)
   await expect(page.locator('.viewpoint-preview')).toHaveCount(0)
   await page.screenshot({
     path: `backend/data/release-review/${info.project.name}-complete-source.png`,
@@ -60,6 +77,7 @@ test('full source, manual completion and structured summary survive the research
   )
   expect(submitted.sources[0].context.excerpt).toContain('SYNTHETIC 人工补全文末尾')
   expect(submitted.sources[0].context.content_scope).toBe('manual_text')
+  expect(outlineCalls).toBe(2) // search once, revised original once; confirmation reuses both
   await page.reload()
   await expect(page.getByRole('region', { name: '观点完整概括' })).toContainText(
     '不能代表全部使用者',
@@ -69,4 +87,68 @@ test('full source, manual completion and structured summary survive the research
     fullPage: true,
   })
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
+})
+
+test('failed automatic overview keeps the original and can retry without a second search', async ({
+  page,
+}) => {
+  await page.request.post('/api/session/login', {
+    data: { username: 'demo', password: 'CrossPilot2026!' },
+  })
+  await page.route('**/api/zhihu/status', (r) =>
+    r.fulfill({ json: { configured: false, enabled: false, daily_limit: 3 } }),
+  )
+  let searches = 0,
+    attempts = 0
+  await page.route('**/api/zhihu/search**', (r) => {
+    searches++
+    return r.fulfill({
+      json: {
+        items: [
+          {
+            title: 'SYNTHETIC retry source',
+            excerpt: 'SYNTHETIC original must remain',
+            source_url: 'https://www.zhihu.com/question/123',
+            origin: 'snapshot',
+          },
+        ],
+        mode: 'snapshot',
+        notice: 'SYNTHETIC',
+      },
+    })
+  })
+  await page.route('**/api/zhihu/outline', (r) => {
+    attempts++
+    if (attempts === 1)
+      return r.fulfill({
+        status: 503,
+        json: { error: { code: 'SYNTHETIC', message: 'SYNTHETIC AI暂不可用' } },
+      })
+    const source = r.request().postDataJSON().sources[0]
+    return r.fulfill({
+      json: {
+        items: [
+          {
+            key: source.key,
+            summary: 'SYNTHETIC recovered overview',
+            points: [],
+            conditions: 'SYNTHETIC',
+            caveats: 'SYNTHETIC',
+            question: 'SYNTHETIC question',
+            search_keyword: 'travel bags',
+          },
+        ],
+        cached: false,
+      },
+    })
+  })
+  await page.goto('/workspace?new=1')
+  await page.getByLabel('商品或讨论关键词').fill('SYNTHETIC')
+  await page.getByRole('button', { name: '查找摘录', exact: true }).click()
+  await expect(page.locator('.discovery-overview')).toContainText('SYNTHETIC AI暂不可用')
+  await expect(page.locator('.viewpoint-source-body')).toHaveText('SYNTHETIC original must remain')
+  await page.getByRole('button', { name: '重试概括', exact: true }).click()
+  await expect(page.locator('.discovery-overview')).toContainText('SYNTHETIC recovered overview')
+  expect(searches).toBe(1)
+  expect(attempts).toBe(2)
 })

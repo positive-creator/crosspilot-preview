@@ -56,6 +56,25 @@ def test_outline_uses_one_model_call_validates_and_reuses_cache(settings):
     assert len(calls) == len(reservations) == 1
 
 
+def test_search_batch_overviews_are_reused_for_selected_subset(settings):
+    calls, reservations = [], []
+    def upstream(request):
+        calls.append(1)
+        sources = json.loads(json.loads(request.content)['messages'][1]['content'])['sources']
+        result = {'items': [{**output()['items'][0], 'key': source['key']} for source in sources]}
+        return httpx.Response(200, json={'choices':[{'finish_reason':'stop','message':{'content':json.dumps(result)}}]})
+    service = OutlineService(settings, Store(settings.database_path), httpx.MockTransport(upstream))
+    batch = OutlineRequest(sources=[{'key':f'source-{i}', 'context':{**CONTEXT, 'excerpt':f'SYNTHETIC source {i}'}} for i in range(3)])
+    async def run():
+        await service.outline(batch, lambda: reservations.append(1))
+        subset = await service.outline(OutlineRequest(sources=batch.sources[:2]), lambda: reservations.append(1))
+        assert subset['cached'] and len(subset['items']) == 2
+        changed = OutlineRequest(sources=[{'key':'source-0','context':{**CONTEXT,'excerpt':'SYNTHETIC revised source'}}])
+        assert not (await service.outline(changed, lambda: reservations.append(1)))['cached']
+    asyncio.run(run())
+    assert len(calls) == len(reservations) == 2
+
+
 @pytest.mark.parametrize('kind', ['wrong-key', 'too-long', 'http-failure'])
 def test_outline_rejects_invalid_output_without_retries_or_secret_echo(settings, kind):
     calls = []

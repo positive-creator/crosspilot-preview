@@ -6,6 +6,7 @@ import {
   searchZhihuLive,
   searchZhihuSnapshot,
   setLiveAccessCode,
+  outlineViewpoints,
 } from '~/services/api'
 import {
   checkedContext,
@@ -67,6 +68,32 @@ watch(
   },
 )
 const auth = useBrowserAuth()
+const overviewCache = useViewpointOutlines()
+const summarizing = ref(false)
+const overviewErrors = ref<Record<string, string>>({})
+async function summarize(sources: ZhihuContext[]) {
+  const missing = sources.filter((source) => !overviewCache.get(source))
+  if (!missing.length || summarizing.value) return
+  summarizing.value = true
+  for (const source of missing) delete overviewErrors.value[sourceKey(source)]
+  try {
+    const response = await outlineViewpoints(
+      missing.map((context) => ({ key: sourceKey(context), context })),
+    )
+    for (const context of missing) {
+      const outline = response.items.find((item) => item.key === sourceKey(context))
+      if (outline) overviewCache.put(context, outline)
+      else overviewErrors.value[sourceKey(context)] = '未取得这条来源的概括，请重试。'
+    }
+  } catch (e) {
+    for (const source of missing)
+      overviewErrors.value[sourceKey(source)] =
+        e instanceof Error ? e.message : 'AI概括暂未完成，原文已保留。'
+  } finally {
+    summarizing.value = false
+    void auth.refresh()
+  }
+}
 const searchMode = ref<'snapshot' | 'live'>('snapshot')
 const status = ref<ZhihuStatus | null>(null)
 const items = ref<ZhihuContext[]>([])
@@ -150,7 +177,7 @@ watch(searchMode, () => {
   error.value = ''
 })
 async function search() {
-  if (busy.value) return
+  if (busy.value || summarizing.value) return
   if (!query.value.trim()) {
     error.value = '先写一个商品或讨论关键词。'
     return
@@ -170,6 +197,7 @@ async function search() {
       response.notice +
       (response.mode === 'live' && response.cached ? ' 本次读取 12 小时内的缓存。' : '')
     searched.value = true
+    await summarize(items.value)
   } catch (e) {
     error.value = e instanceof Error ? e.message : '检索失败，请改用手动来源。'
   } finally {
@@ -219,9 +247,12 @@ function manual() {
       items.value = items.value.map((v) => (sourceKey(v) === editingKey.value ? context : v))
       chosen.value = chosen.value.filter((v) => sourceKey(v) !== editingKey.value)
     }
+    if (!items.value.some((v) => sourceKey(v) === sourceKey(context)))
+      items.value = [context, ...items.value]
     if (wasChosen || !isChosen(context)) toggle(context)
     editingKey.value = ''
     manualNotice.value = '已加入观点清单，可继续添加。'
+    void summarize([context])
   } catch (e) {
     error.value = e instanceof Error ? e.message : '请检查来源信息。'
   }
@@ -256,14 +287,14 @@ onMounted(async () => {
     <div class="zhihu-modes" role="group" aria-label="知乎资料来源">
       <button
         :class="{ active: searchMode === 'snapshot' }"
-        :disabled="busy || initializing"
+        :disabled="busy || initializing || summarizing"
         @click="searchMode = 'snapshot'"
       >
         历史摘录
       </button>
       <button
         :class="{ active: searchMode === 'live' }"
-        :disabled="busy || initializing"
+        :disabled="busy || initializing || summarizing"
         @click="searchMode = 'live'"
       >
         知乎实时检索
@@ -276,14 +307,22 @@ onMounted(async () => {
           id="zhihu-query"
           v-model="query"
           maxlength="120"
-          :disabled="busy || initializing"
+          :disabled="busy || initializing || summarizing"
           placeholder="例如：旅行收纳包"
         /><button
           class="button primary"
-          :disabled="busy || initializing || (searchMode === 'live' && !status?.enabled)"
+          :disabled="
+            busy || initializing || summarizing || (searchMode === 'live' && !status?.enabled)
+          "
         >
           <LoaderCircle v-if="busy" class="spin" :size="16" /><Search v-else :size="16" />{{
-            busy ? '查找中' : searchMode === 'live' ? '检索知乎' : '查找摘录'
+            summarizing
+              ? '正在概括…'
+              : busy
+                ? '查找中'
+                : searchMode === 'live'
+                  ? '检索知乎'
+                  : '查找摘录'
           }}
         </button>
       </div>
@@ -327,6 +366,41 @@ onMounted(async () => {
         <h3>
           {{ item.title }}<span v-if="item.origin === 'snapshot'"> · {{ index + 1 }}</span>
         </h3>
+        <section
+          class="discovery-overview"
+          :aria-label="`AI观点概括：${item.title}`"
+          :aria-busy="summarizing && !overviewCache.get(item)"
+        >
+          <h4>AI 观点概括</h4>
+          <template v-if="overviewCache.get(item)">
+            <p>{{ overviewCache.get(item)!.summary }}</p>
+            <details
+              v-if="overviewCache.get(item)!.points?.length"
+              class="discovery-overview-details"
+            >
+              <summary>依据与适用范围</summary>
+              <ViewpointOverview
+                :details="{
+                  points: overviewCache.get(item)!.points || [],
+                  conditions: overviewCache.get(item)!.conditions || '',
+                  caveats: overviewCache.get(item)!.caveats || '',
+                }"
+              />
+            </details>
+          </template>
+          <p v-else-if="summarizing" class="zhihu-note" role="status">
+            <LoaderCircle class="spin" :size="14" />正在阅读内容并概括观点…
+          </p>
+          <template v-else>
+            <p class="zhihu-note" role="status">
+              {{ overviewErrors[sourceKey(item)] || '尚未生成观点概括。' }}
+            </p>
+            <button class="text-button" @click="summarize([item])">重试概括</button>
+          </template>
+          <small v-if="item.content_scope !== 'manual_text'"
+            >根据当前可读内容整理，尚未取得原文全文。</small
+          >
+        </section>
         <details class="viewpoint-full-excerpt" open>
           <summary>{{ contentScopeLabel(item) }} · {{ item.excerpt.length }} 字</summary>
           <blockquote class="viewpoint-source-body">{{ item.excerpt }}</blockquote>
@@ -334,7 +408,7 @@ onMounted(async () => {
         <p v-if="item.content_scope !== 'manual_text'" class="zhihu-note">
           当前内容未确认是全文，可补全上下文后再概括。
         </p>
-        <button class="text-button" :disabled="preparing" @click="editSource(item)">
+        <button class="text-button" :disabled="preparing || summarizing" @click="editSource(item)">
           补全原文
         </button>
         <div class="zhihu-record-actions">
@@ -403,7 +477,7 @@ onMounted(async () => {
         <label class="viewpoint-check"
           ><input v-model="manualComplete" type="checkbox" />我已补充并核对完整原文</label
         >
-        <button class="button secondary">加入观点清单</button>
+        <button class="button secondary" :disabled="summarizing">加入观点清单</button>
       </form>
     </details>
     <div v-if="embedded && chosen.length" class="viewpoint-basket">
@@ -415,7 +489,7 @@ onMounted(async () => {
           <span>{{ index + 1 }}. {{ item.title }}</span>
           <button
             class="text-button"
-            :disabled="preparing"
+            :disabled="preparing || summarizing"
             :aria-label="`补全原文：${item.title}`"
             @click="editSource(item)"
           >
@@ -426,8 +500,12 @@ onMounted(async () => {
           </button>
         </li>
       </ul>
-      <button class="button primary" :disabled="preparing" @click="continueSelection">
-        {{ preparing ? '正在整理观点…' : '带入确认问题' }} <ArrowRight :size="16" />
+      <button
+        class="button primary"
+        :disabled="preparing || summarizing"
+        @click="continueSelection"
+      >
+        {{ preparing || summarizing ? '正在整理观点…' : '带入确认问题' }} <ArrowRight :size="16" />
       </button>
     </div>
     <div v-if="selected && !embedded" class="zhihu-selection">
@@ -440,9 +518,7 @@ onMounted(async () => {
           maxlength="200"
           placeholder="例如：短途旅行时，收纳包的隔层越多越好"
       /></label>
-      <p class="zhihu-note">
-        请自行概括，这里没有自动提炼或判断。下一步核对商品，再导入真实评论。知乎观点不计入消费者支持率。
-      </p>
+      <p class="zhihu-note">可参考上方AI概括，核对后确定验证问题。知乎观点不计入消费者支持率。</p>
       <button class="button primary" @click="continueToWorkspace">
         带入完整工作台 <ArrowRight :size="16" />
       </button>
