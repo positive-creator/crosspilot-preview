@@ -1,116 +1,29 @@
 <script setup lang="ts">
-import { FlaskConical, Menu, X, ChevronRight } from 'lucide-vue-next'
-import { setLiveAccessCode } from '~/services/api'
+import { ArrowUpRight, Compass } from 'lucide-vue-next'
 const route = useRoute()
-const compact = computed(() => route.path === '/embed')
-const loginPage = computed(() => route.path === '/login')
-const demoPage = computed(() => route.path === '/demo')
-const auth = useBrowserAuth()
-const headerReady = ref(false)
-const signingOut = ref(false)
-onMounted(() => {
-  headerReady.value = true
-  void auth.refresh()
-})
-async function signOut() {
-  if (signingOut.value) return
-  signingOut.value = true
-  try {
-    await auth.logout()
-    setLiveAccessCode('')
-    await navigateTo('/login')
-  } finally {
-    signingOut.value = false
-  }
-}
-const menu = ref(false)
-const links = [
-  { to: '/workspace', label: '研究工作台' },
-  { to: '/projects', label: '我的研究' },
-  { to: '/research', label: '资料库' },
-]
-watch(
-  () => route.path,
-  () => (menu.value = false),
-)
+const commercial = computed(() => ['/', '/workspace', '/reports'].includes(route.path))
 </script>
 <template>
-  <div
-    :class="[
-      'app-shell',
-      {
-        'kanshan-home-shell': !compact && !loginPage,
-        'research-theme': true,
-      },
-    ]"
-  >
-    <header v-if="!compact && !loginPage && !demoPage" class="app-header">
-      <NuxtLink to="/" class="brand" aria-label="看山出海 首页"
-        ><span class="brand-symbol"><BrandMark /></span><span>看山出海</span></NuxtLink
+  <div v-if="commercial" class="st-app">
+    <a class="st-skip" href="#st-main">跳到主要内容</a>
+    <header class="st-header">
+      <NuxtLink to="/workspace" class="st-brand"
+        ><Compass :size="25" /><strong>商探 <span>AI</span></strong></NuxtLink
       >
-      <nav class="desktop-navigation" aria-label="主导航">
-        <NuxtLink
-          v-for="link in links"
-          :key="link.to"
-          :to="link.to"
-          :class="{ active: route.path === link.to }"
-          :aria-current="route.path === link.to ? 'page' : undefined"
-          >{{ link.label }}</NuxtLink
-        >
+      <nav aria-label="主导航">
+        <NuxtLink to="/workspace" :aria-current="route.path !== '/reports' ? 'page' : undefined"
+          >分析工作台</NuxtLink
+        ><NuxtLink to="/reports" :aria-current="route.path === '/reports' ? 'page' : undefined"
+          >我的报告</NuxtLink
+        ><NuxtLink to="/legacy-workspace">原研究流程 <ArrowUpRight :size="13" /></NuxtLink>
       </nav>
-      <div class="header-tools">
-        <span class="demo-badge"
-          ><span class="demo-dot"></span
-          >{{ route.path === '/workspace' ? '研究工作台' : '知乎观点 · 海外验证' }}</span
-        >
-        <div class="account-controls">
-          <template v-if="auth.session.value.authenticated"
-            ><span>{{ auth.session.value.role === 'demo' ? '测试空间' : '所有者' }}</span
-            ><button :disabled="!headerReady || signingOut" @click="signOut">退出</button></template
-          ><NuxtLink
-            v-else
-            class="account-login"
-            :to="`/login?next=${encodeURIComponent(route.path === '/workspace' ? '/workspace' : '/zhihu')}`"
-            >登录</NuxtLink
-          >
-        </div>
-        <button
-          class="icon-button mobile-menu"
-          :aria-label="menu ? '关闭导航' : '打开导航'"
-          :aria-expanded="menu"
-          @click="menu = !menu"
-        >
-          <X v-if="menu" :size="20" /><Menu v-else :size="20" />
-        </button>
-      </div>
+      <span class="st-version">独立体验版</span>
     </header>
-    <nav v-if="menu && !compact" class="mobile-navigation" aria-label="手机主导航">
-      <NuxtLink
-        v-for="link in links"
-        :key="link.to"
-        :to="link.to"
-        :class="{ active: route.path === link.to }"
-        :aria-current="route.path === link.to ? 'page' : undefined"
-        >{{ link.label }}<ChevronRight :size="16"
-      /></NuxtLink>
-    </nav>
-    <main
-      :class="
-        demoPage
-          ? 'demo-shell'
-          : loginPage
-            ? 'login-shell'
-            : compact
-              ? 'compact-shell'
-              : 'main-shell'
-      "
-    >
-      <NuxtPage :page-key="(pageRoute) => pageRoute.fullPath" />
-    </main>
-    <footer v-if="!compact && !loginPage && !demoPage" class="global-footer">
-      <NuxtLink to="/" class="footer-brand"><BrandMark />看山出海</NuxtLink
-      ><span>以证据为起点，以验证为下一步。</span
-      ><span class="footer-note"><FlaskConical :size="13" />看山出海 · 以真实来源验证想法</span>
+    <main id="st-main"><NuxtPage :page-key="(r) => r.fullPath" /></main>
+    <footer class="st-footer">
+      <span>商探 AI<span class="st-footer-slogan">让商业判断，有据可循。</span></span
+      ><span>仅分析你提供的数据，不承诺市场收益。</span>
     </footer>
   </div>
+  <LegacyAppShell v-else />
 </template>

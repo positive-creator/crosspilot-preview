@@ -19,16 +19,17 @@ export default defineNuxtConfig({
     '~/assets/css/research-console.css',
     '~/assets/css/unified-theme.css',
     '~/assets/css/research-flow.css',
+    '~/assets/css/shangtan.css',
   ],
   vite: { plugins: [tailwindcss()], optimizeDeps: { include: ['lucide-vue-next'] } },
   app: {
     head: {
-      title: '看山出海 · 跨境消费者认知差验证',
+      title: '商探 AI · 跨境电商商业决策助手',
       htmlAttrs: { lang: 'zh-CN' },
       meta: [
         {
           name: 'description',
-          content: '用证据检验出海卖点，识别认知差异，制定下一步市场验证计划。',
+          content: '从消费者评论中找到差异化机会，让每个商业判断都有证据。',
         },
       ],
     },

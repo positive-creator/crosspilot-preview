@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T23:55:00+08:00",
-  "title": "Design System: 看山出海",
+  "generatedAt": "2026-12-08T01:11:21.057594+08:00",
+  "title": "Design System: 商探 AI 与看山出海兼容研究",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -11,12 +11,12 @@
       },
       "primary-deep": {
         "role": "primary",
-        "displayName": "深青绿",
+        "displayName": "银蓝悬停",
         "canonical": "#c4dcf7"
       },
       "ink": {
         "role": "neutral",
-        "displayName": "深灰墨色",
+        "displayName": "浅银正文",
         "canonical": "#e5edf8"
       },
       "muted": {
@@ -31,12 +31,12 @@
       },
       "canvas": {
         "role": "neutral",
-        "displayName": "浅灰画布",
+        "displayName": "深蓝画布",
         "canonical": "#081424"
       },
       "paper": {
         "role": "neutral",
-        "displayName": "白色纸面",
+        "displayName": "深蓝面板",
         "canonical": "#102238"
       },
       "line": {
@@ -223,6 +223,156 @@
         "displayName": "研究分隔",
         "role": "neutral",
         "canonical": "#293e57"
+      },
+      "shangtan-action": {
+        "role": "primary",
+        "displayName": "商探银蓝操作",
+        "canonical": "#b4d5f5",
+        "tonalRamp": [
+          "oklch(15% 0.0569 247.68)",
+          "oklch(27% 0.0569 247.68)",
+          "oklch(38% 0.0569 247.68)",
+          "oklch(50% 0.0569 247.68)",
+          "oklch(61% 0.0569 247.68)",
+          "oklch(73% 0.0569 247.68)",
+          "oklch(84% 0.0569 247.68)",
+          "oklch(95% 0.0569 247.68)"
+        ]
+      },
+      "shangtan-action-hover": {
+        "role": "primary",
+        "displayName": "商探银蓝悬停",
+        "canonical": "#d0e5fa",
+        "tonalRamp": [
+          "oklch(15% 0.0365 248.23)",
+          "oklch(27% 0.0365 248.23)",
+          "oklch(38% 0.0365 248.23)",
+          "oklch(50% 0.0365 248.23)",
+          "oklch(61% 0.0365 248.23)",
+          "oklch(73% 0.0365 248.23)",
+          "oklch(84% 0.0365 248.23)",
+          "oklch(95% 0.0365 248.23)"
+        ]
+      },
+      "shangtan-report": {
+        "role": "neutral",
+        "displayName": "商探连续报告面",
+        "canonical": "#0d1d30",
+        "tonalRamp": [
+          "oklch(15% 0.0431 253.78)",
+          "oklch(27% 0.0431 253.78)",
+          "oklch(38% 0.0431 253.78)",
+          "oklch(50% 0.0431 253.78)",
+          "oklch(61% 0.0431 253.78)",
+          "oklch(73% 0.0431 253.78)",
+          "oklch(84% 0.0431 253.78)",
+          "oklch(95% 0.0431 253.78)"
+        ]
+      },
+      "shangtan-context": {
+        "role": "neutral",
+        "displayName": "商探边界与交易上下文",
+        "canonical": "#142c44",
+        "tonalRamp": [
+          "oklch(15% 0.0536 250.21)",
+          "oklch(27% 0.0536 250.21)",
+          "oklch(38% 0.0536 250.21)",
+          "oklch(50% 0.0536 250.21)",
+          "oklch(61% 0.0536 250.21)",
+          "oklch(73% 0.0536 250.21)",
+          "oklch(84% 0.0536 250.21)",
+          "oklch(95% 0.0536 250.21)"
+        ]
+      },
+      "shangtan-quote": {
+        "role": "neutral",
+        "displayName": "商探原文阅读面",
+        "canonical": "#13273e",
+        "tonalRamp": [
+          "oklch(15% 0.0505 253.12)",
+          "oklch(27% 0.0505 253.12)",
+          "oklch(38% 0.0505 253.12)",
+          "oklch(50% 0.0505 253.12)",
+          "oklch(61% 0.0505 253.12)",
+          "oklch(73% 0.0505 253.12)",
+          "oklch(84% 0.0505 253.12)",
+          "oklch(95% 0.0505 253.12)"
+        ]
+      },
+      "shangtan-tag": {
+        "role": "neutral",
+        "displayName": "商探状态标签底",
+        "canonical": "#1d3651",
+        "tonalRamp": [
+          "oklch(15% 0.0575 251.65)",
+          "oklch(27% 0.0575 251.65)",
+          "oklch(38% 0.0575 251.65)",
+          "oklch(50% 0.0575 251.65)",
+          "oklch(61% 0.0575 251.65)",
+          "oklch(73% 0.0575 251.65)",
+          "oklch(84% 0.0575 251.65)",
+          "oklch(95% 0.0575 251.65)"
+        ]
+      },
+      "shangtan-tag-ink": {
+        "role": "neutral",
+        "displayName": "商探状态标签字",
+        "canonical": "#c0d9f3",
+        "tonalRamp": [
+          "oklch(15% 0.0450 249.38)",
+          "oklch(27% 0.0450 249.38)",
+          "oklch(38% 0.0450 249.38)",
+          "oklch(50% 0.0450 249.38)",
+          "oklch(61% 0.0450 249.38)",
+          "oklch(73% 0.0450 249.38)",
+          "oklch(84% 0.0450 249.38)",
+          "oklch(95% 0.0450 249.38)"
+        ]
+      },
+      "shangtan-field": {
+        "role": "neutral",
+        "displayName": "商探深蓝字段",
+        "canonical": "#0b1b2d",
+        "tonalRamp": [
+          "oklch(15% 0.0417 252.71)",
+          "oklch(27% 0.0417 252.71)",
+          "oklch(38% 0.0417 252.71)",
+          "oklch(50% 0.0417 252.71)",
+          "oklch(61% 0.0417 252.71)",
+          "oklch(73% 0.0417 252.71)",
+          "oklch(84% 0.0417 252.71)",
+          "oklch(95% 0.0417 252.71)"
+        ]
+      },
+      "shangtan-field-line": {
+        "role": "neutral",
+        "displayName": "商探字段蓝灰边",
+        "canonical": "#455e7a",
+        "tonalRamp": [
+          "oklch(15% 0.0547 251.79)",
+          "oklch(27% 0.0547 251.79)",
+          "oklch(38% 0.0547 251.79)",
+          "oklch(50% 0.0547 251.79)",
+          "oklch(61% 0.0547 251.79)",
+          "oklch(73% 0.0547 251.79)",
+          "oklch(84% 0.0547 251.79)",
+          "oklch(95% 0.0547 251.79)"
+        ]
+      },
+      "shangtan-focus": {
+        "role": "primary",
+        "displayName": "商探银蓝键盘焦点",
+        "canonical": "#c2defb",
+        "tonalRamp": [
+          "oklch(15% 0.0500 249.31)",
+          "oklch(27% 0.0500 249.31)",
+          "oklch(38% 0.0500 249.31)",
+          "oklch(50% 0.0500 249.31)",
+          "oklch(61% 0.0500 249.31)",
+          "oklch(73% 0.0500 249.31)",
+          "oklch(84% 0.0500 249.31)",
+          "oklch(95% 0.0500 249.31)"
+        ]
       }
     },
     "typographyMeta": {
@@ -257,6 +407,14 @@
       "metadata": {
         "displayName": "来源元数据",
         "purpose": "编号、语言、日期和记录详情。"
+      },
+      "workspace-headline": {
+        "displayName": "商探任务标题",
+        "purpose": "公开工作台和报告历史标题，不沿用旧品牌大标题。"
+      },
+      "workspace-section": {
+        "displayName": "商探区块标题",
+        "purpose": "数据输入和连续报告区块层级。"
       }
     },
     "shadows": [
@@ -286,6 +444,11 @@
         "name": "citation-scroll",
         "value": "smooth",
         "purpose": "证据定位；减少动态效果时改为instant。"
+      },
+      {
+        "name": "shangtan-loading",
+        "value": "st-rotate 1.2s linear infinite",
+        "purpose": "加载图标与中文阶段并存；prefers-reduced-motion时停止。"
       }
     ],
     "breakpoints": [
@@ -304,6 +467,14 @@
       {
         "name": "wide-min",
         "value": "1600px"
+      },
+      {
+        "name": "shangtan-mobile-max",
+        "value": "800px"
+      },
+      {
+        "name": "shangtan-compact-max",
+        "value": "1100px"
       }
     ]
   },
@@ -336,7 +507,7 @@
       "name": "水平全局导航",
       "kind": "nav",
       "description": "研究工作台、我的研究、资料库三项主导航。",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" aria-current=\"page\" href=\"/workspace\">研究工作台</a><a href=\"/projects\">我的研究</a><a href=\"/research\">资料库</a></nav>",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" aria-current=\"page\" href=\"/legacy-workspace\">研究工作台</a><a href=\"/projects\">我的研究</a><a href=\"/research\">资料库</a></nav>",
       "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:72px;background:#071827;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#b5c6d7;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:#e5edf8}.ds-nav .ds-active{color:#e5edf8;font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:#98bce8}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
     },
     {
@@ -380,7 +551,7 @@
       "html": "<button class=\"ds-voyage\">登录并开始验证</button>",
       "refersTo": "button-voyage",
       "name": "山海入口按钮",
-      "description": "深蓝品牌入口的银蓝主操作；研究区仍使用青绿。",
+      "description": "兼容山海品牌入口的银蓝主操作，与原研究界面的色系一致。",
       "css": ".ds-voyage{background:#a9c9ef;color:#09213b;border:1px solid transparent;border-radius:7px;padding:11px 18px;font:650 13px/1.5 sans-serif;cursor:pointer}.ds-voyage:hover{background:#c4dcf7}.ds-voyage:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-voyage:disabled{opacity:.48;cursor:not-allowed}"
     },
     {
@@ -388,7 +559,7 @@
       "css": ".ds-research-empty{padding:32px;border:1px solid #293e57;border-radius:14px;background:#102238;color:#e5edf8;font:14px/1.65 sans-serif}.ds-research-empty p{color:#adbed2}.ds-research-empty a{color:#a8d0f6}.ds-research-empty a:hover{text-decoration:underline}.ds-research-empty a:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}",
       "kind": "card",
       "name": "真实研究空态",
-      "html": "<section class=\"ds-research-empty\"><h3>研究，从一个具体问题开始。</h3><p>创建研究，导入真实评论，完成后就可以继续查看。</p><a href=\"/workspace\">创建第一份研究</a></section>",
+      "html": "<section class=\"ds-research-empty\"><h3>研究，从一个具体问题开始。</h3><p>创建研究，导入真实评论，完成后就可以继续查看。</p><a href=\"/legacy-workspace\">创建第一份研究</a></section>",
       "description": "无实际项目时显示创建入口，不填充示例数据。"
     },
     {
@@ -418,15 +589,54 @@
       "description": "使用公开账号登录并带入已有真实资料；确认后才提交新AI。",
       "name": "评委免填入口",
       "html": "<section class=\"ds-judge\"><button>评委一键体验</button><p>免填账号 · 使用已存真实评论</p><details><summary>使用账号密码登录</summary><p>普通账号入口保留</p></details></section>"
+    },
+    {
+      "name": "商探主要操作",
+      "kind": "button",
+      "refersTo": "shangtan-button-primary",
+      "description": "公开体验的银蓝主动作，禁用与键盘焦点可见。",
+      "html": "<button class=\"ds-st-primary\">生成免费分析</button>",
+      "css": ".ds-st-primary{font:600 13px/1.5 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;background:#b4d5f5;color:#09213b;border:0;border-radius:6px;padding:11px 16px;cursor:pointer}.ds-st-primary:hover:not(:disabled){background:#d0e5fa}.ds-st-primary:focus-visible{outline:2px solid #c2defb;outline-offset:4px}.ds-st-primary:disabled{opacity:.48;cursor:not-allowed}"
+    },
+    {
+      "name": "商探商品输入",
+      "kind": "input",
+      "refersTo": "shangtan-input",
+      "description": "商品资料字段，深蓝底与蓝灰细边。",
+      "html": "<label class=\"ds-st-field\">商品名称<input value=\"宠物循环饮水机\" /></label>",
+      "css": ".ds-st-field{display:grid;gap:7px;color:#e5edf8;font:13px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif}.ds-st-field input{background:#0b1b2d;color:#e5edf8;border:1px solid #455e7a;border-radius:6px;padding:10px 11px;font:inherit}.ds-st-field input::placeholder{color:#9cafc5}.ds-st-field input:focus-visible{outline:2px solid #c2defb;outline-offset:4px}"
+    },
+    {
+      "name": "商探公开导航",
+      "kind": "nav",
+      "description": "公开分析、历史报告与兼容研究入口分开，当前项有底线与语义。",
+      "html": "<nav class=\"ds-st-nav\"><a aria-current=\"page\" href=\"/workspace\">分析工作台</a><a href=\"/reports\">我的报告</a><a href=\"/legacy-workspace\">原研究流程</a></nav>",
+      "css": ".ds-st-nav{display:flex;gap:28px;background:#081424;font:14px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;height:80px;border-bottom:1px solid #293e57}.ds-st-nav a{position:relative;display:flex;align-items:center;color:#b3c5dc;text-decoration:none}.ds-st-nav a:hover{color:#fff}.ds-st-nav a[aria-current=page]{color:#e5edf8}.ds-st-nav a[aria-current=page]:after{content:\"\";position:absolute;bottom:0;left:0;right:0;height:2px;background:#b4d5f5}.ds-st-nav a:focus-visible{outline:2px solid #c2defb;outline-offset:4px}@media(max-width:800px){.ds-st-nav{gap:25px;height:43px;font-size:12px}}"
+    },
+    {
+      "name": "商探来源状态标签",
+      "kind": "chip",
+      "refersTo": "shangtan-tag",
+      "description": "紧邻报告内容说明合成或导入状态，不表示市场已验证。",
+      "html": "<span class=\"ds-st-tag\">合成示例</span>",
+      "css": ".ds-st-tag{display:inline-flex;align-items:center;background:#1d3651;color:#c0d9f3;border-radius:4px;font:400 11px/1.6 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;padding:3px 7px}"
+    },
+    {
+      "name": "商探证据到验证片段",
+      "kind": "card",
+      "refersTo": "shangtan-report-panel",
+      "description": "连续报告内的原文与待验证建议，状态文字与证据相邻。",
+      "html": "<section class=\"ds-st-report\"><span class=\"ds-st-tag\">合成示例</span><h3>清洁与维护</h3><blockquote>清洗时需要拆开很多配件，刷不到角落。<footer>评论 SYN-007 · 合成示例</footer></blockquote><span class=\"ds-st-label\">待验证建议</span><h4>优先测试可拆卸结构与清洁路径</h4><p>请目标用户清洗样品，记录拆装时间和清洁死角。</p><details><summary>查看样本边界</summary><p>主题提及率只描述输入样本，不代表市场需求。</p></details></section>",
+      "css": ".ds-st-report{background:#0d1d30;color:#e5edf8;border:1px solid #293e57;border-radius:12px;padding:28px 30px;font:14px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;max-width:560px}.ds-st-report h3{font-size:17px;font-weight:600}.ds-st-report h4{font-size:15px;font-weight:600;margin:6px 0}.ds-st-report blockquote{margin:14px 0 20px;background:#13273e;padding:12px 14px;border-radius:6px;font-size:12px;line-height:1.85}.ds-st-report footer{font-size:10px;color:#adbed2;margin-top:7px}.ds-st-report p,.ds-st-report details{font-size:12px;color:#bdcddd}.ds-st-report summary{cursor:pointer;color:#bad6f2}.ds-st-report summary:hover{color:#e5edf8}.ds-st-report summary:focus-visible{outline:2px solid #c2defb;outline-offset:4px}.ds-st-label{font-size:11px;color:#a9c5e2}.ds-st-tag{display:inline-flex;background:#1d3651;color:#c0d9f3;border-radius:4px;padding:3px 7px;font-size:11px}@media(max-width:800px){.ds-st-report{padding:23px 20px}}"
     }
   ],
   "narrative": {
     "northStar": "判断与证据相邻",
-    "overview": "看山出海以深蓝与银蓝组织登录、研究总览、工作台与历史项目，山浪标识与原创山海图延续从中国观点走向海外验证的品牌。全部路由统一深蓝画布与面板、银蓝操作，包含知乎、参考资料、登录及紧凑入口。完整原文、来源与样本边界承担判断依据。\n\n工作台以一个研究项目完成“找观点 → 确认问题 → 对照证据 → 形成讨论”。默认一个问题，原观点与当前任务相邻，更多设置逐步展开；运行时模拟内容与示例入口已移除，打开与恢复不自动消费 AI 或检索额度。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
+    "overview": "商探 AI 在既有看山出海的深蓝与银蓝系统内增加公开分析工作台和报告历史，不更换视觉世界。深蓝画布、分层阅读面与浅银正文连接商品资料、样本观察、原文和下一步验证动作；商探入口使用线性指南针标识，兼容研究入口继续保留山浪标识与山海图像。\n\n本分支的 `/workspace`、`/reports` 为公开商探体验，`/legacy-workspace`、`/legacy-overview` 及原资料路由保留登录后的研究语言。两套入口共享阅读对比和证据可追溯原则，但导航、流程和会话语义不能混用。合成示例、用户导入、本地规则、真实 AI 与模拟交易分别用就地文字说明，不靠颜色或品牌名暗示已验证能力。\n\n兼容研究工作台以一个项目完成“找观点 → 确认问题 → 对照证据 → 形成讨论”。默认一个问题，原观点与当前任务相邻，更多设置逐步展开；该原研究流程不以示例填充真实记录。商探合成体验独立标注，页面打开和报告回看均不自动调用模型。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
     "keyCharacteristics": [
       "全站采用深蓝画布、分层面板与银蓝操作，来源阅读不设浅色例外。",
-      "真实项目与空态明确，不以示例填充缺失数据。",
-      "三项主导航、四步单项目流程，证据、计划与讨论在结果页签切换。",
+      "原研究的真实项目与空态明确；商探合成示例单独标注，不填补真实数据缺口。",
+      "商探采用三步数据到报告流程，兼容研究保留四步单项目流程，导航和当前状态不混淆。",
       "发现可以定位到引用，原文和来源信息可继续展开。",
       "支持、反对占优、冲突、不足均为明确的研究状态。"
     ],
@@ -438,7 +648,7 @@
       },
       {
         "name": "The 正文优先 Rule",
-        "body": "发现、引文与行动保持深灰可读，来源信息分层呈现但不省略。",
+        "body": "发现、引文与行动保持浅色可读，来源信息分层呈现但不省略。",
         "section": "typography"
       },
       {
@@ -450,19 +660,26 @@
         "name": "The 平面任务 Rule",
         "body": "证据卡、访谈和行动区不叠加装饰阴影。",
         "section": "elevation"
+      },
+      {
+        "name": "The 状态就地说明 Rule",
+        "body": "合成、导入、规则、AI 和模拟交易均在相关内容或操作旁用完整文字标明，不让颜色、图标或名称替代事实状态。",
+        "section": "components"
       }
     ],
     "dos": [
       "Do 全站统一深蓝层级、浅色正文与银蓝操作，确保来源及状态可读。",
       "Do 让发现、引用、原文、来源与验证计划保持可追溯关系。",
-      "Do 只展示真实项目与来源，保留样本范围、缺失信息和适用市场边界。",
-      "Do 只在保存成功时显示已保存，失败时明确显示未保存。"
+      "Do 将真实项目、用户导入与明确标注的合成示例分开，保留来源、样本范围和缺失信息。",
+      "Do 只在保存成功时显示已保存，失败时明确显示未保存。",
+      "Do 在报告与交易动作旁保留真实分析模式和演示状态说明。"
     ],
     "donts": [
       "Don't 把证据不足画成系统错误，或把待测试计划画成已验证成果。",
       "Don't 将证据用途 L1/L2/L3 当作权威性排名。",
       "Don't 从评论语言或 US/DE 站点推断消费者国籍。",
       "Don't 将模拟评论冒充真实记录，或制造缺失的原始来源链接。",
+      "Don't 将本地规则叫作真实 AI，将演示权益叫作真实付费，或把提及率叫作差评率。",
       "Don't 用绿色正文或大面积绿色底替代中性阅读表面。"
     ]
   }

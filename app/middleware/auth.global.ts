@@ -1,4 +1,8 @@
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (to.path === '/workspace' && ['project', 'task', 'judge', 'new'].some((k) => to.query[k]))
+    return navigateTo({ path: '/legacy-workspace', query: to.query })
+  // Shangtan uses a separate, server-issued anonymous cookie for its public trial.
+  if (['/', '/workspace', '/reports'].includes(to.path)) return
   // The film is a public introduction; research and data routes stay protected.
   if (to.path === '/demo') return
   const auth = useBrowserAuth()
@@ -8,7 +12,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
       const next = to.query.next
       return navigateTo(
         typeof next === 'string' &&
-          /^\/(?:workspace|zhihu|projects|research)?(?:[?][^\\]*)?$/.test(next)
+          /^\/(?:workspace|legacy-workspace|legacy-overview|zhihu|projects|research)?(?:[?][^\\]*)?$/.test(
+            next,
+          )
           ? next
           : '/',
       )

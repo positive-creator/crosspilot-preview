@@ -27,7 +27,7 @@ const error = ref('')
 const destination = computed(() => {
   const value = route.query.next
   return typeof value === 'string' &&
-    /^\/(?:workspace|zhihu|projects|research)?(?:[?][^\\]*)?$/.test(value)
+    /^\/(?:workspace|legacy-workspace|legacy-overview|zhihu|projects|research)?(?:[?][^\\]*)?$/.test(value)
     ? value
     : '/'
 })

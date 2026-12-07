@@ -63,6 +63,8 @@ def create_app(settings=None, provider=None, model=None):
     amazon_provider = provider or AmazonDataProvider(settings, store=store)
     app = FastAPI(title="CrossPilot 证据分析 API", version="0.2.0")
     app.include_router(reference_router)
+    from .shangtan import create_router as shangtan_router
+    app.include_router(shangtan_router(settings.database_path.parent / 'shangtan.sqlite'))
     app.state.service, app.state.store = service, store
     zhihu = ZhihuSearchService(settings, store)
     auth = BrowserAuth(settings, store)
@@ -73,6 +75,11 @@ def create_app(settings=None, provider=None, model=None):
 
     @app.middleware("http")
     async def origin_guard(request: Request, call_next):
+        if request.url.path.startswith('/api/shangtan/'):
+            origin = request.headers.get('origin')
+            if request.method not in ('GET', 'HEAD') and origin and origin not in settings.cors_origins:
+                return JSONResponse(status_code=403, content={'detail': '该来源不允许修改商探报告。'})
+            return await call_next(request)
         # Research data is available only after authentication; health remains public.
         public_paths = ('/api/health', '/api/session', '/api/session/login', '/api/session/logout')
         if access_token and request.url.path.startswith('/api/') and request.url.path not in public_paths:
