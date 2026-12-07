@@ -969,3 +969,7 @@
   color: var(--muted);
   font-size: 12px;
 }
+.viewpoint-summary-editor {
+  field-sizing: content;
+  min-height: 150px;
+}

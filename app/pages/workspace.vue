@@ -1025,8 +1025,9 @@ onMounted(async () => {
         ><textarea
           rows="5"
           id="flow-summary"
+          class="viewpoint-summary-editor"
           v-model="hypotheses[0]!.summary"
-          maxlength="320"
+          maxlength="1200"
           placeholder="完整概括核心观点、理由与取舍"
         />
         <ViewpointOverview :details="hypotheses[0]!.viewpointDetails" />
@@ -1067,8 +1068,9 @@ onMounted(async () => {
                 >观点概括<textarea
                   rows="2"
                   v-model="h.summary"
+                  class="viewpoint-summary-editor"
                   :aria-label="`观点概括 ${index + 2}`"
-                  maxlength="320"
+                  maxlength="1200"
                   placeholder="完整概括核心观点、理由与取舍"
                 />
               </label>

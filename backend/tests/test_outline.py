@@ -65,7 +65,7 @@ def test_outline_rejects_invalid_output_without_retries_or_secret_echo(settings,
             return httpx.Response(403, text='SYNTHETIC-PRIVATE-KEY')
         payload = output()
         if kind == 'wrong-key': payload['items'][0]['key'] = 'source-9999'
-        if kind == 'too-long': payload['items'][0]['summary'] = '合成' * 200
+        if kind == 'too-long': payload['items'][0]['summary'] = '合成' * 700
         return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(payload)}}]})
     service = OutlineService(settings, Store(settings.database_path), httpx.MockTransport(upstream))
     async def run():
@@ -88,3 +88,4 @@ def test_demo_outline_scope_and_shared_model_quota(settings):
         assert client.get('/api/session').json()['demo_model_remaining'] == 2
         assert client.post('/api/zhihu/outline', json=outline_request().model_dump()).json()['cached']
         assert client.get('/api/session').json()['demo_model_remaining'] == 2
+
