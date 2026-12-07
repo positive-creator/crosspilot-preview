@@ -28,7 +28,7 @@ test('full source, manual completion and structured summary survive the research
         cached: false,
         items: submitted.sources.map((s: any) => ({
           key: s.key,
-          summary: 'SYNTHETIC 完整概括：' + '便携与容量的取舍应当结合完整论证。'.repeat(5),
+          summary: 'SYNTHETIC 完整概括：' + '便携与容量的取舍应当结合完整论证。'.repeat(24),
           points: ['SYNTHETIC 第一项完整依据', 'SYNTHETIC 第二项完整依据'],
           conditions: 'SYNTHETIC 短途与轻装场景',
           caveats: 'SYNTHETIC 不能代表全部使用者',

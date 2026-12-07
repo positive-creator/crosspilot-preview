@@ -233,10 +233,7 @@ const visibleEvidence = computed(
 const selectedHypothesis = computed(() => hypotheses.value.find((h) => h.id === selected.value))
 const conciseFocus = computed(() => {
   const h = selectedHypothesis.value || hypotheses.value[0]
-  return (
-    h?.summary ||
-    (h?.text ? h.text.slice(0, 60) + (h.text.length > 60 ? '…' : '') : '待确认验证问题')
-  )
+  return h?.text || h?.summary || '待确认验证问题'
 })
 async function checkConnection() {
   connectionError.value = ''
@@ -515,11 +512,6 @@ async function chooseSource(contexts: ZhihuContext[]) {
   realData.value = null
   taskId.value = ''
   flowStep.value = 2
-}
-function summaryFor(source: ZhihuContext) {
-  return (
-    hypotheses.value.find((h) => h.sourceKeys?.includes(sourceKey(source)))?.summary || '待整理观点'
-  )
 }
 function sourcesFor(h: Hypothesis) {
   return zhihuContexts.value
@@ -919,7 +911,7 @@ onMounted(async () => {
         <div v-if="flowStep === 2 && zhihuContexts.length" class="flow-original-list">
           <article v-for="(source, index) in zhihuContexts" :key="sourceKey(source)">
             <h3>观点 {{ index + 1 }}</h3>
-            <p class="flow-viewpoint-summary">{{ summaryFor(source) }}</p>
+            <p class="flow-viewpoint-summary">{{ source.title }}</p>
             <details class="flow-source-details">
               <summary>查看原文摘录</summary>
               <blockquote class="flow-original">{{ source.excerpt }}</blockquote>

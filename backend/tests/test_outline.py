@@ -28,7 +28,7 @@ def test_outline_reads_tail_of_full_source_and_rejects_oversize_batch(settings):
         payload = json.loads(req.content)
         assert 'FINAL_ARGUMENT' in payload['messages'][1]['content']
         result = output()
-        result['items'][0]['summary'] = '合成完整概括：' + '场景与取舍需要结合论证。' * 8
+        result['items'][0]['summary'] = '合成完整概括：' + '场景与取舍需要结合论证。' * 40
         return httpx.Response(200, json={'choices': [{'finish_reason':'stop', 'message':{'content':json.dumps(result)}}]})
     result = asyncio.run(OutlineService(settings, Store(settings.database_path), httpx.MockTransport(upstream)).outline(request))
     assert len(result['items'][0]['summary']) > 60
@@ -88,4 +88,3 @@ def test_demo_outline_scope_and_shared_model_quota(settings):
         assert client.get('/api/session').json()['demo_model_remaining'] == 2
         assert client.post('/api/zhihu/outline', json=outline_request().model_dump()).json()['cached']
         assert client.get('/api/session').json()['demo_model_remaining'] == 2
-

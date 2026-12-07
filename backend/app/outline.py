@@ -99,7 +99,8 @@ class OutlineService:
                 raise PipelineError('OUTLINE_NETWORK_ERROR', '观点整理连接失败；未重试，原文和选择已保留。', 502) from None
             except ValidationError as error:
                 # Field paths and error types only; never echo model text or input.
-                fields = ', '.join('.'.join(map(str, e['loc'])) + ':' + e['type'] for e in error.errors(include_input=False, include_url=False)[:5])
+                labels = {'summary': '核心概括', 'points': '主要依据', 'conditions': '适用场景', 'caveats': '限制条件', 'question': '验证问题', 'search_keyword': '英文检索词', 'key': '来源标识'}
+                fields = '、'.join(dict.fromkeys(next((labels[p] for p in reversed(e['loc']) if p in labels), '返回格式') for e in error.errors(include_input=False, include_url=False)[:5]))
                 raise PipelineError('OUTLINE_INVALID_OUTPUT', f'AI整理未通过字段校验（{fields}）；原文已保留，请重试或自行填写。', 502) from None
             except (ValueError, KeyError, IndexError, TypeError):
                 raise PipelineError('OUTLINE_INVALID_OUTPUT', 'AI整理未通过格式校验；请保留原文后重试，或自行填写观点。', 502) from None
