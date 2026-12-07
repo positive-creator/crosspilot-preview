@@ -89,15 +89,19 @@ class OutlineService:
                     raise ValueError()
                 choice = response.json()['choices'][0]
                 if choice.get('finish_reason') != 'stop':
-                    raise ValueError()
+                    raise PipelineError('OUTLINE_INCOMPLETE', '模型未完整生成观点概括，原文已保留；请稍后重试。', 502)
                 output = OutlineOutput.model_validate_json(choice['message']['content'])
                 if sorted(item.key for item in output.items) != sorted(keys):
-                    raise ValueError()
+                    raise PipelineError('OUTLINE_SOURCE_MISMATCH', 'AI概括与所选来源未匹配，结果未采用；原文已保留。', 502)
                 if any(not item.summary.strip() or not item.question.strip() or not item.search_keyword.isascii() for item in output.items):
-                    raise ValueError()
+                    raise PipelineError('OUTLINE_FIELD_INVALID', 'AI概括含空字段或检索词不符合格式；结果未采用，原文已保留。', 502)
             except httpx.HTTPError:
                 raise PipelineError('OUTLINE_NETWORK_ERROR', '观点整理连接失败；未重试，原文和选择已保留。', 502) from None
-            except (ValueError, KeyError, IndexError, TypeError, ValidationError):
+            except ValidationError as error:
+                # Field paths and error types only; never echo model text or input.
+                fields = ', '.join('.'.join(map(str, e['loc'])) + ':' + e['type'] for e in error.errors(include_input=False, include_url=False)[:5])
+                raise PipelineError('OUTLINE_INVALID_OUTPUT', f'AI整理未通过字段校验（{fields}）；原文已保留，请重试或自行填写。', 502) from None
+            except (ValueError, KeyError, IndexError, TypeError):
                 raise PipelineError('OUTLINE_INVALID_OUTPUT', 'AI整理未通过格式校验；请保留原文后重试，或自行填写观点。', 502) from None
             result = {'items': [item.model_dump() for item in output.items], 'cached': False}
             with self.store.connect() as db:
