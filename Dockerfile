@@ -5,6 +5,7 @@ RUN npm ci
 COPY nuxt.config.ts tsconfig.json ./
 COPY app ./app
 COPY server ./server
+COPY public ./public
 RUN npm run build
 
 FROM python:3.12-slim-bookworm AS runtime

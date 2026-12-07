@@ -8,6 +8,8 @@
 !app/**
 !server/
 !server/**
+!public/
+!public/**
 !backend/
 !backend/app/
 !backend/app/**

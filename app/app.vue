@@ -4,6 +4,7 @@ import { setLiveAccessCode } from '~/services/api'
 const route = useRoute()
 const compact = computed(() => route.path === '/embed')
 const loginPage = computed(() => route.path === '/login')
+const demoPage = computed(() => route.path === '/demo')
 const auth = useBrowserAuth()
 const headerReady = ref(false)
 const signingOut = ref(false)
@@ -43,7 +44,7 @@ watch(
       },
     ]"
   >
-    <header v-if="!compact && !loginPage" class="app-header">
+    <header v-if="!compact && !loginPage && !demoPage" class="app-header">
       <NuxtLink to="/" class="brand" aria-label="看山出海 首页"
         ><span class="brand-symbol"><BrandMark /></span><span>看山出海</span></NuxtLink
       >
@@ -93,10 +94,20 @@ watch(
         >{{ link.label }}<ChevronRight :size="16"
       /></NuxtLink>
     </nav>
-    <main :class="loginPage ? 'login-shell' : compact ? 'compact-shell' : 'main-shell'">
+    <main
+      :class="
+        demoPage
+          ? 'demo-shell'
+          : loginPage
+            ? 'login-shell'
+            : compact
+              ? 'compact-shell'
+              : 'main-shell'
+      "
+    >
       <NuxtPage :page-key="(pageRoute) => pageRoute.fullPath" />
     </main>
-    <footer v-if="!compact && !loginPage" class="global-footer">
+    <footer v-if="!compact && !loginPage && !demoPage" class="global-footer">
       <NuxtLink to="/" class="footer-brand"><BrandMark />看山出海</NuxtLink
       ><span>以证据为起点，以验证为下一步。</span
       ><span class="footer-note"><FlaskConical :size="13" />看山出海 · 以真实来源验证想法</span>
