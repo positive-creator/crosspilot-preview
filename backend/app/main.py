@@ -134,7 +134,7 @@ def create_app(settings=None, provider=None, model=None):
             return JSONResponse(status_code=422, content={'error': {'code': 'INVALID_ZHIHU_URL', 'message': '请填写有效的知乎问题、回答、文章或想法 HTTPS 链接。'}})
         return JSONResponse(status_code=422, content={"error": {"code": "INVALID_INPUT", "message": "输入无效：请检查 Amazon 站点与 ASIN/URL、目标市场、1–5 条非空且标识唯一的卖点及 1–50 条评论上限。"}})
 
-    @app.get("/api/health")
+    @app.api_route("/api/health", methods=["GET", "HEAD"])
     def health():
         # Public diagnostics never contain API keys or request/response text.
         model_info = {"model_name": settings.model_name, "model_enable_thinking": settings.model_enable_thinking, "prompt_version": PROMPT_VERSION, "preview_task_id": preview_task_id, "live_access_required": bool(access_token)}

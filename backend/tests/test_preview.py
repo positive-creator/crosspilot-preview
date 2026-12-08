@@ -12,6 +12,10 @@ def test_public_preview_seeds_real_snapshot_and_blocks_spending(settings):
     app = create_app(settings)
     with TestClient(app) as client:
         health = client.get('/api/health').json()
+        # Free HTTP monitors send HEAD; it must stay public and spend no quota.
+        head = client.head('/api/health')
+        assert head.status_code == 200
+        assert head.content == b''
         assert health['collection_authorized'] is False
         assert health['model_authorized'] is False
         assert client.get('/api/amazon/budget').json()['monthly_limit'] == 0
