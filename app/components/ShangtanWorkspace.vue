@@ -424,7 +424,7 @@ onMounted(async () => {
               <span class="st-tag">合成示例</span>
             </div>
             <p class="st-source-note">
-              内容由商探 AI 自编，仅用于体验。并非真实买家评论或平台实时数据。
+              内容由商探AI 自编，仅用于体验。并非真实买家评论或平台实时数据。
             </p></template
           >
           <template v-else

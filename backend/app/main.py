@@ -61,7 +61,7 @@ def create_app(settings=None, provider=None, model=None):
         preview_task_id = load_preview(store, settings.browser_analysis_snapshot.get_secret_value() if settings.browser_analysis_snapshot else None)
     service = AnalysisService(settings, store, provider or AmazonDataProvider(settings, store=store), model or ConfigurableModel(settings))
     amazon_provider = provider or AmazonDataProvider(settings, store=store)
-    app = FastAPI(title="CrossPilot 证据分析 API", version="0.2.0")
+    app = FastAPI(title="商探AI 分析 API", version="0.2.0")
     app.include_router(reference_router)
     from .shangtan import create_router as shangtan_router
     app.include_router(shangtan_router(settings.database_path.parent / 'shangtan.sqlite'))

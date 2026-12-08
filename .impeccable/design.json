@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08T01:11:21.057594+08:00",
-  "title": "Design System: 商探 AI 与看山出海兼容研究",
+  "title": "Design System: 商探AI",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -480,117 +480,6 @@
   },
   "components": [
     {
-      "name": "主要按钮",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "主要验证动作；平面银蓝，不叠加抬升阴影。",
-      "html": "<button class=\"ds-primary\">分析导入评论</button>",
-      "css": ".ds-primary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:var(--teal,#a9c9ef);color:#09213b}.ds-primary:hover{background:var(--teal-dark,#c4dcf7)}.ds-primary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}"
-    },
-    {
-      "name": "次要按钮",
-      "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "恢复资料或复制计划等次级动作。",
-      "html": "<button class=\"ds-secondary\">复制完整验证计划</button>",
-      "css": ".ds-secondary{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;line-height:1.5;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;background:#102238;border-color:#45627e;color:#465361}.ds-secondary:hover{background:#f7f9fa;border-color:#c7d0d7}.ds-secondary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-secondary:disabled{opacity:.48;cursor:not-allowed}"
-    },
-    {
-      "name": "产品资料输入",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "灰色边框、浅色正文与银蓝聚焦态。",
-      "html": "<label class=\"ds-field\">产品名称<input class=\"ds-input\" value=\"旅行收纳包\" /></label>",
-      "css": ".ds-field{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:grid;gap:6px;font-size:12px;color:#586571}.ds-input{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:block;padding:9px 10px;background:#102238;border:1px solid #49617b;border-radius:6px;font-size:13px;color:#3f4c58;outline:none}.ds-input:focus{border-color:#6da99b;box-shadow:0 0 0 2px #e8f3ee}.ds-input:disabled{opacity:.48}"
-    },
-    {
-      "name": "水平全局导航",
-      "kind": "nav",
-      "description": "研究工作台、我的研究、资料库三项主导航。",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" aria-current=\"page\" href=\"/legacy-workspace\">研究工作台</a><a href=\"/projects\">我的研究</a><a href=\"/research\">资料库</a></nav>",
-      "css": ".ds-nav{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:26px;align-items:center;height:72px;background:#071827;border-bottom:1px solid var(--line,#e5e8ed)}.ds-nav a{font-size:13px;color:#b5c6d7;height:100%;display:flex;align-items:center;position:relative;text-decoration:none}.ds-nav a:hover{color:#e5edf8}.ds-nav .ds-active{color:#e5edf8;font-weight:600}.ds-nav .ds-active:after{content:'';position:absolute;height:2px;bottom:0;left:0;right:0;background:#98bce8}.ds-nav a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}"
-    },
-    {
-      "name": "证据状态",
-      "kind": "chip",
-      "refersTo": "status-supported",
-      "description": "四种研究状态保留图标和中文标签；反对状态限定为本批样本。",
-      "html": "<div class=\"ds-statuses\"><span class=\"ds-status ds-supported\">✓ 有一定证据支持</span><span class=\"ds-status ds-conflict\">⇄ 证据冲突</span><span class=\"ds-status ds-insufficient\">◌ 证据不足</span><span class=\"ds-status ds-refuted\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 9 6 6m0-6-6 6\"/></svg>本批样本反对占优</span></div>",
-      "css": ".ds-statuses{display:flex;gap:8px;flex-wrap:wrap}.ds-status{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:inline-flex;gap:5px;align-items:center;padding:4px 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;line-height:1.45}.ds-supported{color:#287252;background:#edf6ef}.ds-conflict{color:#a36826;background:#faf2e6}.ds-insufficient{color:#6a7084;background:#eff0f6}.ds-refuted{color:#973b3b;background:#fceeee}"
-    },
-    {
-      "name": "关联引用",
-      "kind": "custom",
-      "description": "编号关联发现与证据；定位后卡片显示克制的高亮。",
-      "html": "<div class=\"ds-citation\"><span>关联证据</span><button aria-label=\"证据 01\">01</button><button aria-label=\"证据 02\">02</button></div>",
-      "css": ".ds-citation{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);display:flex;gap:6px;align-items:center;font-size:10px;color:#87928c}.ds-citation button{border:1px solid #dce8df;border-radius:4px;background:#f1f7f2;color:#4d7a5f;min-width:27px;height:24px;font-size:10px;cursor:pointer}.ds-citation button:hover,.ds-citation button:active{border-color:#76a58a;background:#deeee2}.ds-citation button:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}@media(max-width:760px){.ds-citation button{min-width:36px;height:32px}}"
-    },
-    {
-      "name": "验证行动",
-      "kind": "custom",
-      "description": "临时勾选表达执行记录，计数不暗示实验效果。",
-      "html": "<section class=\"ds-plan\"><header><strong>下一步行动</strong><span>0 / 2</span></header><label><input type=\"checkbox\" /><span>访谈真实收纳场景，记录选择理由。</span></label><label><input type=\"checkbox\" /><span>对比两种原型，保持受众与素材一致。</span></label><p>勾选仅用于当前页面的执行记录。</p></section>",
-      "css": ".ds-plan{font-family:var(--font-sans,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);max-width:320px;color:var(--ink,#e5edf8)}.ds-plan header{display:flex;align-items:center;justify-content:space-between}.ds-plan strong{font-size:13px;font-weight:600}.ds-plan header>span{font-size:10px;color:#7f8e82}.ds-plan label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.9;cursor:pointer;margin-top:13px}.ds-plan input{accent-color:var(--teal,#a9c9ef);margin-top:4px;width:13px;height:13px}.ds-plan label:has(input:checked) span{text-decoration:line-through;color:#a2ada5}.ds-plan input:focus-visible{outline:3px solid #5caf9d;outline-offset:3px;}.ds-plan p{font-size:11px;color:#77828c;line-height:1.8;margin-top:7px}@media(max-width:760px){.ds-plan label{font-size:14px;gap:10px}.ds-plan input{width:18px;height:18px}}"
-    },
-    {
-      "name": "历史参考记录",
-      "kind": "custom",
-      "description": "L2/L3资料分隔式阅读，元数据与来源限制紧邻摘录。",
-      "html": "<article class=\"ds-reference\"><div class=\"ds-meta\"><span class=\"ds-tier\">L2 · 中文经验</span><span>zh-CN · 2026-11-11</span></div><blockquote>历史摘录示例，回源核查后再用于形成待验证问题。</blockquote><div class=\"ds-meta\"><span>本条记录样本量 1 · 不参与偏好判定</span><a href=\"#\">查看来源</a></div></article>",
-      "css": ".ds-reference{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#e5edf8);padding:20px 0;border-bottom:1px solid var(--line,#e5e8ed)}.ds-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#adbed2;font-size:12px}.ds-tier{color:#a6cceb}.ds-reference blockquote{margin:16px 0;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.ds-reference a{color:var(--teal,#a9c9ef);text-decoration:none}.ds-reference a:hover{text-decoration:underline}.ds-reference a:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}"
-    },
-    {
-      "name": "判定依据折叠",
-      "kind": "custom",
-      "description": "摘要保留有效样本量，展开查看去重、门禁、区间及样本限制。",
-      "html": "<details class=\"ds-decision\"><summary>查看判定依据 · 去重后 0 条有明确立场的样本</summary><p>原始记录 2 条 · 合并近重复 0 条 · 保留 2 簇</p><p>有明确立场的样本低于30条门禁，当前证据不足。</p><p>区间仅描述本批非随机样本，不能证明目标市场整体偏好。</p></details>",
-      "css": ".ds-decision{font-family:var(--font-sans,\"Segoe UI\",\"Microsoft YaHei\",sans-serif);color:var(--ink,#e5edf8);padding:14px 16px;background:#f3f6f5;border-radius:8px;font-size:13px;line-height:1.65}.ds-decision summary{cursor:pointer;font-weight:600}.ds-decision summary:hover{color:var(--teal,#a9c9ef)}.ds-decision summary:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-decision p{margin:12px 0 0}"
-    },
-    {
-      "kind": "button",
-      "html": "<button class=\"ds-voyage\">登录并开始验证</button>",
-      "refersTo": "button-voyage",
-      "name": "山海入口按钮",
-      "description": "兼容山海品牌入口的银蓝主操作，与原研究界面的色系一致。",
-      "css": ".ds-voyage{background:#a9c9ef;color:#09213b;border:1px solid transparent;border-radius:7px;padding:11px 18px;font:650 13px/1.5 sans-serif;cursor:pointer}.ds-voyage:hover{background:#c4dcf7}.ds-voyage:focus-visible{outline:3px solid #5caf9d;outline-offset:3px}.ds-voyage:disabled{opacity:.48;cursor:not-allowed}"
-    },
-    {
-      "refersTo": "research-panel",
-      "css": ".ds-research-empty{padding:32px;border:1px solid #293e57;border-radius:14px;background:#102238;color:#e5edf8;font:14px/1.65 sans-serif}.ds-research-empty p{color:#adbed2}.ds-research-empty a{color:#a8d0f6}.ds-research-empty a:hover{text-decoration:underline}.ds-research-empty a:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}",
-      "kind": "card",
-      "name": "真实研究空态",
-      "html": "<section class=\"ds-research-empty\"><h3>研究，从一个具体问题开始。</h3><p>创建研究，导入真实评论，完成后就可以继续查看。</p><a href=\"/legacy-workspace\">创建第一份研究</a></section>",
-      "description": "无实际项目时显示创建入口，不填充示例数据。"
-    },
-    {
-      "name": "四步研究导航",
-      "kind": "nav",
-      "description": "一个项目内推进四步；当前阶段使用aria-current=step。",
-      "css": ".ds-flow{display:flex;gap:26px;border-bottom:1px solid #30445c;background:#081424;color:#adbed2;font:13px/1.65 sans-serif}.ds-flow button{border:0;border-bottom:2px solid transparent;background:transparent;color:inherit;padding:0 0 15px;cursor:pointer}.ds-flow button[aria-current=step]{color:#edf5ff;border-bottom-color:#accdf0}.ds-flow button:hover{color:#edf5ff}.ds-flow button:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}@media(max-width:760px){.ds-flow{gap:8px;justify-content:space-between;font-size:11px}}",
-      "html": "<nav class=\"ds-flow\" aria-label=\"研究进度\"><button>1 找观点</button><button aria-current=\"step\">2 确认问题</button><button>3 对照证据</button><button>4 形成讨论</button></nav>"
-    },
-    {
-      "description": "阅读后复选最多5条，跨检索保留，显式确认带入问题。",
-      "css": ".ds-viewpoints{background:#102238;color:#e5edf8;border:1px solid #293e57;border-radius:12px;padding:20px;font:13px/1.8 sans-serif}.ds-viewpoints label{display:flex;gap:8px;align-items:center}.ds-viewpoints input{accent-color:#a9c9ef}.ds-viewpoints p{color:#adbed2}.ds-viewpoints button{background:#a9c9ef;color:#09213b;border:0;border-radius:7px;padding:11px 18px;cursor:pointer}.ds-viewpoints button:hover{background:#c4dcf7}.ds-viewpoints button:focus-visible,.ds-viewpoints input:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}",
-      "kind": "custom",
-      "html": "<section class=\"ds-viewpoints\"><label><input type=\"checkbox\" />已阅读，选入研究</label><p>已选观点保留在清单，可移除后重新选择。</p><button>带入确认问题</button></section>",
-      "name": "观点复选清单"
-    },
-    {
-      "description": "短概括在问题上方，原文折叠可核对；AI失败保留手写。",
-      "kind": "input",
-      "css": ".ds-outline{background:#102238;color:#e5edf8;border:1px solid #293e57;border-radius:14px;padding:24px;font:14px/1.8 sans-serif}.ds-outline label{display:grid;gap:8px;margin-top:20px}.ds-outline textarea{background:#091a2b;color:#e5edf8;border:1px solid #49617b;border-radius:7px;padding:11px 12px;font:inherit;resize:vertical}.ds-outline textarea:focus-visible{outline:2px solid #9cc9f5;outline-offset:2px}.ds-outline summary{color:#b8d5ee;cursor:pointer}.ds-outline summary:hover{color:#edf5ff}",
-      "name": "观点概括与问题",
-      "html": "<section class=\"ds-outline\"><details><summary>查看原文</summary><p>回看已选来源</p></details><label>观点概括<textarea rows=\"2\" maxlength=\"60\"></textarea></label><label>验证问题<textarea rows=\"3\" maxlength=\"100\"></textarea></label></section>"
-    },
-    {
-      "css": ".ds-judge{background:#102238;color:#e5edf8;padding:24px;border:1px solid #293e57;border-radius:14px;font:13px/1.8 sans-serif}.ds-judge button{background:#a9c9ef;color:#09213b;border:0;border-radius:7px;padding:11px 18px;cursor:pointer}.ds-judge p{color:#adbed2}.ds-judge button:hover{background:#c4dcf7}.ds-judge button:focus-visible,.ds-judge summary:focus-visible{outline:3px solid #9cc9f5;outline-offset:3px}.ds-judge summary{cursor:pointer}",
-      "kind": "button",
-      "description": "使用公开账号登录并带入已有真实资料；确认后才提交新AI。",
-      "name": "评委免填入口",
-      "html": "<section class=\"ds-judge\"><button>评委一键体验</button><p>免填账号 · 使用已存真实评论</p><details><summary>使用账号密码登录</summary><p>普通账号入口保留</p></details></section>"
-    },
-    {
       "name": "商探主要操作",
       "kind": "button",
       "refersTo": "shangtan-button-primary",
@@ -605,13 +494,6 @@
       "description": "商品资料字段，深蓝底与蓝灰细边。",
       "html": "<label class=\"ds-st-field\">商品名称<input value=\"宠物循环饮水机\" /></label>",
       "css": ".ds-st-field{display:grid;gap:7px;color:#e5edf8;font:13px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif}.ds-st-field input{background:#0b1b2d;color:#e5edf8;border:1px solid #455e7a;border-radius:6px;padding:10px 11px;font:inherit}.ds-st-field input::placeholder{color:#9cafc5}.ds-st-field input:focus-visible{outline:2px solid #c2defb;outline-offset:4px}"
-    },
-    {
-      "name": "商探公开导航",
-      "kind": "nav",
-      "description": "公开分析、历史报告与兼容研究入口分开，当前项有底线与语义。",
-      "html": "<nav class=\"ds-st-nav\"><a aria-current=\"page\" href=\"/workspace\">分析工作台</a><a href=\"/reports\">我的报告</a><a href=\"/legacy-workspace\">原研究流程</a></nav>",
-      "css": ".ds-st-nav{display:flex;gap:28px;background:#081424;font:14px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;height:80px;border-bottom:1px solid #293e57}.ds-st-nav a{position:relative;display:flex;align-items:center;color:#b3c5dc;text-decoration:none}.ds-st-nav a:hover{color:#fff}.ds-st-nav a[aria-current=page]{color:#e5edf8}.ds-st-nav a[aria-current=page]:after{content:\"\";position:absolute;bottom:0;left:0;right:0;height:2px;background:#b4d5f5}.ds-st-nav a:focus-visible{outline:2px solid #c2defb;outline-offset:4px}@media(max-width:800px){.ds-st-nav{gap:25px;height:43px;font-size:12px}}"
     },
     {
       "name": "商探来源状态标签",
@@ -630,57 +512,5 @@
       "css": ".ds-st-report{background:#0d1d30;color:#e5edf8;border:1px solid #293e57;border-radius:12px;padding:28px 30px;font:14px/1.65 \"Segoe UI\",\"Microsoft YaHei\",sans-serif;max-width:560px}.ds-st-report h3{font-size:17px;font-weight:600}.ds-st-report h4{font-size:15px;font-weight:600;margin:6px 0}.ds-st-report blockquote{margin:14px 0 20px;background:#13273e;padding:12px 14px;border-radius:6px;font-size:12px;line-height:1.85}.ds-st-report footer{font-size:10px;color:#adbed2;margin-top:7px}.ds-st-report p,.ds-st-report details{font-size:12px;color:#bdcddd}.ds-st-report summary{cursor:pointer;color:#bad6f2}.ds-st-report summary:hover{color:#e5edf8}.ds-st-report summary:focus-visible{outline:2px solid #c2defb;outline-offset:4px}.ds-st-label{font-size:11px;color:#a9c5e2}.ds-st-tag{display:inline-flex;background:#1d3651;color:#c0d9f3;border-radius:4px;padding:3px 7px;font-size:11px}@media(max-width:800px){.ds-st-report{padding:23px 20px}}"
     }
   ],
-  "narrative": {
-    "northStar": "判断与证据相邻",
-    "overview": "商探 AI 在既有看山出海的深蓝与银蓝系统内增加公开分析工作台和报告历史，不更换视觉世界。深蓝画布、分层阅读面与浅银正文连接商品资料、样本观察、原文和下一步验证动作；商探入口使用线性指南针标识，兼容研究入口继续保留山浪标识与山海图像。\n\n本分支的 `/workspace`、`/reports` 为公开商探体验，`/legacy-workspace`、`/legacy-overview` 及原资料路由保留登录后的研究语言。两套入口共享阅读对比和证据可追溯原则，但导航、流程和会话语义不能混用。合成示例、用户导入、本地规则、真实 AI 与模拟交易分别用就地文字说明，不靠颜色或品牌名暗示已验证能力。\n\n兼容研究工作台以一个项目完成“找观点 → 确认问题 → 对照证据 → 形成讨论”。默认一个问题，原观点与当前任务相邻，更多设置逐步展开；该原研究流程不以示例填充真实记录。商探合成体验独立标注，页面打开和报告回看均不自动调用模型。\n\n2026-12-06 更新：首页采用用户附件确定的深蓝左文右图构图，独立生成山海货轮视觉，不复制附件素材；登录与全局标识同步更名「看山出海」。品牌画面不代表真实地点、航线或运营成绩，工作台的证据状态与阅读规则保留。\n\n2026-12-01 更新：保留中性浅色与青绿身份，调整首页为左侧问题标题、右侧说明与操作的非对称布局，简化预览引文分隔，提高小字可读性，并补齐移动端堆叠、工作台资料入口和当前页导航语义。方法参考 [oiloil《AI UI 设计工作流》](https://www.oiloil.org/articles/ai-ui-design-workflow)（作者于 2026-09-18 发布的 Bilibili BV1nbe16SESV 配套文字版）；参考范围为该文字版，未据此声称已完整观看视频。",
-    "keyCharacteristics": [
-      "全站采用深蓝画布、分层面板与银蓝操作，来源阅读不设浅色例外。",
-      "原研究的真实项目与空态明确；商探合成示例单独标注，不填补真实数据缺口。",
-      "商探采用三步数据到报告流程，兼容研究保留四步单项目流程，导航和当前状态不混淆。",
-      "发现可以定位到引用，原文和来源信息可继续展开。",
-      "支持、反对占优、冲突、不足均为明确的研究状态。"
-    ],
-    "rules": [
-      {
-        "name": "The 语义可读 Rule",
-        "body": "状态同时保留图标、中文标签和语义色，不用色彩代替判断文字。",
-        "section": "colors"
-      },
-      {
-        "name": "The 正文优先 Rule",
-        "body": "发现、引文与行动保持浅色可读，来源信息分层呈现但不省略。",
-        "section": "typography"
-      },
-      {
-        "name": "The 证据主区 Rule",
-        "body": "重排与折叠可以压缩导航和资料，不能挤掉发现、证据与下一步计划。",
-        "section": "layout"
-      },
-      {
-        "name": "The 平面任务 Rule",
-        "body": "证据卡、访谈和行动区不叠加装饰阴影。",
-        "section": "elevation"
-      },
-      {
-        "name": "The 状态就地说明 Rule",
-        "body": "合成、导入、规则、AI 和模拟交易均在相关内容或操作旁用完整文字标明，不让颜色、图标或名称替代事实状态。",
-        "section": "components"
-      }
-    ],
-    "dos": [
-      "Do 全站统一深蓝层级、浅色正文与银蓝操作，确保来源及状态可读。",
-      "Do 让发现、引用、原文、来源与验证计划保持可追溯关系。",
-      "Do 将真实项目、用户导入与明确标注的合成示例分开，保留来源、样本范围和缺失信息。",
-      "Do 只在保存成功时显示已保存，失败时明确显示未保存。",
-      "Do 在报告与交易动作旁保留真实分析模式和演示状态说明。"
-    ],
-    "donts": [
-      "Don't 把证据不足画成系统错误，或把待测试计划画成已验证成果。",
-      "Don't 将证据用途 L1/L2/L3 当作权威性排名。",
-      "Don't 从评论语言或 US/DE 站点推断消费者国籍。",
-      "Don't 将模拟评论冒充真实记录，或制造缺失的原始来源链接。",
-      "Don't 将本地规则叫作真实 AI，将演示权益叫作真实付费，或把提及率叫作差评率。",
-      "Don't 用绿色正文或大面积绿色底替代中性阅读表面。"
-    ]
-  }
+  "overview": "商探AI 是唯一品牌。主导航仅包含分析工作台与我的报告，旧品牌页面及媒体已删除。"
 }

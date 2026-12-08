@@ -5,11 +5,15 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   runtimeConfig: { apiBase: 'http://127.0.0.1:8000' },
   routeRules: {
-    '/embed': {
-      headers: {
-        'Content-Security-Policy': "frame-ancestors 'self' https://*.zhihu.com https://zhihu.com",
-      },
-    },
+    '/legacy-workspace': { redirect: '/workspace' },
+    '/legacy-overview': { redirect: '/workspace' },
+    '/login': { redirect: '/workspace' },
+    '/projects': { redirect: '/reports' },
+    '/research': { redirect: '/workspace' },
+    '/zhihu': { redirect: '/workspace' },
+    '/embed': { redirect: '/workspace' },
+    '/demo': { redirect: '/workspace' },
+    '/demo-video': { redirect: '/workspace' },
   },
   css: [
     '~/assets/css/main.css',
@@ -24,7 +28,7 @@ export default defineNuxtConfig({
   vite: { plugins: [tailwindcss()], optimizeDeps: { include: ['lucide-vue-next'] } },
   app: {
     head: {
-      title: '商探 AI · 跨境电商商业决策助手',
+      title: '商探AI · 跨境电商商业决策助手',
       htmlAttrs: { lang: 'zh-CN' },
       meta: [
         {

@@ -203,7 +203,7 @@ def create_router(path: Path):
 
     @router.get("/example")
     def example():
-        return {"product": "宠物循环饮水机", "source": "商探 AI 自编合成示例（非真实买家评论）", "csv_text": sample_csv()}
+        return {"product": "宠物循环饮水机", "source": "商探AI 自编合成示例（非真实买家评论）", "csv_text": sample_csv()}
 
     @router.post("/analyses")
     async def analyze(data: AnalysisInput, request: Request):
